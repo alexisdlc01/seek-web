@@ -54,7 +54,7 @@ const ReviewPublishStep = ({
 	}, []);
 
 	const Section = ({ title, children }) => (
-		<div className="bg-[#626262] rounded-xl p-6 mb-6">
+		<div className="rounded-xl border border-sk-border bg-sk-card p-4 sm:p-6 mb-6">
 			<h2 className="text-xl font-semibold mb-4 text-sk-text">{title}</h2>
 			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sk-text2">
 				{children}
@@ -180,7 +180,7 @@ const ReviewPublishStep = ({
 							<p>
 								<strong>{req.name}</strong>
 							</p>
-							<p>{req.required ? "requried" : "optional"}</p>
+							<p>{req.required ? "required" : "optional"}</p>
 						</div>
 						<p>{req.desc}</p>
 					</React.Fragment>

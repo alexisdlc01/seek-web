@@ -57,6 +57,58 @@ const BasicInfoStep = ({
 }) => {
 	const setExtra = (key, value) =>
 		setExtras(prev => ({ ...prev, [key]: value }));
+	// Address suggestions: only what the landlord types triggers a lookup (not a loaded draft).
+	const [addressQuery, setAddressQuery] = useState("");
+	const [addressSuggestions, setAddressSuggestions] = useState([]);
+	const [activeSuggestion, setActiveSuggestion] = useState(-1);
+	useEffect(() => {
+		const q = addressQuery.trim().slice(0, 200);
+		if (q.length < 3) {
+			setAddressSuggestions([]);
+			return;
+		}
+		let cancelled = false;
+		const timer = setTimeout(() => {
+			axios
+				.get(`${API_BASE}/listings/address-lookup`, {
+					params: { q },
+					withCredentials: true
+				})
+				.then(res => {
+					if (cancelled) return;
+					setAddressSuggestions(Array.isArray(res.data) ? res.data : []);
+					setActiveSuggestion(-1);
+				})
+				// No suggestions on any error: manual entry still works.
+				.catch(() => !cancelled && setAddressSuggestions([]));
+		}, 400);
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	}, [addressQuery]);
+	const pickAddress = s => {
+		setStreet(s.streetAddress || s.formattedAddress);
+		setCity(s.cityTown);
+		setPostcode(s.postcode);
+		setCountry(s.country);
+		setAddressQuery("");
+		setAddressSuggestions([]);
+	};
+	const onStreetKeyDown = e => {
+		const n = addressSuggestions.length;
+		if (!n) return;
+		if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+			e.preventDefault();
+			const step = e.key === "ArrowDown" ? 1 : -1;
+			setActiveSuggestion(i => (i + step + n) % n);
+		} else if (e.key === "Enter" && activeSuggestion >= 0) {
+			e.preventDefault();
+			pickAddress(addressSuggestions[activeSuggestion]);
+		} else if (e.key === "Escape") {
+			setAddressSuggestions([]);
+		}
+	};
 	const nationOptions = [
 		{ label: "England", value: "ENGLAND" },
 		{ label: "Wales", value: "WALES" },
@@ -156,15 +208,55 @@ const BasicInfoStep = ({
 					/>
 				</div>
 				{/* Location stuff */}
-				<div className="flex flex-col">
+				<div className="relative flex flex-col">
 					<label htmlFor="street" className="font-medium mb-2">
 						Street Address
 					</label>
 					<InputText
 						id="street"
 						value={street}
-						onChange={e => setStreet(e.target.value)}
+						onChange={e => {
+							setStreet(e.target.value);
+							setAddressQuery(e.target.value);
+						}}
+						onKeyDown={onStreetKeyDown}
+						onBlur={() => setAddressSuggestions([])}
+						role="combobox"
+						autoComplete="off"
+						aria-autocomplete="list"
+						aria-expanded={addressSuggestions.length > 0}
+						aria-controls="street-suggestions"
+						aria-activedescendant={
+							activeSuggestion >= 0
+								? `street-suggestion-${activeSuggestion}`
+								: undefined
+						}
 					/>
+					{addressSuggestions.length > 0 && (
+						<ul
+							id="street-suggestions"
+							role="listbox"
+							aria-label="Address suggestions"
+							className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-auto rounded-lg border border-sk-border2 bg-sk-card text-sk-text shadow-lg"
+						>
+							{addressSuggestions.map((s, i) => (
+								<li
+									key={`${s.formattedAddress}-${i}`}
+									id={`street-suggestion-${i}`}
+									role="option"
+									aria-selected={i === activeSuggestion}
+									// Keep focus in the input so blur doesn't close the list before the click.
+									onMouseDown={e => e.preventDefault()}
+									onClick={() => pickAddress(s)}
+									className={`flex min-h-11 cursor-pointer items-center px-3 py-2 text-sm ${
+										i === activeSuggestion ? "bg-sk-tint" : "hover:bg-sk-card2"
+									}`}
+								>
+									{s.formattedAddress}
+								</li>
+							))}
+						</ul>
+					)}
 				</div>
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 					<div className="flex flex-col">

@@ -3,6 +3,7 @@ import { FiMinus, FiPlus } from "react-icons/fi";
 import { Button } from "primereact/button";
 import { InputNumber } from "primereact/inputnumber";
 import { londonToIso } from "../../lib/landlord.js";
+import DateField from "../DateField.jsx";
 
 const GUARANTOR_OPTIONS = [
 	["UK_ONLY", "UK guarantor only"],
@@ -252,11 +253,11 @@ const ApplicationRequirements = ({
 					<div className="flex flex-wrap items-end gap-2">
 						<label className="flex flex-col gap-1 text-xs text-sk-muted">
 							Date and time
-							<input
-								type="datetime-local"
+							<DateField
+								time
 								value={newSlot}
-								onChange={e => setNewSlot(e.target.value)}
-								className="h-10 rounded-lg border border-sk-border2 bg-sk-card px-2 text-sm text-sk-text"
+								onChange={setNewSlot}
+								className="h-10 w-52 text-sm"
 							/>
 						</label>
 						<button type="button" onClick={addSlot} disabled={!newSlot} className="h-10 rounded-lg border border-sk-border2 px-3 text-sm disabled:opacity-50">
@@ -271,6 +272,11 @@ const ApplicationRequirements = ({
 								min={1}
 								max={20}
 								showButtons
+								buttonLayout="horizontal"
+								incrementButtonIcon="pi pi-plus"
+								decrementButtonIcon="pi pi-minus"
+								incrementButtonClassName="sk-step-btn"
+								decrementButtonClassName="sk-step-btn"
 							/>
 						</label>
 					</div>

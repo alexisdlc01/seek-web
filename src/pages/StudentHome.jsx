@@ -7,6 +7,7 @@ import { MAX_REPAIR_PHOTOS, PHOTO_ACCEPT, RepairPhotoThumbs, uploadRepairPhoto }
 import { AdviceCard, Modal, Notice, PayNowButton, useCheckoutReturn } from "../components/StudentBits.jsx";
 import { DEPOSIT_SCHEMES, api, errMessage, fmtDate, fmtDay, gbp, greeting, londonToIso, openFile } from "../lib/landlord.js";
 import { PLAN_LABEL, idOf, useMyApplications, useMyTenancy, useTenancyQs } from "../lib/student.js";
+import DateField from "../components/DateField.jsx";
 
 const DOC_LABEL = {
 	TENANCY_AGREEMENT: "Tenancy agreement",
@@ -219,7 +220,7 @@ function ApplicationRow({ a, holding, setNotice }) {
 			{["SENT", "VIEWED"].includes(a.stage) && slots.length === 0 && (
 				<div className="flex flex-wrap items-center gap-2">
 					<span className="text-[13px] font-semibold">{a.viewingAt ? "Propose another viewing time" : "Propose a viewing time"}</span>
-					<input type="datetime-local" value={proposed} onChange={(e) => setProposed(e.target.value)} className="h-9 rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] text-sk-text" />
+					<DateField time value={proposed} onChange={setProposed} aria-label="Viewing date and time" className="h-9 w-52 text-[13px]" />
 					<button type="button" disabled={book.isPending || !proposed || new Date(londonToIso(proposed)) <= new Date()} onClick={() => book.mutate(londonToIso(proposed))} className="h-9 cursor-pointer rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text disabled:cursor-not-allowed disabled:opacity-60">
 						{book.isPending ? "Sending…" : "Send"}
 					</button>
@@ -303,7 +304,7 @@ function NoticeModal({ tenancy, onClose }) {
 			<form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (date) give.mutate(); }}>
 				<label className="flex flex-col gap-1.5 text-sm font-semibold">
 					Tenancy end date
-					<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required disabled={!!proposed} className="w-full rounded-[10px] border border-sk-border2 bg-sk-card px-3 py-2.5 text-sm text-sk-text outline-none focus:border-sk-accent disabled:opacity-60" />
+					<DateField value={date} onChange={setDate} required disabled={!!proposed} className="h-11 w-full text-sm font-normal" />
 					<span className="text-[12.5px] font-normal text-sk-muted">Your tenancy ends at midnight at the start of this day, so your last night is the night before.</span>
 				</label>
 				<span className="text-[12.5px] text-sk-muted">

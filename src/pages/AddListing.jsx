@@ -800,7 +800,7 @@ const AddListing = () => {
 			style={{ background: "var(--sk-bg)" }}
 		>
 			<Toast ref={toast} position="bottom-right" />
-			<div className="w-[75%] max-w-screen-2xl mx-auto px-2 md:px-4">
+			<div className="w-full md:w-[75%] max-w-screen-2xl mx-auto px-2 md:px-4">
 				<h1 className="text-2xl sm:text-3xl font-bold text-sk-link pb-6">
 					Add New Property
 				</h1>
@@ -815,8 +815,12 @@ const AddListing = () => {
 						setStep(idx + 1);
 					}}
 				>
+				{/* Phones: the step bar shows numbers only (index.css), so name the current step here. */}
+				<p className="sm:hidden mb-1 text-sm font-semibold text-sk-text" aria-live="polite">
+					Step {step} of {STEP_TITLES.length} · <span className="text-sk-link">{STEP_TITLES[step - 1]}</span>
+				</p>
 				<Stepper ref={stepperRef} className="listing-flow-stepper">
-					<StepperPanel header="Basics">
+					<StepperPanel header={STEP_TITLES[0]}>
 						<BasicInfoStep
 							title={title}
 							setTitle={setTitle}
@@ -870,7 +874,7 @@ const AddListing = () => {
 							next={next}
 						/>
 					</StepperPanel>
-					<StepperPanel header="Features">
+					<StepperPanel header={STEP_TITLES[1]}>
 						<FeaturesStep
 							furnishingStatus={furnishingStatus}
 							setFurnishingStatus={setFurnishingStatus}
@@ -885,7 +889,7 @@ const AddListing = () => {
 							next={next}
 						/>
 					</StepperPanel>
-					<StepperPanel header="Media">
+					<StepperPanel header={STEP_TITLES[2]}>
 						<PhotosMediaStep
 							photos={photos}
 							videoLink={videoLink}
@@ -906,7 +910,7 @@ const AddListing = () => {
 						/>
 					</StepperPanel>
 
-					<StepperPanel header="Requirements and rent">
+					<StepperPanel header={STEP_TITLES[3]}>
 						<ApplicationRequirements
 							back={back}
 							next={next}
@@ -935,7 +939,7 @@ const AddListing = () => {
 						/>
 					</StepperPanel>
 
-					<StepperPanel header="Review">
+					<StepperPanel header={STEP_TITLES[4]}>
 						<ReviewPublishStep
 							title={title}
 							sizeSqM={sizeSqM}
@@ -984,6 +988,8 @@ const AddListing = () => {
 		</div>
 	);
 };
+
+const STEP_TITLES = ["Basics", "Features", "Media", "Requirements and rent", "Review"];
 
 // The server compares whole UTC days: send the picked calendar day as UTC midnight so local-time offsets never push "today" into yesterday.
 const utcDay = d => d && new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));

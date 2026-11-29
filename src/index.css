@@ -692,12 +692,13 @@ textarea::placeholder,
 	border-color: white !important;
 }
 
+/* Same surface as the page behind it (was a fixed dark blue, a dark block on the light theme). */
 .p-stepper .p-stepper-panels {
-	background: #0f0f23;
+	background: var(--sk-bg);
 }
 
 .p-stepper .p-stepper-header .p-stepper-action {
-	background: #0f0f23;
+	background: var(--sk-bg);
 }
 
 .p-stepper .p-stepper-header.p-highlight .p-stepper-title {
@@ -790,9 +791,9 @@ textarea::placeholder,
 }
 
 .listing-flow-action-button--secondary {
-	background: rgba(255, 255, 255, 0.12) !important;
-	color: white !important;
-	border: 1px solid rgba(255, 255, 255, 0.2) !important;
+	background: var(--sk-card2) !important;
+	color: var(--sk-text) !important;
+	border: 1px solid var(--sk-border2) !important;
 }
 
 .listing-flow-action-button--danger {
@@ -885,34 +886,167 @@ textarea::placeholder,
 	color: var(--listing-text-strong) !important;
 }
 
-.listing-flow-dropdown .p-dropdown-panel,
-.listing-flow-calendar .p-datepicker,
-.listing-flow-panel {
-	background: var(--listing-surface-strong) !important;
-	border: 1px solid var(--listing-border) !important;
-	color: var(--listing-text-strong) !important;
+/* PrimeReact overlays (Dropdown, MultiSelect, Calendar) are portalled to <body>, so page-scoped rules never
+   reach them: one app-wide look. Unlayered like the other .p-* rules so it beats the primereact layer. */
+.p-dropdown-panel,
+.p-multiselect-panel,
+.p-datepicker {
+	background: var(--sk-card) !important;
+	border: 1px solid var(--sk-border2) !important;
+	color: var(--sk-text) !important;
 	border-radius: 0.85rem !important;
-	box-shadow: 0 18px 40px rgba(2, 6, 23, 0.36) !important;
+	box-shadow: 0 18px 40px var(--sk-shadow) !important;
 }
 
-.listing-flow-dropdown .p-dropdown-item,
-.listing-flow-calendar .p-datepicker table td > span,
-.listing-flow-calendar .p-datepicker .p-datepicker-header,
-.listing-flow-calendar .p-datepicker .p-datepicker-title,
-.listing-flow-calendar .p-datepicker thead th {
-	color: var(--listing-text-strong) !important;
+.p-dropdown-panel .p-dropdown-item,
+.p-multiselect-panel .p-multiselect-item,
+.p-datepicker .p-datepicker-header,
+.p-datepicker .p-datepicker-title button,
+.p-datepicker .p-datepicker-prev,
+.p-datepicker .p-datepicker-next,
+.p-datepicker table td > span,
+.p-datepicker .p-timepicker button,
+.p-datepicker .p-timepicker span {
+	color: var(--sk-text) !important;
+	background: transparent !important;
 }
 
-.listing-flow-dropdown .p-dropdown-item {
+.p-datepicker thead th {
+	color: var(--sk-muted) !important;
+}
+
+.p-datepicker .p-datepicker-title {
+	display: flex;
+	gap: 0.35rem;
+}
+
+.p-datepicker .p-datepicker-header,
+.p-datepicker .p-timepicker {
+	border-color: var(--sk-border) !important;
+}
+
+.p-dropdown-panel .p-dropdown-item {
 	padding: 0.8rem 1rem !important;
 }
 
-.listing-flow-dropdown .p-dropdown-item:hover,
-.listing-flow-dropdown .p-dropdown-item.p-highlight,
-.listing-flow-calendar .p-datepicker table td > span.p-highlight,
-.listing-flow-calendar .p-datepicker table td > span:hover {
-	background: rgba(35, 183, 197, 0.22) !important;
-	color: var(--listing-text-strong) !important;
+.p-dropdown-panel .p-dropdown-item:not(.p-highlight):hover,
+.p-dropdown-panel .p-dropdown-item.p-focus:not(.p-highlight),
+.p-multiselect-panel .p-multiselect-item:not(.p-highlight):hover,
+.p-datepicker table td > span:not(.p-highlight):not(.p-disabled):hover,
+.p-datepicker .p-datepicker-prev:hover,
+.p-datepicker .p-datepicker-next:hover,
+.p-datepicker .p-datepicker-title button:hover,
+.p-datepicker .p-timepicker button:hover {
+	background: var(--sk-card2) !important;
+}
+
+.p-dropdown-panel .p-dropdown-item.p-highlight,
+.p-multiselect-panel .p-multiselect-item.p-highlight,
+.p-datepicker table td > span.p-highlight {
+	background: var(--sk-accent) !important;
+	color: var(--sk-on-accent) !important;
+	font-weight: 600;
+}
+
+.p-datepicker table td.p-datepicker-today > span:not(.p-highlight) {
+	box-shadow: inset 0 0 0 1px var(--sk-accent) !important;
+}
+
+/* Phone: 7 day cells at the theme's padding are ~410px wide; tighten them so the calendar fits a 375px screen. */
+@media (max-width: 639.98px) {
+	.p-datepicker table td {
+		padding: 0.15rem !important;
+	}
+	.p-datepicker {
+		max-width: calc(100vw - 16px);
+	}
+}
+
+/* DateField (src/components/DateField.jsx): same look as the app's other fields, icon inside the field. */
+.sk-date.p-calendar .p-inputtext {
+	height: 100%;
+	padding: 0 0.75rem;
+	font-size: inherit;
+	background: var(--sk-card2);
+	border: 1px solid var(--sk-border2);
+	border-right: 0 !important;
+	border-radius: 10px 0 0 10px !important;
+	color: var(--sk-text);
+}
+
+.sk-date.p-calendar .p-datepicker-trigger {
+	width: 2.5rem;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	padding: 0 !important; /* beats .p-button.p-button-icon-only */
+	background: var(--sk-card2);
+	border: 1px solid var(--sk-border2);
+	border-left: 0;
+	border-radius: 0 10px 10px 0 !important;
+	color: var(--sk-muted);
+}
+
+.sk-date.p-calendar .p-datepicker-trigger:hover,
+.sk-date.p-calendar.p-focus .p-datepicker-trigger {
+	color: var(--sk-accent);
+}
+
+.sk-date.p-calendar.p-calendar-disabled {
+	opacity: 0.6;
+}
+
+/* InputNumber with buttonLayout="horizontal": − and + sit inside the field, same height as the number. */
+.p-inputnumber-buttons-horizontal {
+	height: 2.5rem;
+	width: fit-content;
+}
+
+.p-inputnumber-buttons-horizontal .p-inputnumber-input {
+	flex: 0 0 3.5rem;
+	width: 3.5rem;
+	padding: 0 0.25rem;
+	text-align: center;
+	border-radius: 0;
+}
+
+.p-inputnumber-buttons-horizontal .p-button.sk-step-btn {
+	width: 2.5rem;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	padding: 0 !important; /* beats .p-button.p-button-icon-only */
+	background: var(--sk-card2);
+	color: var(--sk-text);
+	border: 1px solid var(--sk-border2);
+}
+
+.p-inputnumber-buttons-horizontal .p-button.sk-step-btn:hover {
+	color: var(--sk-accent);
+}
+
+.p-inputnumber-buttons-horizontal .p-inputnumber-button-down {
+	border-radius: 10px 0 0 10px;
+}
+
+.p-inputnumber-buttons-horizontal .p-inputnumber-button-up {
+	border-radius: 0 10px 10px 0;
+}
+
+/* Listing wizard step bar on phones: numbers only (the current step's name is shown above the bar). */
+@media (max-width: 639.98px) {
+	.listing-flow-stepper .p-stepper-title {
+		display: none;
+	}
+	.listing-flow-stepper .p-stepper-header {
+		padding: 0.25rem;
+	}
+	.listing-flow-stepper .p-stepper-separator {
+		margin-inline-start: 0.25rem;
+	}
+	.listing-flow-stepper .p-stepper-panels {
+		padding: 1rem 0;
+	}
 }
 
 .review-btn {

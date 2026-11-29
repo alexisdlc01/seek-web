@@ -7,6 +7,7 @@ import { AdviceCard, Modal, Notice } from "../components/StudentBits.jsx";
 import { api, errMessage, fmtDate, openFile } from "../lib/landlord.js";
 import { DOC_TYPES, docLabel, initials, usePassport } from "../lib/student.js";
 import { StudentVerificationCard, VerifiedStudentBadge } from "../components/StudentVerification.jsx";
+import DateField from "../components/DateField.jsx";
 
 const STATUS = {
 	VERIFIED: ["Verified", "text-sk-ok"],
@@ -88,7 +89,7 @@ function AddDocumentModal({ initialType, onClose, onDone }) {
 				</label>
 				<label className="flex flex-col gap-1.5 text-sm font-semibold">
 					Expiry date <span className="font-normal text-sk-muted">(optional, e.g. visa or share code)</span>
-					<input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className={field} />
+					<DateField value={expiresAt} onChange={setExpiresAt} className="h-11 w-full text-sm font-normal" />
 				</label>
 				<span className="text-[12.5px] text-sk-muted">Stored privately. Landlords only see it when you apply, for 14 days.</span>
 				{error && <div role="alert" className="rounded-xl bg-sk-warn-bg p-3 text-sm text-sk-warn">{error}</div>}

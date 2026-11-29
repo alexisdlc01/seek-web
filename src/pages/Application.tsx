@@ -1,9 +1,6 @@
 import { MouseEventHandler, useContext, useRef, useState } from "react";
-import { Button } from "primereact/button";
 import { ConfirmPopup, confirmPopup } from "primereact/confirmpopup";
 import { Toast } from "primereact/toast";
-import { Dialog } from "primereact/dialog";
-import { InputTextarea } from "primereact/inputtextarea";
 import React from "react";
 import { FiHome } from "react-icons/fi";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -21,10 +18,11 @@ import {
 	btnGhost,
 	btnPrimary,
 	btnSmGhost,
-	btnSmPrimary
+	btnSmPrimary,
+	textareaField
 } from "../components/sk.jsx";
 import DeclineDialog from "../components/DeclineDialog";
-import { AdviceCard } from "../components/StudentBits.jsx";
+import { AdviceCard, Modal } from "../components/StudentBits.jsx";
 import { VerifiedStudentBadge } from "../components/StudentVerification.jsx";
 import axios from "axios";
 import { api, depositRules, errMessage, fmtDate, fmtDateTime, londonToIso, openAttachment } from "../lib/landlord.js";
@@ -464,7 +462,7 @@ function ApplicationCard({
 												key={f.type}
 												type="button"
 												onClick={() => openItem(f)}
-												className="cursor-pointer rounded-lg border-none bg-sk-hair px-2.5 py-1.5 text-[13px] text-sk-text"
+												className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border-none bg-sk-hair px-3 text-[13px] text-sk-text"
 											>
 												{f.label}
 											</button>
@@ -534,38 +532,28 @@ function ApplicationCard({
 				</Card>
 			</div>
 
-			<Dialog
-				header="Report Applicant"
-				draggable={false}
-				visible={visible}
-				style={{ width: "30rem" }}
-				className="rounded-xl shadow-lg border border-[var(--surface-border)]"
-				modal
-				onHide={() => setVisible(false)}
-				footer={
+			{visible && (
+				<Modal title="Report applicant" onClose={() => setVisible(false)}>
+					<p className="text-sm text-sk-text2">Please describe your reason for reporting this application:</p>
+					<textarea
+						autoFocus
+						value={reportMsg}
+						onChange={e => setReportMsg(e.target.value)}
+						rows={5}
+						className={textareaField}
+						placeholder="Type your report message here..."
+						aria-label="Report message"
+					/>
 					<div className="flex justify-end gap-2">
-						<Button label="Cancel" severity="secondary" onClick={() => setVisible(false)} />
-						<Button
-							label="Submit Report"
-							icon="pi pi-check"
-							onClick={submitReport}
-							disabled={!reportMsg.trim()}
-						/>
+						<button type="button" className={btnSmGhost} onClick={() => setVisible(false)}>
+							Cancel
+						</button>
+						<button type="button" className={`${btnSmPrimary} disabled:opacity-50`} onClick={submitReport} disabled={!reportMsg.trim()}>
+							Submit report
+						</button>
 					</div>
-				}
-			>
-				<p className="mb-3 text-[var(--text-color-secondary)]">
-					Please describe your reason for reporting this application:
-				</p>
-				<InputTextarea
-					autoFocus
-					value={reportMsg}
-					onChange={e => setReportMsg(e.target.value)}
-					rows={5}
-					className="w-full"
-					placeholder="Type your report message here..."
-				/>
-			</Dialog>
+				</Modal>
+			)}
 		</React.Fragment>
 	);
 }

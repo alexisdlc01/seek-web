@@ -198,13 +198,13 @@ const ReviewPublishStep = ({
 				/>
 				<div className="flex gap-3">
 					<Button
-						label="Save Draft"
+						label="Save draft"
 						icon="pi pi-save"
 						className="listing-flow-action-button listing-flow-action-button--secondary px-4 py-2.5"
 						onClick={() => navigate("/listings")}
 					/>
 					<Button
-						label="Publish Listing"
+						label="Publish listing"
 						icon="pi pi-check"
 						className="listing-flow-action-button px-4 py-2.5"
 						onClick={publish}

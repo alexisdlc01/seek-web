@@ -208,15 +208,17 @@
   --accent-color: #23b7c5;
   --surface-a: #0f0f23;
   --surface-ground: #0f0f23;
-  --surface-0: #ffffff;
-  --surface-50: #f8fafc;
-  --surface-100: #f1f5f9;
-  --surface-200: #e2e8f0;
-  --surface-300: #cbd5e1;
-  --surface-400: #94a3b8;
-  --surface-500: #64748b;
-  --surface-900: #0f172a;
-  --surface-border: #dbe3ea;
+  /* Surfaces follow the --sk-* palette (dark by default): the old light values put
+     PrimeReact inputs and dialogs on white under the light --text-color. */
+  --surface-0: var(--sk-card2);
+  --surface-50: var(--sk-card);
+  --surface-100: var(--sk-card);
+  --surface-200: var(--sk-card2);
+  --surface-300: var(--sk-border2);
+  --surface-400: var(--sk-border2);
+  --surface-500: var(--sk-muted);
+  --surface-900: var(--sk-text);
+  --surface-border: var(--sk-border2);
   --text-color: #e2e8f0;
   --text-color-secondary: #94a3b8;
   --info-color: #3b82f6;
@@ -295,28 +297,6 @@
 	filter: none !important;
 }
 
-.p-button {
-	border-radius: 0.4rem;	padding: 0.7rem 1rem;
-}
-
-.p-button .p-button-icon {
-	margin-right: 0.35rem;
-}
-
-.p-button .p-button-icon + .p-button-label {
-	margin-left: 0.45rem !important;
-}
-
-.p-button.p-button-icon-only {
-	padding: 0.7rem !important;
-	min-width: 2.8rem;
-	min-height: 2.8rem;
-}
-
-.p-button.p-button-icon-only .p-button-icon {
-	margin-right: 0 !important;
-}
-
 /* Password with toggleMask nests the input in .p-icon-field; without the
    external theme that wrapper shrinks to its content and the eye icon drops
    below the input. Stretch it and pin the icon inside the field. */
@@ -345,6 +325,9 @@
 	--primary-color: #0f8794; /* landlord turquoise */
 	--text-color-secondary: #475569;
 	--surface-border: #cbd5e1;
+	--surface-0: #ffffff;
+	--text-color: #0f172a;
+	color: var(--text-color);
 }
 
 :root[data-role="student"] .auth-form-card,
@@ -397,12 +380,6 @@
 
 .auth-form-card .p-divider .p-divider-content {
 	background: #ffffff;
-}
-
-.dashboard-action-button {
-	background: var(--primary-color) !important;
-	border-color: var(--primary-color) !important;
-	color: white !important;
 }
 
 /* PrimeReact's Checkbox relies on theme CSS to visually hide the native
@@ -465,17 +442,6 @@
 	color: #f8fafc !important;
 	border: 1px solid rgba(255, 255, 255, 0.24) !important;
 	box-shadow: inset 0 0 0 1px rgba(35, 183, 197, 0.16) !important;}
-
-/* The default dialog surface is light; the chat page is dark. */
-.chat-status-dialog.p-dialog {
-	background: var(--surface-a) !important;
-	color: #f8fafc !important;
-	border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.chat-status-dialog .p-dialog-header-icon {
-	color: #cbd5e1;
-}
 
 .p-menubar {
 	border-radius: 0;
@@ -564,6 +530,13 @@ textarea::placeholder,
 .p-inputtext::placeholder,
 .p-inputtextarea::placeholder {
 	color: var(--text-color-secondary);
+}
+
+/* Dropdowns: the inner label carries the padding, not the box (was doubled, 66-76px tall). */
+.p-dropdown,
+.p-multiselect {
+	padding: 0;
+	align-items: center;
 }
 
 .p-inputtext:focus,
@@ -776,7 +749,7 @@ textarea::placeholder,
 
 .listing-flow-action-button {
 	background: var(--primary-color) !important;
-	color: white !important;
+	color: var(--sk-on-accent) !important;
 	border: none !important;
 	border-radius: 0.75rem !important;
 	padding: 0.7rem 1.25rem !important;
@@ -1033,8 +1006,9 @@ textarea::placeholder,
 	border-radius: 0 10px 10px 0;
 }
 
-/* Listing wizard step bar on phones: numbers only (the current step's name is shown above the bar). */
-@media (max-width: 639.98px) {
+/* Listing wizard step bar below lg: numbers only (the titles collide in the sidebar layout; the current
+   step's name is shown above the bar). */
+@media (max-width: 1023.98px) {
 	.listing-flow-stepper .p-stepper-title {
 		display: none;
 	}
@@ -1048,87 +1022,6 @@ textarea::placeholder,
 		padding: 1rem 0;
 	}
 }
-
-.review-btn {
-	background-color: var(--primary-color-text) !important;
-	border-color: var(--primary-color-text) !important;
-	color: white !important;
-}
-
-.metric-tile {
-	background: var(--surface-ground);
-	border: 1px solid rgba(255, 255, 255, 0.7);
-	border-radius: 12px;
-	padding: 12px 14px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.metric-label {
-	color: #fff;
-	font-size: 0.9rem;
-	display: flex;
-	align-items: center;
-}
-
-.metric-value {
-	color: #fff;
-	font-weight: 700;
-	font-size: 1.75rem;
-	line-height: 1;
-}
-
-
-/* Only target dropdowns with .property-dropdown */
-.property-dropdown.p-dropdown {
-  background: var(--surface-100) !important;
-  border: 1px solid var(--surface-border) !important;
-  color: var(--surface-900) !important;
-}
-
-/* selected value (closed dropdown) */
-.property-dropdown.p-dropdown .p-dropdown-label {
-  color: var(--surface-900) !important;
-}
-
-/* placeholder */
-.property-dropdown.p-dropdown .p-dropdown-label.p-placeholder {
-  color: var(--surface-900) !important;
-  opacity: 1 !important;
-}
-
-.property-dropdown.p-dropdown .p-dropdown-trigger {
-  color: var(--surface-900) !important;
-}
-
-/* overlay panel */
-.user-menu.p-tieredmenu.p-tieredmenu-overlay {
-	background: #186273 !important;
-	border: 0 !important;
-	padding: 6px !important;
-	border-radius: 12px !important;
-	box-shadow: 0 10px 18px rgba(0,0,0,.2) !important;
-}
-
-/* keep sub lists transparent */
-.user-menu .p-submenu-list { background: transparent !important; }
-
-/* menu items */
-.user-menu .p-menuitem-link {
-	background: transparent !important;
-	color: #fff !important;
-	justify-content: center;      /* centers text */
-	border-radius: 8px;
-	padding: 10px 14px;
-}
-.user-menu .p-menuitem-link:hover { background: #147083 !important; }
-
-/* ensure all text/icons are white */
-.user-menu .p-menuitem-text,
-.user-menu .p-menuitem-icon,
-.user-menu .p-submenu-icon { color: #fff !important; }
-
 
 .p-toast-message .p-toast-icon-close {
 	display: none !important;
@@ -1156,10 +1049,45 @@ textarea::placeholder,
 	box-shadow: none !important;
 }
 
-/* Optional: smooth background consistency */
-.p-dialog {
-	background: var(--surface-100) !important;
-	color: var(--text-color) !important;
+/* Public navbar (Menubar): the phone menu panel follows the dark site instead of Lara's white. */
+.p-menubar .p-menubar-root-list {
+	background: var(--sk-card);
+	border-color: var(--sk-border);
+}
+
+.p-menubar .p-menuitem-link .p-menuitem-text,
+.p-menubar .p-menuitem-link .p-menuitem-icon,
+.p-menubar .p-menubar-button {
+	color: var(--sk-text);
+}
+
+.p-menubar .p-menuitem > .p-menuitem-content:hover,
+.p-menubar .p-menuitem.p-focus > .p-menuitem-content {
+	background: var(--sk-card2);
+}
+
+.p-menubar .p-menuitem-link {
+	min-height: 44px;
+}
+
+/* PrimeReact Carousel: 44px hit areas for the arrows and dots (the dot stays a thin bar via content-box). */
+.p-carousel .p-carousel-prev,
+.p-carousel .p-carousel-next {
+	width: 44px;
+	height: 44px;
+	color: var(--sk-text);
+}
+
+.p-carousel .p-carousel-indicators .p-carousel-indicator button {
+	width: 44px;
+	height: 44px;
+	padding: 19px 6px;
+	background-clip: content-box;
+	background-color: var(--sk-border2);
+}
+
+.p-carousel .p-carousel-indicators .p-carousel-indicator.p-highlight button {
+	background-color: var(--sk-accent);
 }
 
 .login-menu {

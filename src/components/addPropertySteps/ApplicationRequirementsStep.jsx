@@ -4,6 +4,7 @@ import { Button } from "primereact/button";
 import { InputNumber } from "primereact/inputnumber";
 import { londonToIso } from "../../lib/landlord.js";
 import DateField from "../DateField.jsx";
+import { field, textareaField } from "../sk.jsx";
 
 const GUARANTOR_OPTIONS = [
 	["UK_ONLY", "UK guarantor only"],
@@ -169,7 +170,7 @@ const ApplicationRequirements = ({
 				<label className="mt-8 block text-lg font-semibold">Application requirements</label>
 
 
-				<div className="grid grid-cols-12 text-sm font-semibold border-b border-sk-border pb-2 mb-4 mt-4">
+				<div className="grid grid-cols-12 gap-2 text-sm font-semibold border-b border-sk-border pb-2 mb-4 mt-4">
 					<div className="col-span-6 listing-flow-text-muted">Requirement</div>
 					<div className="col-span-2 text-center listing-flow-text-muted">Required</div>
 					<div className="col-span-2"></div>
@@ -190,7 +191,7 @@ const ApplicationRequirements = ({
 												updateRequirement(req.id, "name", e.target.value)
 											}
 											placeholder="Enter requirement title..."
-											className="w-full bg-transparent border-b border-sk-border2 focus:outline-none"
+											className={field}
 										/>
 										<textarea
 											value={req.desc}
@@ -198,7 +199,7 @@ const ApplicationRequirements = ({
 												updateRequirement(req.id, "desc", e.target.value)
 											}
 											placeholder="Enter requirement description..."
-											className="w-full bg-transparent border-b border-sk-border2 focus:outline-none"
+											className={textareaField}
 										/>
 									</div>
 								) : (

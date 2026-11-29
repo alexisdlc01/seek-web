@@ -166,7 +166,7 @@ export default function SignUpStudent() {
 					<motion.div whileHover={{ scale: 1.02 }}>
 						<Button
 							type="submit"
-							label="Send Activation Email"
+							label="Send activation email"
 							className="w-full font-semibold"
 							style={{
 								backgroundColor: "var(--primary-color)",

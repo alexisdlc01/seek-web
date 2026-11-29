@@ -64,7 +64,7 @@ const PhotosMediaStep = ({
 						className="hidden"
 						onChange={onPhotoSelect}
 					/>
-					<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+					<div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
 						{photos.map((p, idx) => (
 							<div
 								key={p.id}
@@ -79,22 +79,23 @@ const PhotosMediaStep = ({
 									alt="preview"
 									className="w-full h-32 object-cover"
 								/>
-								<Button
+								<button
 									type="button"
-									icon="pi pi-times"
 									aria-label="Remove photo"
-									className="absolute right-1 !p-1 !min-w-0 w-6 h-6"
-									rounded
-									severity="danger"
+									className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center border-none bg-transparent"
 									onClick={() => removePhoto(p.id)}
-								/>
+								>
+									<span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white">
+										<i className="pi pi-times text-xs" aria-hidden="true" />
+									</span>
+								</button>
 							</div>
 						))}
 					</div>
 				</div>
 				<div className="flex flex-col">
 					<label htmlFor="videoLink" className="font-medium mb-2 text-sk-text">
-						Video Tour Link (Optional)
+						Video tour link (optional)
 					</label>
 					<InputText
 						id="videoLink"

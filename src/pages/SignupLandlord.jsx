@@ -166,7 +166,7 @@ export default function SignUpLandlord() {
 				<motion.div whileHover={{ scale: 1.02 }}>
 					<Button
 						type="submit"
-						label="Create Account"
+						label="Create account"
 						className="w-full bg-[var(--primary-color)] text-[var(--primary-color-text)] font-semibold"
 						style={{
 							backgroundColor: "var(--primary-color)",

@@ -49,8 +49,8 @@ export default function NavbarMobile({ user, logout, logo }) {
 							{ label: "About", command: () => navigate("/about") },
 							{ label: "Help", command: () => navigate("/contact") }
 						]),
-				{ label: "Edit Profile", command: () => navigate("/edit-profile") },
-				{ label: "Logout", command: async () => await logout() }
+				{ label: "Edit profile", command: () => navigate("/edit-profile") },
+				{ label: "Log out", command: async () => await logout() }
 			]
 		: [
 				{ label: "Home", command: () => navigate("/") },
@@ -78,7 +78,7 @@ export default function NavbarMobile({ user, logout, logo }) {
 							<div className="absolute right-0 top-[calc(100%+8px)] z-50 login-menu">
 								<button
 									type="button"
-									className="block w-full rounded-lg px-4 py-2.5 text-left font-semibold text-[#0F0F23] hover:bg-slate-100"
+									className="block min-h-11 w-full cursor-pointer rounded-lg border-none bg-transparent px-4 py-2.5 text-left font-semibold text-sk-text hover:bg-sk-card"
 									onClick={() => {
 										setLoginOpen(false);
 										navigate("/signin/student");
@@ -88,7 +88,7 @@ export default function NavbarMobile({ user, logout, logo }) {
 								</button>
 								<button
 									type="button"
-									className="block w-full rounded-lg px-4 py-2.5 text-left font-semibold text-[#0F0F23] hover:bg-slate-100"
+									className="block min-h-11 w-full cursor-pointer rounded-lg border-none bg-transparent px-4 py-2.5 text-left font-semibold text-sk-text hover:bg-sk-card"
 									onClick={() => {
 										setLoginOpen(false);
 										navigate("/signin/landlord");
@@ -113,7 +113,7 @@ export default function NavbarMobile({ user, logout, logo }) {
 				},
 				button: {
 					className:
-						"order-last ml-1 !border-none !shadow-none !bg-transparent !outline-none hover:!bg-transparent focus:!ring-0 focus:!shadow-none"
+						"order-last ml-1 !h-11 !w-11 !border-none !shadow-none !bg-transparent !outline-none hover:!bg-transparent focus:!ring-0 focus:!shadow-none"
 				}
 			}}
 		/>

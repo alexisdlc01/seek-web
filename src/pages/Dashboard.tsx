@@ -35,7 +35,8 @@ import {
 	btnSmGhost,
 	Loading,
 	Empty,
-	ErrorState
+	ErrorState,
+	Select
 } from "../components/sk.jsx";
 
 /* -------------------- Dashboard -------------------- */
@@ -261,7 +262,7 @@ export default function Dashboard() {
 
 			{ov && (
 				<>
-					<div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						<Tile
 							label={`Rent collected · ${monthLabel(ov.month).split(" ")[0]}`}
 							value={gbp(ov.rentCollectedThisMonth)}
@@ -486,19 +487,19 @@ function PropertyAnalytics({
 
 	return (
 		<Card title="Property analytics">
-			<select
+			<Select
 				value={selectedId}
 				onChange={e => setSelectedId(e.target.value)}
 				aria-label="Property"
-				className="h-11 w-full rounded-xl border border-sk-border2 bg-sk-card2 px-3 text-sm text-sk-text md:w-96"
+				className="md:w-96"
 			>
 				{listings.map(l => (
 					<option key={l._id} value={l._id}>
 						{l.streetAddress || "No address set"}
 					</option>
 				))}
-			</select>
-			<div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
+			</Select>
+			<div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
 				<Tile label="Applications" value={String(applicationsCount)} className="!bg-sk-card2" />
 				<Tile label="Saves" value={String(savesCount)} className="!bg-sk-card2" />
 				<Tile label="Time on market" value={`${timeOnMarketDays}d`} className="!bg-sk-card2" />

@@ -127,7 +127,7 @@ export default function NavbarDesktop({ user, logout, logo }) {
 					{/* Account dropdown (always shown when logged in) */}
 					<div ref={userWrapRef} className="relative">
 						<div
-							className={`flex items-center gap-2 rounded-lg px-3 py-1.5 cursor-pointer transition ${user.role === "STUDENT" ? "bg-[#0b2a5b]" : "bg-[#186273]"}`}
+							className={`flex items-center gap-2 rounded-lg px-3 py-1.5 cursor-pointer transition border border-sk-border bg-sk-card2`}
 							onClick={() => setUserMenuOpen(v => !v)}
 						>
 							{user.profilePicUrl ? (
@@ -161,21 +161,21 @@ export default function NavbarDesktop({ user, logout, logo }) {
 						</div>
 
 						{userMenuOpen && (
-							<div className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-xl shadow-lg border bg-white p-1 overflow-hidden">
+							<div className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-xl shadow-lg border border-sk-border bg-sk-card p-1 overflow-hidden">
 								<button
 									onClick={() => navigate("/edit-profile")}
-									className="cursor-pointer w-full text-left px-3 py-2 text-[#3182ce] font-semibold hover:bg-black/5 rounded-lg"
+									className="min-h-11 cursor-pointer w-full border-none bg-transparent text-left px-3 py-2 text-sk-text font-semibold hover:bg-sk-card2 rounded-lg"
 								>
-									<i className="pi pi-user-edit px-0.5"></i> Edit Profile
+									<i className="pi pi-user-edit px-0.5"></i> Edit profile
 								</button>
 								<button
 									onClick={async () => {
 										setUserMenuOpen(false);
 										await logout();
 									}}
-									className="cursor-pointer w-full text-left px-3 py-2 text-[#3182ce] font-semibold hover:bg-black/5 rounded-lg"
+									className="min-h-11 cursor-pointer w-full border-none bg-transparent text-left px-3 py-2 text-sk-text font-semibold hover:bg-sk-card2 rounded-lg"
 								>
-									<i className="pi pi-sign-out px-0.5"></i> Logout
+									<i className="pi pi-sign-out px-0.5"></i> Log out
 								</button>
 							</div>
 						)}
@@ -224,7 +224,7 @@ export default function NavbarDesktop({ user, logout, logo }) {
 							>
 								<button
 									type="button"
-									className="block w-full rounded-lg px-4 py-2.5 text-left font-semibold text-[#0F0F23] hover:bg-slate-100"
+									className="block min-h-11 w-full cursor-pointer rounded-lg border-none bg-transparent px-4 py-2.5 text-left font-semibold text-sk-text hover:bg-sk-card"
 									onClick={() => {
 										setLoginOpen(false);
 										navigate("/signin/student");
@@ -234,7 +234,7 @@ export default function NavbarDesktop({ user, logout, logo }) {
 								</button>
 								<button
 									type="button"
-									className="block w-full rounded-lg px-4 py-2.5 text-left font-semibold text-[#0F0F23] hover:bg-slate-100"
+									className="block min-h-11 w-full cursor-pointer rounded-lg border-none bg-transparent px-4 py-2.5 text-left font-semibold text-sk-text hover:bg-sk-card"
 									onClick={() => {
 										setLoginOpen(false);
 										navigate("/signin/landlord");

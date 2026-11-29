@@ -49,7 +49,7 @@ function DepositForm({ tenancy, onDone }) {
 				save.mutate();
 			}}
 		>
-			<div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
+			<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 					Scheme
 					<select value={scheme} onChange={(e) => setScheme(e.target.value)} className={input}>
@@ -481,7 +481,7 @@ function TenancyCard({ tenancy: t, contracts, templates }) {
 				<Chip tone={TENANCY_STATUS[t.status]?.[0] ?? "muted"}>{TENANCY_STATUS[t.status]?.[1] ?? "Ended"}</Chip>
 			</div>
 
-			<div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+			<div className="grid gap-2.5 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2">
 				{facts.map(([label, value, sub, tone]) => (
 					<div key={label} className="flex flex-col gap-1 rounded-xl bg-sk-card2 p-3">
 						<span className="text-[12.5px] text-sk-muted">{label}</span>
@@ -638,7 +638,7 @@ export default function Contracts() {
 										{book && (
 											<>
 												<br />
-												<a href={book.href} target="_blank" rel="noopener noreferrer" className="text-[12.5px] font-semibold text-sk-link">{book.label} →</a>
+												<a href={book.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[12.5px] font-semibold text-sk-link">{book.label} →</a>
 											</>
 										)}
 									</span>

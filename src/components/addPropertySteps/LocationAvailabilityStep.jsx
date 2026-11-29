@@ -25,7 +25,7 @@ const LocationAvailabilityStep = ({
 	return (
 		<div className="listing-flow-surface bg-sk-bg text-sk-text">
 			<div className="space-y-4">
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 					<div className="flex flex-col">
 						<label htmlFor="rent" className="font-medium mb-2">
 							Monthly Rent (£)
@@ -53,7 +53,7 @@ const LocationAvailabilityStep = ({
 						/>
 					</div>
 				</div>
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 					<div className="flex flex-col">
 						<label
 							htmlFor="availabilityDate"

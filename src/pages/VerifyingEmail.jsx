@@ -61,15 +61,15 @@ export default function VerifyingEmail() {
 	}, []);
 
 	return (
-		<div className="min-h-screen flex items-center justify-center bg-white">
+		<div className="min-h-screen flex items-center justify-center bg-sk-bg text-sk-text">
 			{failed ? (
 				<div className="text-center space-y-3 px-4">
 					<h1 className="text-2xl font-bold">We could not verify your email</h1>
-					<p className="text-gray-600">This link is invalid, expired or already used.</p>
+					<p className="text-sk-text2">This link is invalid, expired or already used.</p>
 					<p>
-						<Link to="/signin/student" className="underline">Sign in as a student</Link>
+						<Link to="/signin/student" className="underline text-sk-link">Sign in as a student</Link>
 						{" · "}
-						<Link to="/signin/landlord" className="underline">Sign in as a landlord</Link>
+						<Link to="/signin/landlord" className="underline text-sk-link">Sign in as a landlord</Link>
 					</p>
 				</div>
 			) : (

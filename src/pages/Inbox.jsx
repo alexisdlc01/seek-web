@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Empty, ErrorState, Loading } from "../components/sk.jsx";
+import { Empty, ErrorState, Loading, field } from "../components/sk.jsx";
 import RepairsPanel from "../components/RepairsPanel.jsx";
 import UserContext from "../context/UserContext.jsx";
 import { api, errMessage, openAttachment, timeAgo } from "../lib/landlord.js";
@@ -34,7 +34,7 @@ export default function Inbox() {
 	const wantedTenancy = params.get("tenancy");
 	// Phone: list and thread are two screens; a thread is shown only once tapped (or deep-linked).
 	const [reading, setReading] = useState(() => !!wantedTenancy);
-	const wide = window.matchMedia("(min-width: 768px)").matches;
+	const wide = window.matchMedia("(min-width: 1024px)").matches; // list beside the thread from lg (Tailwind)
 	const open = reading && !!selectedId;
 	const listRef = useRef(null);
 
@@ -152,8 +152,8 @@ export default function Inbox() {
 	const receiveOnly = !!t?.canReplyBySeek && !t?.canReplyByEmail && connected?.canSend === false;
 
 	return (
-		<div className={`flex flex-col gap-5 p-4 md:p-8 ${open ? "max-md:p-0" : ""}`}>
-			<div className={`flex flex-wrap items-center justify-between gap-3 ${open ? "max-md:hidden" : ""}`}>
+		<div className={`flex flex-col gap-5 p-4 md:p-8 ${open ? "max-lg:p-0" : ""}`}>
+			<div className={`flex flex-wrap items-center justify-between gap-3 ${open ? "max-lg:hidden" : ""}`}>
 				<div className="flex flex-col gap-1">
 					<span className="text-sm text-sk-muted">Seek messages and email, in one place</span>
 					<h1 className="font-display text-2xl font-semibold md:text-[30px]">Inbox</h1>
@@ -166,8 +166,9 @@ export default function Inbox() {
 				</Link>}
 			</div>
 
-			<div className="flex flex-wrap items-stretch gap-5">
-				<section aria-label="Conversations" className={`flex min-w-0 flex-[1_1_300px] flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card ${open ? "max-md:hidden" : ""}`}>
+			{/* List beside the conversation from lg; below lg, the list or the open conversation. */}
+			<div className="flex flex-col gap-5 lg:grid lg:grid-cols-[320px_1fr] lg:items-stretch">
+				<section aria-label="Conversations" className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card ${open ? "max-lg:hidden" : ""}`}>
 					<div className="flex gap-2 border-b border-sk-hair p-3.5">
 						<label htmlFor="inbox-q" className="sr-only">Search conversations</label>
 						<input
@@ -175,7 +176,7 @@ export default function Inbox() {
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
 							placeholder="Search tenants, properties, emails"
-							className="h-10 min-w-0 flex-1 rounded-[10px] border border-sk-border2 bg-sk-bg px-3 text-[13.5px] text-sk-text"
+							className={`${field} min-w-0 flex-1`}
 						/>
 					</div>
 					<div className="flex flex-wrap gap-1.5 px-3.5 py-2.5 text-[12.5px]" role="group" aria-label="Filter conversations">
@@ -185,7 +186,7 @@ export default function Inbox() {
 								type="button"
 								aria-pressed={filter === f}
 								onClick={() => setFilter(f)}
-								className={`cursor-pointer rounded-full border-none px-3 py-1.5 max-md:min-h-11 ${filter === f ? "bg-sk-accent font-semibold text-sk-on-accent" : "bg-sk-hair text-sk-text2"}`}
+								className={`cursor-pointer whitespace-nowrap rounded-full border-none px-3 py-1.5 max-md:min-h-11 ${filter === f ? "bg-sk-accent font-semibold text-sk-on-accent" : "bg-sk-hair text-sk-text2"}`}
 							>
 								{f}
 							</button>
@@ -234,7 +235,7 @@ export default function Inbox() {
 				<section
 					aria-label="Conversation"
 					data-sk-thread={open ? "" : undefined}
-					className={`flex min-w-0 flex-[2_1_480px] flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card ${open ? "max-md:h-[calc(100dvh-3.5rem)] max-md:rounded-none max-md:border-0" : "max-md:hidden"}`}
+					className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card ${open ? "max-md:h-[calc(100dvh-3.5rem)] md:max-lg:h-dvh max-lg:rounded-none max-lg:border-0" : "max-lg:hidden"}`}
 				>
 					{!selectedId && (
 						<div className="p-[18px]"><Empty title={wantedTenancy ? "No conversation with this tenant yet." : "Select a conversation"}>Pick a thread on the left to read and reply.</Empty></div>
@@ -245,7 +246,7 @@ export default function Inbox() {
 						<>
 							<div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-sk-hair px-[18px] py-3.5 max-md:px-3 max-md:py-2">
 								<div className="flex min-w-0 items-center gap-1">
-									<button type="button" aria-label="Back to conversations" onClick={() => setReading(false)} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent text-sk-text md:hidden">
+									<button type="button" aria-label="Back to conversations" onClick={() => setReading(false)} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent text-sk-text lg:hidden">
 										<i className="pi pi-arrow-left" aria-hidden="true" />
 									</button>
 									<div className="flex min-w-0 flex-col gap-0.5">
@@ -262,7 +263,7 @@ export default function Inbox() {
 								</div>
 							</div>
 
-							<div ref={listRef} className="flex flex-1 flex-col gap-3.5 p-[18px] max-md:min-h-0 max-md:overflow-y-auto max-md:p-4">
+							<div ref={listRef} className="flex flex-1 flex-col gap-3.5 p-[18px] max-lg:min-h-0 max-lg:overflow-y-auto max-md:p-4">
 								{t.messages.length === 0 && <Empty title="No messages yet">Say hello below.</Empty>}
 								{t.messages.map((m) => (
 									<div
@@ -344,7 +345,7 @@ export default function Inbox() {
 											</button>
 										))}
 										{receiveOnly && (
-											<button type="button" disabled title="This mailbox can receive only" className="h-[34px] cursor-not-allowed rounded-full border border-sk-border2 bg-transparent px-3 text-sk-muted opacity-60">
+											<button type="button" disabled title="This mailbox can receive only" className="h-[34px] cursor-not-allowed rounded-full border border-sk-border2 bg-transparent px-3 text-sk-muted opacity-60 max-md:h-11">
 												Email
 											</button>
 										)}
@@ -362,12 +363,12 @@ export default function Inbox() {
 										onChange={(e) => setText(e.target.value)}
 										disabled={options.length === 0}
 										placeholder={`Reply to ${t.name}…`}
-										className="h-[46px] min-w-0 flex-1 rounded-xl border border-sk-border2 bg-sk-bg px-3.5 text-sm text-sk-text"
+										className={`${field} min-w-0 flex-1`}
 									/>
 									<button
 										type="submit"
 										disabled={!text.trim() || reply.isPending || options.length === 0}
-										className="h-[46px] cursor-pointer rounded-xl border-none bg-sk-accent px-[18px] text-sm font-bold text-sk-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+										className="h-11 cursor-pointer rounded-xl border-none bg-sk-accent px-[18px] text-sm font-bold text-sk-on-accent disabled:cursor-not-allowed disabled:opacity-50"
 									>
 										{reply.isPending ? "Sending…" : "Send"}
 									</button>

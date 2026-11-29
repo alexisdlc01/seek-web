@@ -116,7 +116,7 @@ const ApplicationRequirements = ({
 			<div className="max-w-5xl mx-auto">
 				<h3 className="text-lg font-semibold">Who can apply</h3>
 				<p className="mb-3 text-sm text-sk-text2">
-					Seek checks these from each student's passport. Households that pass are ranked first come, first served.
+					Seek checks these from each student's passport. Households that pass appear as qualified, and you choose who gets the offer.
 				</p>
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="who-can-apply">
 					<div className="flex flex-col gap-1.5 rounded-xl bg-sk-card2 p-3 text-sm">

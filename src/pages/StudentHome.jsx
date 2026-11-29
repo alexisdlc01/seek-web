@@ -112,7 +112,7 @@ function ReportRepairModal({ tenancyId, onClose }) {
 
 const slotText = (iso) => new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-/** One application under "Next year": queue position, viewing slot, offer and holding deposit. */
+/** One application under "Next year": qualified status, viewing slot, offer and holding deposit. */
 function ApplicationRow({ a, holding, setNotice }) {
 	const qc = useQueryClient();
 	const { user } = useContext(UserContext);
@@ -183,7 +183,7 @@ function ApplicationRow({ a, holding, setNotice }) {
 			<span className="text-sm font-semibold">{l.propertyTitle ?? "Home"}</span>
 			<span className={`text-[13px] ${STAGE[a.stage]?.tone ?? "text-sk-muted"}`}>
 				{qualified
-					? `Qualified${a.queuePosition === 1 ? " · first in line" : a.queuePosition > 1 ? ` · #${a.queuePosition} of ${a.queueSize} in line` : ""}`
+					? `Qualified${a.queueSize > 1 ? ` · one of ${a.queueSize} qualified households` : ""}`
 					: (STAGE[a.stage]?.text ?? a.stage)}
 				{a.viewingAt ? ` · viewing ${slotText(a.viewingAt)}` : ""}
 			</span>

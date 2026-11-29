@@ -5,7 +5,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { Button } from "primereact/button";
 import { Divider } from "primereact/divider";
 import { Toast } from "primereact/toast";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import UserContext from "../context/UserContext.jsx";
@@ -16,10 +16,11 @@ import { API_BASE } from "../lib/landlord.js";
 
 export default function SignInLandlord() {
 	const navigate = useNavigate();
+	const { state, search } = useLocation();
 	const [params] = useSearchParams();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
-	const { login } = useContext(UserContext);
+	const { login, logout } = useContext(UserContext);
 	const toast = useRef(null);
 
 	const showError = detail => {
@@ -85,15 +86,14 @@ export default function SignInLandlord() {
 		const me = await axios
 			.get(`${API_BASE}/auth/currentUser`, { withCredentials: true })
 			.catch(() => null);
+		// A student account cannot sign in as a landlord: end the session and say so.
+		if (me?.data?.role === "STUDENT") {
+			await logout();
+			return navigate(`/signin/landlord${search}`, { replace: true, state: { studentAccount: true } });
+		}
 		const back = params.get("returnTo");
 		const sameOrigin = back && /^\/(?![/\\])/.test(back) && !back.startsWith("/student");
-		navigate(
-			me?.data?.role === "STUDENT"
-				? "/student/find"
-				: sameOrigin && me?.data?.role === "LANDLORD_AGENCY"
-					? back
-					: "/dashboard"
-		);
+		navigate(sameOrigin && me?.data?.role === "LANDLORD_AGENCY" ? back : "/dashboard");
 	};
 
 	return (
@@ -115,6 +115,11 @@ export default function SignInLandlord() {
 				<h1 className="text-center text-2xl font-bold text-[var(--primary-color)]">
 					Welcome Back, Landlord
 				</h1>
+				{state?.studentAccount && (
+					<p role="alert" className="text-center text-sm text-red-600">
+						This email belongs to a student account. Use a different email for a landlord account.
+					</p>
+				)}
 
 				<FloatLabel className="mt-5">
 					<InputText
@@ -178,6 +183,8 @@ export default function SignInLandlord() {
 								// A new Google account opened here is a landlord one; an existing account keeps its role.
 								const back = params.get("returnTo");
 								try {
+									// Read by LandingOrApp (App.jsx) to refuse a student account coming back from Google.
+									sessionStorage.setItem("seek.landlordGoogle", String(Date.now()));
 									if (back && /^\/(?![/\\])/.test(back) && !back.startsWith("/student")) sessionStorage.setItem("seek.landlordReturnTo", back);
 								} catch {
 									/* storage unavailable: fall back to /dashboard */

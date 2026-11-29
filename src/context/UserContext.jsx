@@ -63,6 +63,12 @@ export const UserProvider = ({ children }) => {
 
 	const login = async (email, password) => {
 		setUnverifiedUserId(null);
+		// A password sign-in is not a Google return: drop the landlord Google marker (read by LandingOrApp in App.jsx).
+		try {
+			sessionStorage.removeItem("seek.landlordGoogle");
+		} catch {
+			/* storage unavailable */
+		}
 		try {
 			await axios.post(
 				`${API_BASE}/auth/login`,

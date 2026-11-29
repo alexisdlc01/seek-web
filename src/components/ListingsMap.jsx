@@ -79,6 +79,7 @@ export default function ListingsMap({
 	const [cardId, setCardId] = useState(null);
 	const [compact, setCompact] = useState(false);
 	const [listOpen, setListOpen] = useState(false);
+	const [failed, setFailed] = useState(false);
 
 	// Clicking a pill (or the overlay list) selects the home and opens its card.
 	const pick = (id) => {
@@ -138,21 +139,37 @@ export default function ListingsMap({
 	useEffect(() => {
 		const { listings: ls, center: c, zoom: z } = live.current;
 		const start = c ?? (ls.length ? [ls.reduce((s, l) => s + l.lat, 0) / ls.length, ls.reduce((s, l) => s + l.lng, 0) / ls.length] : [56.3398, -2.7967]);
-		const map = new maplibregl.Map({
-			container: boxRef.current,
-			style: seekMapStyle,
-			center: [start[1], start[0]],
-			zoom: Z(z),
-			attributionControl: { compact: true },
-			dragRotate: false,
-			pitchWithRotate: false,
-			touchPitch: false,
-			maxPitch: 0
+		let map;
+		try {
+			map = new maplibregl.Map({
+				container: boxRef.current,
+				style: seekMapStyle,
+				center: [start[1], start[0]],
+				zoom: Z(z),
+				attributionControl: { compact: true },
+				dragRotate: false,
+				pitchWithRotate: false,
+				touchPitch: false,
+				maxPitch: 0
+			});
+		} catch {
+			setFailed(true); // no WebGL in this browser
+			return;
+		}
+		// Basemap never arrived (tile service down, map never drew): say so instead of a blank beige box.
+		let sourceDown = false;
+		const slow = setTimeout(() => setFailed(true), 15000);
+		map.once("load", () => {
+			clearTimeout(slow);
+			setFailed(sourceDown);
+		});
+		map.on("error", (e) => {
+			if (e.sourceId && !e.tile) setFailed((sourceDown = true)); // the tile index failed, not one tile
 		});
 		map.touchZoomRotate.disableRotation();
 		map.keyboard.disableRotation();
 		mapRef.current = map;
-
+	
 		map.on("move", placeCard);
 		map.on("moveend", () => {
 			live.current.onBoundsChange?.(boundsOf(map));
@@ -172,6 +189,7 @@ export default function ListingsMap({
 		ro.observe(boxRef.current);
 		const pinMap = pins.current;
 		return () => {
+			clearTimeout(slow);
 			ro.disconnect();
 			map.remove();
 			mapRef.current = null;
@@ -266,6 +284,11 @@ export default function ListingsMap({
 	return (
 		<div className={`relative isolate overflow-hidden bg-[#F7F6F3] ${className}`}>
 			<div ref={boxRef} style={{ position: "absolute", inset: 0 }} aria-label="Map of homes" role="region" />
+			{failed && (
+				<p role="status" className="pointer-events-none absolute inset-0 z-[1] m-0 flex items-center justify-center p-6 text-center text-sm text-[#717171]">
+					The map couldn't load. Refresh the page to try again.
+				</p>
+			)}
 
 			<div className="absolute right-3 top-3 z-[2] flex flex-col overflow-hidden rounded-xl bg-white shadow-[0_2px_8px_rgba(0,0,0,.18),0_0_0_1px_rgba(0,0,0,.06)]">
 				<button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()} className={ZOOM_BTN}>

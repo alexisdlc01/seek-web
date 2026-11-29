@@ -11,7 +11,7 @@ export const seekMapColors = {
 	waterLabel: "#7E9FB6",
 	building: "#ECEAE5",
 	road: "#FFFFFF",
-	roadCasing: "#E4E2DD",
+	roadCasing: "#CFCAC0",
 	label: "#717171",
 	halo: "#FFFFFF"
 };

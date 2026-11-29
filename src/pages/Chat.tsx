@@ -10,7 +10,6 @@ import React, {
 	useState
 } from "react";
 import { Button } from "primereact/button";
-import { Dialog } from "primereact/dialog";
 import { Toast } from "primereact/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -18,6 +17,8 @@ import { io, Socket } from "socket.io-client";
 import UserContext from "../context/UserContext.jsx";
 
 import { API_BASE } from "../lib/landlord.js";
+import { btnSmGhost, field } from "../components/sk.jsx";
+import { Modal } from "../components/StudentBits.jsx";
 
 type ChatUser = {
 	_id: string;
@@ -511,7 +512,7 @@ export default function ChatPage() {
 			<Toast ref={toast} />
 			<div data-sk-thread={selectedChat ? "" : undefined} className="h-[calc(100dvh-3.5rem-var(--sk-tabbar))] bg-sk-bg md:h-dvh">
 				<div className="flex h-full overflow-hidden">
-					<div className={`w-full md:w-1/3 bg-sk-bg border-r-1 border-sk-border flex-col min-h-0 ${selectedChat ? "hidden md:flex" : "flex"}`}>
+					<div className={`w-full lg:w-[280px] lg:shrink-0 bg-sk-bg border-r-1 border-sk-border flex-col min-h-0 ${selectedChat ? "hidden lg:flex" : "flex"}`}>
 						<div className="flex items-center gap-2 px-4 pt-6 pb-4">
 							<div className="relative flex-1">
 								<i className="pi pi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-sk-muted text-sm" />
@@ -521,8 +522,8 @@ export default function ChatPage() {
 									type="text"
 									placeholder="Search conversations"
 									aria-label="Search conversations"
-									className="w-full rounded-lg text-sm text-sk-text placeholder:text-sk-muted"
-									style={{ background: "var(--sk-card2)", paddingLeft: "2.5rem" }}
+									className={field}
+									style={{ paddingLeft: "2.5rem" }}
 								/>
 							</div>
 						</div>
@@ -551,7 +552,7 @@ export default function ChatPage() {
 					</div>
 
 					{/* Chat Panel */}
-					<div className={`w-full md:w-2/3 flex-col bg-sk-bg min-h-0 ${selectedChat ? "flex" : "hidden md:flex"}`}>
+					<div className={`w-full min-w-0 lg:flex-1 flex-col bg-sk-bg min-h-0 ${selectedChat ? "flex" : "hidden lg:flex"}`}>
 						{selectedChat ? (
 							<>
 								{/* Header */}
@@ -560,7 +561,7 @@ export default function ChatPage() {
 										<button
 											type="button"
 											aria-label="Back to conversations"
-											className="md:hidden flex h-11 w-11 shrink-0 items-center justify-center text-sk-text2"
+											className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center text-sk-text2"
 											onClick={() => setSelectedId(undefined)}
 										>
 											<i className="pi pi-arrow-left" />
@@ -576,23 +577,23 @@ export default function ChatPage() {
 										</div>
 									</div>
 
-									{/* Phone: icon-only buttons so the name keeps the room. */}
-									<div className="flex shrink-0 gap-2 max-md:[&_.p-button-label]:hidden">
+									{/* Below lg: icon-only buttons so the name keeps the room. */}
+									<div className="flex shrink-0 gap-2 max-lg:[&_.p-button-label]:hidden">
 										{canInvite && (
 											<Button
 												label="Invite"
 												aria-label="Invite"
 												icon="pi pi-user-plus"
 												onClick={() => void createInvite()}
-												className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+												className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm max-lg:h-11 max-lg:w-11 max-lg:justify-center max-lg:px-0"
 											/>
 										)}
 										<Button
-											label="View Status"
+											label="View status"
 											aria-label="View status"
 											icon="pi pi-info-circle"
 											onClick={() => setStatusOpen(true)}
-											className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+											className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm max-lg:h-11 max-lg:w-11 max-lg:justify-center max-lg:px-0"
 										/>
 									</div>
 								</div>
@@ -765,14 +766,9 @@ function ChatStatusDialog({
 		setConfirming(false);
 	};
 
+	if (!visible) return null;
 	return (
-		<Dialog
-			header={conversation.name}
-			visible={visible}
-			onHide={hide}
-			dismissableMask
-			className="chat-status-dialog w-[92vw] max-w-md"
-		>
+		<Modal title={conversation.name} onClose={hide}>
 			<div className="flex flex-col gap-5 text-sk-text">
 				<section>
 					<h3 className="text-xs uppercase tracking-wide text-sk-muted mb-2">
@@ -821,12 +817,9 @@ function ChatStatusDialog({
 				</section>
 
 				{canLeave && (
-					<Button
-						label="Leave group"
-						icon="pi pi-sign-out"
-						onClick={() => void onLeave()}
-						className="self-start px-4 py-1 border border-sk-danger text-sk-danger bg-transparent rounded-full text-sm"
-					/>
+					<button type="button" onClick={() => void onLeave()} className={`${btnSmGhost} self-start gap-2 !border-sk-danger-border !text-sk-danger`}>
+						<i className="pi pi-sign-out" aria-hidden="true" /> Leave group
+					</button>
 				)}
 
 				{isOwner &&
@@ -836,29 +829,26 @@ function ChatStatusDialog({
 								Delete this application? This can't be undone.
 							</p>
 							<div className="flex justify-end gap-2">
-								<Button
-									label="Cancel"
-									onClick={() => setConfirming(false)}
-									className="px-4 py-1 border border-sk-border2 text-sk-text bg-transparent rounded-full text-sm"
-								/>
-								<Button
-									label="Delete"
-									loading={deleting}
+								<button type="button" onClick={() => setConfirming(false)} className={btnSmGhost}>
+									Cancel
+								</button>
+								<button
+									type="button"
+									disabled={deleting}
 									onClick={() => void handleDelete()}
-									className="px-4 py-1 border border-sk-danger bg-sk-danger text-sk-on-accent rounded-full text-sm"
-								/>
+									className={`${btnSmGhost} !border-sk-danger-border !text-sk-danger disabled:opacity-50`}
+								>
+									{deleting ? "Deleting…" : "Delete"}
+								</button>
 							</div>
 						</div>
 					) : (
-						<Button
-							label="Delete Application"
-							icon="pi pi-trash"
-							onClick={() => setConfirming(true)}
-							className="self-start px-4 py-1 border border-sk-danger text-sk-danger bg-transparent rounded-full text-sm"
-						/>
+						<button type="button" onClick={() => setConfirming(true)} className={`${btnSmGhost} self-start gap-2 !border-sk-danger-border !text-sk-danger`}>
+							<i className="pi pi-trash" aria-hidden="true" /> Delete application
+						</button>
 					))}
 			</div>
-		</Dialog>
+		</Modal>
 	);
 }
 
@@ -1069,10 +1059,9 @@ function ChatInput({ send, toast }: ChatInputProps) {
 				value={input}
 				onChange={e => setInput(e.target.value)}
 				onKeyDown={e => e.key === "Enter" && handleSend()}
-				className="w-full rounded-lg px-3 py-2 text-sm text-sk-text placeholder:!text-sk-muted"
+				className={field}
 				placeholder="Type a message..."
 				aria-label="Message"
-				style={{ backgroundColor: "var(--sk-card2)" }}
 			/>
 			<Button
 				onClick={() => handleSend()}

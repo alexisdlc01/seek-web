@@ -4,7 +4,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import UserContext from "../context/UserContext.jsx";
-import { Page, Card, btnPrimary, btnSmGhost } from "../components/sk.jsx";
+import { Page, Card, Select, btnPrimary, btnSmGhost, field } from "../components/sk.jsx";
 import { Modal } from "../components/StudentBits.jsx";
 import { api, currentMonth, errMessage, gbp } from "../lib/landlord.js";
 
@@ -188,11 +188,11 @@ export default function EditProfile() {
 						</div>
 
 						<label className="flex flex-col gap-1.5 text-[13px] text-sk-muted">
-							Display Name
+							Display name
 							<input
 								value={displayName}
 								onChange={e => setDisplayName(e.target.value)}
-								className="h-11 rounded-xl border border-sk-border2 bg-sk-card2 px-3 text-sm text-sk-text"
+								className={field}
 							/>
 						</label>
 
@@ -204,7 +204,7 @@ export default function EditProfile() {
 								disabled={!canSave}
 								onClick={save}
 							>
-								{saving ? "Saving..." : "Save Changes"}
+								{saving ? "Saving…" : "Save changes"}
 							</button>
 						</div>
 					</Card>
@@ -426,7 +426,7 @@ function TeamCard({ user, setUser }) {
 						value={email}
 						onChange={e => setEmail(e.target.value)}
 						placeholder="name@agency.co.uk"
-						className="h-10 rounded-[10px] border border-sk-border2 bg-sk-card2 px-3 text-sm text-sk-text"
+						className={field}
 					/>
 				</label>
 				<div className="flex flex-wrap gap-x-4">
@@ -469,7 +469,7 @@ function CloseAccount() {
 	});
 	return (
 		<>
-			<button type="button" onClick={() => setOpen(true)} className="cursor-pointer self-start border-none bg-transparent p-0 text-[13px] font-semibold text-sk-danger">
+			<button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 cursor-pointer items-center self-start border-none bg-transparent p-0 text-[13px] font-semibold text-sk-danger">
 				Close account
 			</button>
 			{open && (
@@ -522,7 +522,7 @@ function BusinessCard({ user, setUser }) {
 		}
 	};
 
-	const input = "h-11 rounded-xl border border-sk-border2 bg-sk-card2 px-3 text-sm text-sk-text";
+	const input = field;
 	return (
 		<Card title="Business details">
 			<label className="flex flex-col gap-1.5 text-[13px] text-sk-muted">
@@ -596,13 +596,13 @@ function RegistrationsCard({ user, setUser }) {
 			>
 				<label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[12.5px] text-sk-muted">
 					Type
-					<select value={kind} onChange={e => setKind(e.target.value)} className="h-10 rounded-[10px] border border-sk-border2 bg-sk-card2 px-2 text-sm text-sk-text">
+					<Select value={kind} onChange={e => setKind(e.target.value)}>
 						{REGISTRATION_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-					</select>
+					</Select>
 				</label>
 				<label className="flex min-w-[140px] flex-1 flex-col gap-1 text-[12.5px] text-sk-muted">
 					Number
-					<input value={number} onChange={e => setNumber(e.target.value)} maxLength={60} className="h-10 rounded-[10px] border border-sk-border2 bg-sk-card2 px-3 text-sm text-sk-text" />
+					<input value={number} onChange={e => setNumber(e.target.value)} maxLength={60} className={field} />
 				</label>
 				<button type="submit" className={btnSmGhost} disabled={busy || number.trim().length < 2}>Add number</button>
 			</form>

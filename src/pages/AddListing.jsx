@@ -12,6 +12,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ProgressSpinner } from "primereact/progressspinner";
 
 import { API_BASE } from "../lib/landlord.js";
+import { Page, PageHeader } from "../components/sk.jsx";
 
 const AddListing = () => {
 	const toast = useRef(null);
@@ -795,15 +796,10 @@ const AddListing = () => {
 	if (!validListing) return null;
 
 	return (
-		<div
-			className="min-h-screen py-6 px-2 md:px-4"
-			style={{ background: "var(--sk-bg)" }}
-		>
+		<Page className="mx-auto w-full max-w-4xl">
 			<Toast ref={toast} position="bottom-right" />
-			<div className="w-full md:w-[75%] max-w-screen-2xl mx-auto px-2 md:px-4">
-				<h1 className="text-2xl sm:text-3xl font-bold text-sk-link pb-6">
-					Add New Property
-				</h1>
+			<div className="flex flex-col gap-4">
+				<PageHeader title={currentListing && currentListing.isDraft === false ? "Edit property" : "Add new property"} />
 
 				{/* Not "linear" (it blocks every header click): tabs before the current step navigate back, forward jumps are swallowed. */}
 				<div
@@ -815,8 +811,8 @@ const AddListing = () => {
 						setStep(idx + 1);
 					}}
 				>
-				{/* Phones: the step bar shows numbers only (index.css), so name the current step here. */}
-				<p className="sm:hidden mb-1 text-sm font-semibold text-sk-text" aria-live="polite">
+				{/* Below lg: the step bar shows numbers only (index.css), so name the current step here. */}
+				<p className="lg:hidden mb-1 text-sm font-semibold text-sk-text" aria-live="polite">
 					Step {step} of {STEP_TITLES.length} · <span className="text-sk-link">{STEP_TITLES[step - 1]}</span>
 				</p>
 				<Stepper ref={stepperRef} className="listing-flow-stepper">
@@ -985,7 +981,7 @@ const AddListing = () => {
 				</Stepper>
 				</div>
 			</div>
-		</div>
+		</Page>
 	);
 };
 

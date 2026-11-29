@@ -5,13 +5,13 @@ export default function Footer() {
 
 	return (
 		<footer className="bg-[var(--surface-a)] text-white text-center text-sm py-6 px-4 mt-auto">
-			<div className="flex justify-center gap-6 flex-wrap mb-2">
-				<Link to="/about">About Us</Link>
-				<Link to="/terms">Terms & Conditions</Link>
-				<Link to="/privacy">Privacy Policy</Link>
-				<Link to="/contact">Contact</Link>
+			<div className="flex justify-center gap-x-4 flex-wrap mb-2">
+				{[["/about", "About us"], ["/terms", "Terms & conditions"], ["/privacy", "Privacy policy"], ["/contact", "Contact"]].map(([to, label]) => (
+					<Link key={to} to={to} className="inline-flex min-h-11 items-center px-1">
+						{label}
+					</Link>
+				))}
 			</div>
-			<br />
 			<p>© 2025 Seek It Ltd. All rights reserved.</p>
 		</footer>
 	);

@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import DeclineDialog from "../components/DeclineDialog";
 import ListingsContext from "../context/ListingsContext.jsx";
 import UserContext from "../context/UserContext.jsx";
-import { Chip, ErrorState, Loading, Page, PageHeader, btnSmGhost, btnSmPrimary } from "../components/sk.jsx";
+import { Chip, ErrorState, Loading, Page, PageHeader, Select, btnSmGhost, btnSmPrimary } from "../components/sk.jsx";
 import { VerifiedStudentBadge } from "../components/StudentVerification.jsx";
 import { API_BASE, fmtDate, gbp, timeAgo } from "../lib/landlord.js";
 
@@ -286,16 +286,17 @@ export default function Applicants() {
 							: "Waiting on students"}
 					{" · "}Sent {timeAgo(application.sentAt || application.createdAt)}
 				</span>
-				<div className="flex flex-wrap gap-2 pt-1">
+				{/* Fixed three-up grid: the action buttons never wrap one alone onto a line. */}
+				<div className="grid grid-cols-3 gap-2 pt-1">
 					<Link
 						to={`/application?listing=${getListingId(application)}&id=${application._id}`}
-						className={btnSmGhost}
+						className={`${btnSmGhost} w-full !px-2`}
 					>
 						Review
 					</Link>
 					<button
 						type="button"
-						className={btnSmGhost}
+						className={`${btnSmGhost} w-full !px-2`}
 						onClick={() => openChat(application)}
 					>
 						Chat
@@ -303,7 +304,7 @@ export default function Applicants() {
 					{canAct && ["SENT", "VIEWED"].includes(application.stage) && (
 						<button
 							type="button"
-							className={`${btnSmPrimary} disabled:opacity-50`}
+							className={`${btnSmPrimary} order-first col-span-3 w-full disabled:opacity-50`}
 							disabled={busy || !canOffer}
 							title={canOffer ? undefined : offerOpen ? "Another household holds an open offer." : "Only a qualified household can get an offer."}
 							onClick={() => updateStage(application, "offer")}
@@ -314,7 +315,7 @@ export default function Applicants() {
 					{canAct && ["SENT", "VIEWED", "OFFERED"].includes(application.stage) && (
 						<button
 							type="button"
-							className={`${btnSmGhost} !text-sk-danger disabled:opacity-50`}
+							className={`${btnSmGhost} w-full !px-2 !text-sk-danger disabled:opacity-50`}
 							disabled={busy}
 							onClick={() => setDecliningApp(application)}
 						>
@@ -343,10 +344,10 @@ export default function Applicants() {
 				eyebrow={listing ? "Applications for" : "Applications across all properties"}
 				title={listing ? listingTitleOf(listing) : "Applicants"}
 			>
-				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
+				<label className="flex w-full flex-col gap-1 text-[12.5px] text-sk-muted sm:w-auto">
 					Property
-					<select
-						className="h-11 min-w-[220px] rounded-xl border border-sk-border2 bg-sk-card px-3 text-sm text-sk-text"
+					<Select
+						className="sm:min-w-[220px]"
 						value={listingId ?? ""}
 						onChange={e =>
 							navigate(e.target.value ? `/applicants/${e.target.value}` : "/applicants")
@@ -358,7 +359,7 @@ export default function Applicants() {
 								{listingTitleOf(l)}
 							</option>
 						))}
-					</select>
+					</Select>
 				</label>
 			</PageHeader>
 
@@ -391,7 +392,7 @@ export default function Applicants() {
 					You have no listings yet, so there are no applications to show.
 				</p>
 			) : (
-				<div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
+				<div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
 					{COLUMNS.map(col => {
 						const items = applications.filter(a => columnOf(a, signedIds) === col.key);
 						return (

@@ -86,7 +86,7 @@ export default function ResetPasswordPassword() {
 				initial={{ opacity: 0, y: 30 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.5 }}
-				className="relative z-10 w-full bg-white max-w-md rounded-xl shadow-md p-8 space-y-6 border border-[var(--surface-border)]"
+				className="relative z-10 w-full bg-white max-w-md rounded-xl shadow-md p-8 space-y-6 border border-[var(--surface-border)] auth-form-card"
 			>
 				<h1 className="text-center text-2xl font-bold text-[var(--primary-color)]">
 					Reset Your Password
@@ -121,7 +121,7 @@ export default function ResetPasswordPassword() {
 				<motion.div whileHover={{ scale: 1.02 }}>
 					<Button
 						type="submit"
-						label="Update Password"
+						label="Update password"
 						className="w-full font-semibold"
 						style={{
 							backgroundColor: "var(--primary-color)",

@@ -103,12 +103,14 @@ export default function Rent() {
 			<PageHeader eyebrow={monthLabel(month)} title="Rent collection">
 				<button
 					type="button"
-					className={btnSmGhost}
+					className={`${btnSmGhost} max-sm:w-full`}
 					onClick={remindEveryone}
 					disabled={reminding || lateRows.length === 0}
 				>
 					{reminding ? "Sending…" : "Remind everyone late"}
 				</button>
+				{/* Month navigation stays together; at phone width it gets its own line under the reminder. */}
+				<div className="inline-flex gap-2">
 				<button type="button" className={btnSmGhost} onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month">
 					‹ Previous
 				</button>
@@ -118,6 +120,7 @@ export default function Rent() {
 				<button type="button" className={btnSmGhost} onClick={() => setMonth(shiftMonth(month, 1))} aria-label="Next month">
 					Next ›
 				</button>
+				</div>
 			</PageHeader>
 
 			{q.isLoading && <Loading label="Loading rent" />}
@@ -125,7 +128,7 @@ export default function Rent() {
 
 			{d && (
 				<>
-					<div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+					<div className="grid gap-4 lg:grid-cols-3">
 						<Tile label="Collected" value={gbp(d.collected)} sub={`${paidCount} ${paidCount === 1 ? "payment" : "payments"} of ${d.rows.length}`} />
 						<Tile
 							label="Outstanding"
@@ -149,7 +152,7 @@ export default function Rent() {
 							{d.payoutsOnHold && (
 								<span className="rounded-lg bg-sk-warn-bg px-2.5 py-2 text-[12.5px] font-semibold text-sk-warn">
 									Students can't pay you by card until you finish Stripe setup.{" "}
-									<Link to="/edit-profile" className="underline">Finish Stripe setup in Edit profile</Link>
+									<Link to="/edit-profile" className="inline-flex min-h-11 items-center underline">Finish Stripe setup in Edit profile</Link>
 								</span>
 							)}
 							{d.held > 0 && <span className="text-[12.5px] text-sk-text2">Older payments ({gbp(d.held)}) are being paid out to you.</span>}

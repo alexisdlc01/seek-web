@@ -280,7 +280,7 @@ export default function LandingPage() {
 							scale: blur1.scale,
 							transformOrigin: "left center"
 						}}
-						className="fixed z-0 top-1/2 left-[20%] -translate-y-1/2 text-white text-left max-w-md px-4 pointer-events-none"
+						className="fixed z-0 top-1/2 inset-x-4 sm:inset-x-auto sm:left-[20%] -translate-y-1/2 text-white text-left max-w-md rounded-2xl bg-black/55 px-5 pt-5 pb-1 pointer-events-none"
 					>
 						<h2 className="text-xl md:text-2xl font-bold mb-6 drop-shadow-lg">
 							Trusted & Relevant Matches Guaranteed
@@ -320,7 +320,7 @@ export default function LandingPage() {
 							scale: blur2.scale,
 							transformOrigin: "right center"
 						}}
-						className="fixed z-0 top-1/2 right-[20%] -translate-y-1/2 text-white text-left max-w-md px-4 pointer-events-none"
+						className="fixed z-0 top-1/2 inset-x-4 sm:inset-x-auto sm:right-[20%] -translate-y-1/2 text-white text-left max-w-md rounded-2xl bg-black/55 px-5 pt-5 pb-1 pointer-events-none"
 					>
 						<h2 className="text-xl md:text-2xl font-bold mb-6 drop-shadow-lg">
 							Agree & Secure Your Space in Days, Not Months
@@ -356,7 +356,7 @@ export default function LandingPage() {
 							scale: blur3.scale,
 							transformOrigin: "left center"
 						}}
-						className="fixed z-0 top-1/2 left-[20%] -translate-y-1/2 text-white text-left max-w-md px-4 pointer-events-none"
+						className="fixed z-0 top-1/2 inset-x-4 sm:inset-x-auto sm:left-[20%] -translate-y-1/2 text-white text-left max-w-md rounded-2xl bg-black/55 px-5 pt-5 pb-1 pointer-events-none"
 					>
 						<h2 className="text-xl md:text-2xl font-bold mb-6 drop-shadow-lg">
 							Completely Free of Charge: SEEK is On Us, For You
@@ -395,7 +395,7 @@ export default function LandingPage() {
 							scale: blur4.scale,
 							transformOrigin: "right center"
 						}}
-						className="fixed z-0 top-1/2 right-[20%] -translate-y-1/2 text-white text-left max-w-md px-4 pointer-events-none"
+						className="fixed z-0 top-1/2 inset-x-4 sm:inset-x-auto sm:right-[20%] -translate-y-1/2 text-white text-left max-w-md rounded-2xl bg-black/55 px-5 pt-5 pb-1 pointer-events-none"
 					>
 						<h2 className="text-xl md:text-2xl font-bold mb-6 drop-shadow-lg">
 							Complete Transparency & Control
@@ -594,7 +594,7 @@ export default function LandingPage() {
 					{!user ? (
 						<motion.div whileHover={{ scale: 1.05 }}>
 							<Button
-								label="Sign Up Today"
+								label="Sign up today"
 								className="equal-btn student"
 								onClick={() =>
 									window.scrollTo({

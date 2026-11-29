@@ -11,6 +11,24 @@ export const btnSmPrimary =
 export const btnSmGhost =
 	"inline-flex h-10 cursor-pointer items-center justify-center rounded-[10px] border border-sk-border2 bg-sk-card px-3.5 text-[13px] font-semibold text-sk-text no-underline hover:bg-sk-card2";
 
+// One field look for inputs, selects and textareas on the redesigned pages.
+const fieldBase =
+	"w-full rounded-xl border border-sk-border bg-sk-card2 px-3.5 text-sm text-sk-text placeholder:text-sk-muted focus:border-sk-accent focus:outline-none";
+export const field = `${fieldBase} h-11`;
+export const textareaField = `${fieldBase} min-h-28 py-3`;
+
+export const Select = ({ className = "", children, ...props }) => (
+	<div className={`relative min-w-0 ${className}`}>
+		<select {...props} className={`${field} cursor-pointer appearance-none pr-10`}>
+			{children}
+		</select>
+		<i
+			aria-hidden="true"
+			className="pi pi-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-sk-muted"
+		/>
+	</div>
+);
+
 export const Page = ({ children, className = "" }) => (
 	<div className={`flex flex-col gap-6 p-4 md:p-8 ${className}`}>{children}</div>
 );

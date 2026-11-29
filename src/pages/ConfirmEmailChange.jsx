@@ -26,23 +26,23 @@ export default function ConfirmEmailChange() {
 	}, []);
 
 	return (
-		<div className="min-h-screen flex items-center justify-center bg-white px-4">
+		<div className="min-h-screen flex items-center justify-center bg-sk-bg px-4 text-sk-text">
 			{status === "loading" && <ProgressSpinner />}
 			{status === "done" && (
 				<div className="text-center space-y-3">
 					<h1 className="text-2xl font-bold">Your email address is updated</h1>
-					<p className="text-gray-600">Please sign in again with your new email address.</p>
+					<p className="text-sk-text2">Please sign in again with your new email address.</p>
 					<p>
-						<Link to="/signin/student" className="underline">Sign in as a student</Link>
+						<Link to="/signin/student" className="underline text-sk-link">Sign in as a student</Link>
 						{" · "}
-						<Link to="/signin/landlord" className="underline">Sign in as a landlord</Link>
+						<Link to="/signin/landlord" className="underline text-sk-link">Sign in as a landlord</Link>
 					</p>
 				</div>
 			)}
 			{status === "error" && (
 				<div className="text-center space-y-3">
 					<h1 className="text-2xl font-bold">We could not update your email address</h1>
-					<p className="text-gray-600">This link is invalid, expired or already used. Request the change again from your profile.</p>
+					<p className="text-sk-text2">This link is invalid, expired or already used. Request the change again from your profile.</p>
 				</div>
 			)}
 		</div>

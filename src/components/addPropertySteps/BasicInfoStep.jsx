@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from "primereact/inputtextarea";
 import { Dropdown } from "primereact/dropdown";
-import { SelectButton } from "primereact/selectbutton";
 import { InputNumber } from "primereact/inputnumber";
 import { Button } from "primereact/button";
 import "primeicons/primeicons.css";
@@ -11,6 +10,7 @@ import axios from "axios";
 import { Tooltip } from "primereact/tooltip";
 
 import { API_BASE } from "../../lib/landlord.js";
+import { btnSmGhost } from "../sk.jsx";
 
 const BasicInfoStep = ({
 	title,
@@ -130,12 +130,12 @@ const BasicInfoStep = ({
 
 	const registerInputOptions = [
 		{
-			label: "Registration Number",
+			label: "Registration number",
 			value: "number",
 			icon: "pi pi-hashtag"
 		},
 		{
-			label: "Upload Document",
+			label: "Upload document",
 			value: "document",
 			icon: "pi pi-file-pdf"
 		}
@@ -258,7 +258,7 @@ const BasicInfoStep = ({
 						</ul>
 					)}
 				</div>
-				<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+				<div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 					<div className="flex flex-col">
 						<label htmlFor="city" className="font-medium mb-2">
 							City / Town
@@ -292,7 +292,7 @@ const BasicInfoStep = ({
 				</div>
 
 				{/* beds/baths */}
-				<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+				<div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 					<div className="flex flex-col">
 						<label
 							htmlFor="regularBedrooms"
@@ -406,26 +406,31 @@ const BasicInfoStep = ({
 			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
 				<div className="flex flex-col gap-2 mb-4">
 					<label className="font-medium">
-						Proof of Ownership (Only select one)
+						Proof of ownership (choose one)
 					</label>
 
-					<SelectButton
-						pt={{ button: { style: { marginRight: "10px" } } }}
-						value={registerInputMode}
-						options={registerInputOptions}
-						onChange={e => {
-							if (e.value === null) return;
-							if (e.value === "number") {
-								setRegisterOfTitle(null);
-								setRegisterOfTitleKeyFromBackend(null);
-							} else setRegistrationNumber("");
-							setRegisterInputMode(e.value);
-						}}
-						optionLabel="label"
-						optionValue="value"
-						optionDisabled={false}
-						className="bg-sk-card2 rounded-lg w-fit"
-					/>
+					<div role="radiogroup" aria-label="Proof of ownership" className="flex flex-wrap gap-2">
+						{registerInputOptions.map(o => (
+							<button
+								key={o.value}
+								type="button"
+								role="radio"
+								aria-checked={registerInputMode === o.value}
+								onClick={() => {
+									if (o.value === registerInputMode) return;
+									if (o.value === "number") {
+										setRegisterOfTitle(null);
+										setRegisterOfTitleKeyFromBackend(null);
+									} else setRegistrationNumber("");
+									setRegisterInputMode(o.value);
+								}}
+								className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 text-sm font-semibold ${registerInputMode === o.value ? "border-none bg-sk-accent text-sk-on-accent" : "border border-sk-border2 bg-transparent text-sk-text"}`}
+							>
+								<i className={o.icon} aria-hidden="true" />
+								{o.label}
+							</button>
+						))}
+					</div>
 				</div>
 
 				{registerInputMode === "number" && (
@@ -434,7 +439,7 @@ const BasicInfoStep = ({
 							htmlFor="registrationNumber"
 							className="font-medium mb-2"
 						>
-							Registration Number
+							Registration number
 						</label>
 						<InputText
 							id="registrationNumber"
@@ -452,21 +457,17 @@ const BasicInfoStep = ({
 				{registerInputMode === "document" && (
 					<div className="flex flex-col">
 						<label className="font-medium mb-2">
-							Register of Title (PDF only)
+							Register of title (PDF only)
 						</label>
 
-						<Button
+						<button
 							type="button"
-							label={
-								registerOfTitle
-									? registerOfTitle.name
-									: "Choose File"
-							}
-							icon="pi pi-upload"
-							outlined
 							onClick={() => registerOfTitleRef.current?.click()}
-							className="w-max"
-						/>
+							className={`${btnSmGhost} w-max max-w-full gap-2`}
+						>
+							<i className="pi pi-upload" aria-hidden="true" />
+							<span className="truncate">{registerOfTitle ? registerOfTitle.name : "Choose file"}</span>
+						</button>
 
 						<input
 							type="file"
@@ -535,15 +536,14 @@ const BasicInfoStep = ({
 									{registerOfTitle.name}
 								</span>
 
-								<Button
-									icon="pi pi-times"
-									text
-									rounded
-									size="small"
-									className="ml-2"
+								<button
+									type="button"
+									className="ml-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-none bg-transparent text-sk-muted hover:text-sk-text"
 									aria-label="Remove register of title"
 									onClick={() => setRegisterOfTitle(null)}
-								/>
+								>
+									<i className="pi pi-times" aria-hidden="true" />
+								</button>
 							</div>
 						)}
 					</div>

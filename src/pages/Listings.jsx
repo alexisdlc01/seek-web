@@ -343,7 +343,7 @@ export default function Listings() {
 						role="tab"
 						aria-selected={filter === key}
 						onClick={() => setFilter(key)}
-						className={`h-9 cursor-pointer rounded-full px-3.5 ${
+						className={`h-11 cursor-pointer rounded-full px-3.5 ${
 							filter === key
 								? "border-none bg-sk-accent font-semibold text-sk-on-accent"
 								: "border border-sk-border2 bg-transparent text-sk-text"

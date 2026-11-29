@@ -350,7 +350,7 @@ export default function AboutPage() {
 
 				<div className="pt-6">
 					<Button
-						label="Get Started"
+						label="Get started"
 						className="bg-[var(--primary-color)] text-[var(--primary-color-text)] px-4 py-3"
 						onClick={() => navigate("/")}
 					/>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 import { API_BASE } from "../lib/landlord.js";
+import { field, textareaField } from "../components/sk.jsx";
 
 export default function ContactPage() {
 	useEffect(() => {
@@ -76,7 +77,7 @@ export default function ContactPage() {
 
 					{/* Contact info cards */}
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-2xl mx-auto mb-14 text-center md:text-left">
-						<div className="bg-[var(--surface-a)] border border-[var(--surface-400)] rounded-xl p-5 shadow-none transition">
+						<div className="bg-sk-card border border-sk-border rounded-xl p-5 shadow-none transition">
 							<h2 className="text-lg font-semibold mb-2 text-[var(--accent-color)]">
 								Alexis de La Chapelle
 							</h2>
@@ -107,7 +108,7 @@ export default function ContactPage() {
 							</div>
 						</div>
 
-						<div className="bg-[var(--surface-a)] border border-[var(--surface-400)] rounded-xl p-5 shadow-none transition">
+						<div className="bg-sk-card border border-sk-border rounded-xl p-5 shadow-none transition">
 							<h2 className="text-lg font-semibold mb-2 text-[var(--accent-color)]">
 								Victor Trinel
 							</h2>
@@ -148,7 +149,7 @@ export default function ContactPage() {
 
 					<form
 						onSubmit={onSubmit}
-						className="bg-[var(--surface-a)] w-full max-w-2xl rounded-lg p-8 shadow-none border border-[var(--surface-400)]"
+						className="bg-sk-card w-full max-w-2xl rounded-lg p-8 shadow-none border border-sk-border"
 						noValidate
 					>
 						<div className="grid gap-6">
@@ -166,7 +167,7 @@ export default function ContactPage() {
 									onChange={e => setName(e.target.value)}
 									autoComplete="name"
 									required
-									className="w-full rounded-md border border-[var(--surface-500)] bg-[var(--surface-100)] px-4 py-3 text-[var(--text-color)] placeholder-[var(--gray-400)] focus:border-[var(--accent-color)] focus:ring-[var(--accent-color)] outline-none"
+									className={field}
 									placeholder="Jane Doe"
 								/>
 							</div>
@@ -185,7 +186,7 @@ export default function ContactPage() {
 									onChange={e => setEmail(e.target.value)}
 									autoComplete="email"
 									required
-									className="w-full rounded-md border border-[var(--surface-500)] bg-[var(--surface-100)] px-4 py-3 text-[var(--text-color)] placeholder-[var(--gray-400)] focus:border-[var(--accent-color)] focus:ring-[var(--accent-color)] outline-none"
+									className={field}
 									placeholder="you@example.com"
 								/>
 							</div>
@@ -203,7 +204,7 @@ export default function ContactPage() {
 									onChange={e => setMessage(e.target.value)}
 									required
 									rows="6"
-									className="w-full rounded-md border border-[var(--surface-500)] bg-[var(--surface-100)] px-4 py-3 text-[var(--text-color)] placeholder-[var(--gray-400)] focus:border-[var(--accent-color)] focus:ring-[var(--accent-color)] outline-none resize-y"
+									className={`${textareaField} resize-y`}
 									placeholder="How can we help?"
 								/>
 							</div>

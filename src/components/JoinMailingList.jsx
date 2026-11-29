@@ -46,8 +46,9 @@ export default function MailingCTA() {
 		value={email}
 		onChange={e => setEmail(e.target.value)}
 		placeholder="Enter your email"
+		aria-label="Email address"
 		required
-		className="flex-1 px-4 py-3 text-sm text-gray-700 placeholder-gray-500 focus:outline-none"
+		className="h-11 min-w-0 flex-1 border-none bg-white px-4 text-sm text-gray-900 placeholder-gray-500 focus:outline-none"
 	/>
 	<button
 		type="submit"

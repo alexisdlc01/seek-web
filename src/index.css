@@ -1112,3 +1112,12 @@ textarea::placeholder,
     flex: none;
   }
 }
+
+/* iOS Safari zooms the page when a field is under 16px; deliberately outside @layer so it beats text-sm/text-xs. */
+@media (max-width: 767px) and (pointer: coarse) {
+	input,
+	textarea,
+	select {
+		font-size: 16px;
+	}
+}

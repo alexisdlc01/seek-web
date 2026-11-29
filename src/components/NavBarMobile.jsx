@@ -113,7 +113,7 @@ export default function NavbarMobile({ user, logout, logo }) {
 				},
 				button: {
 					className:
-						"absolute right-4 top-1/2 -translate-y-1/2 md:static md:left-auto md:translate-y-0 md:ml-0 !border-none !shadow-none !bg-transparent !outline-none hover:!bg-transparent focus:!ring-0 focus:!shadow-none"
+						"order-last ml-1 !border-none !shadow-none !bg-transparent !outline-none hover:!bg-transparent focus:!ring-0 focus:!shadow-none"
 				}
 			}}
 		/>

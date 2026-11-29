@@ -226,7 +226,7 @@ export function ApplyModal({ id, onClose }) {
 							))}
 						</ul>
 						<span className="text-[12.5px] text-sk-muted">
-							Access ends 14 days after you send. Stop sharing any time in Profile and documents. No rent bidding: homes go to the first qualified household.
+							Access ends 14 days after you send. Stop sharing any time in Profile and documents. No rent bidding: the landlord chooses among qualified households.
 						</span>
 					</section>
 

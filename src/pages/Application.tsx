@@ -115,12 +115,9 @@ export default function ApplicationPage() {
 		queryFn: async () => (await api.get(`/application/listing/${listingId}`)).data
 	});
 	const application = q.data?.find(a => a._id === applicationId);
-	// First-come queue of qualified households: only the first one can get the offer.
+	// The landlord chooses among qualified households; only one offer can be open on a listing at a time.
 	const offerOpen = !!q.data?.some(a => a.stage === "OFFERED" && !!a.offerExpiresAt && new Date(a.offerExpiresAt).getTime() > Date.now());
-	// Like the backend, a household whose offer lapsed goes behind the others.
-	const inLine = q.data?.filter(a => ["SENT", "VIEWED"].includes(a.stage) && a.qualified);
-	const nextInLine = offerOpen ? undefined : inLine?.find(a => !a.offerExpiredAt) ?? inLine?.[0];
-	const canOffer = !!application && nextInLine?._id === application._id;
+	const canOffer = !!application?.qualified && !offerOpen;
 	const listing = listings?.find(l => l._id === listingId);
 	const property = listing?.streetAddress || listing?.propertyTitle || "this property";
 
@@ -153,7 +150,7 @@ export default function ApplicationPage() {
 			}
 			toast.current?.show({
 				severity: queue ? "warn" : "error",
-				summary: queue ? "Not next in line" : "Couldn't update",
+				summary: queue ? "Can't make this offer" : "Couldn't update",
 				detail: errMessage(e),
 				life: 5000
 			});
@@ -357,7 +354,7 @@ function ApplicationCard({
 							type="button"
 							className={`${btnPrimary} disabled:opacity-50`}
 							disabled={busy || !canOffer}
-							title={canOffer ? undefined : "Only the first qualified household can get the offer."}
+							title={canOffer ? undefined : data.qualified ? "Another household holds an open offer." : "Only a qualified household can get an offer."}
 							onClick={accept}
 						>
 							Make offer
@@ -373,8 +370,8 @@ function ApplicationCard({
 			{["SENT", "VIEWED"].includes(data.stage) && !canOffer && (
 				<span className="text-[13px] text-sk-muted">
 					{data.qualified
-						? "Another qualified household is first in line. Offers go out in the order households applied; only qualified households can get one."
-						: "Offers go out in the order households applied; only qualified households can get one."}
+						? "Another household holds an open offer. You can make a new one once it is accepted, withdrawn or expires."
+						: "Only qualified households can get an offer. You choose which one."}
 				</span>
 			)}
 			{!user?.teamOf && <AdviceCard topic="application" applicationId={data._id} showActions={false} />}

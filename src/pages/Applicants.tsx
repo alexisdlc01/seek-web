@@ -52,7 +52,7 @@ type ColumnKey = "SUBMITTED" | "QUALIFIED" | "VIEWED" | "OFFER" | "SIGNED";
 
 const COLUMNS: { key: ColumnKey; label: string; empty: string }[] = [
 	{ key: "SUBMITTED", label: "Submitted", empty: "New applications land here." },
-	{ key: "QUALIFIED", label: "Qualified", empty: "Households whose passports are all complete appear here, first come first served." },
+	{ key: "QUALIFIED", label: "Qualified", empty: "Households whose passports are all complete appear here. You choose who gets the offer." },
 	{ key: "VIEWED", label: "Viewed", empty: "Households move here after their viewing. Make the offer in one click." },
 	{ key: "OFFER", label: "Offer and hold", empty: "Holding deposit collected (max one week). The household accepts before the offer expires." },
 	{ key: "SIGNED", label: "Signed", empty: "Contract emailed to all and filed in their app. Deposit registration starts." }
@@ -108,9 +108,9 @@ export default function Applicants() {
 		if (listing.monthlyRent && listing.numOfPeople) {
 			criteria.push(`${gbp(Math.round((listing.monthlyRent * 100) / listing.numOfPeople))} pcm each, fixed (no bidding)`);
 		}
-		criteria.push("First qualified household is first in line");
+		criteria.push("You choose among qualified households");
 	} else {
-		criteria.push("Fixed rent, no bidding", "First qualified household is first in line");
+		criteria.push("Fixed rent, no bidding", "You choose among qualified households");
 	}
 
 	// Only the latest load may write state: a slow answer for another listing must not overwrite it.
@@ -140,8 +140,8 @@ export default function Applicants() {
 					}));
 				})
 			);
-			// Keep the order the API returns (qualified first, then first sent):
-			// the home goes to the first qualified household, no bidding.
+			// Keep the order the API returns (qualified first, then first sent);
+			// the landlord chooses who gets the offer, no bidding.
 			const all = perListing.flat();
 			if (stale()) return;
 			setApplications(all);
@@ -200,7 +200,7 @@ export default function Applicants() {
 			if (queueBlocked) await loadApplications();
 			toast.current?.show({
 				severity: queueBlocked ? "warn" : "error",
-				summary: queueBlocked ? "Not next in line" : action === "offer" ? "Offer failed" : "Reject failed",
+				summary: queueBlocked ? "Can't make this offer" : action === "offer" ? "Offer failed" : "Reject failed",
 				detail: getErrorMessage(error),
 				life: 4000
 			});
@@ -223,28 +223,12 @@ export default function Applicants() {
 		navigate(`/chat?conversation=${conversationId}`);
 	};
 
-	// The first qualified household of each listing is first in line.
-	const firstInLine = new Set<string>();
-	// A live offer on a listing blocks its queue (the backend answers 409).
-	const seenListings = new Set<string>(
+	// The landlord chooses among qualified households; a live offer on a listing blocks new ones (the backend answers 409).
+	const offerOpenOn = new Set<string>(
 		applications
 			.filter(a => a.stage === "OFFERED" && !!a.offerExpiresAt && new Date(a.offerExpiresAt).getTime() > Date.now())
 			.map(getListingId)
 	);
-	// Like the backend, a household whose offer lapsed goes behind the others;
-	// it is first only when every qualified household has lapsed.
-	const lapsedFirst = new Map<string, string>();
-	for (const a of applications) {
-		const lid = getListingId(a);
-		if (!["SENT", "VIEWED"].includes(a.stage) || !a.qualified || seenListings.has(lid)) continue;
-		if (a.offerExpiredAt) {
-			if (!lapsedFirst.has(lid)) lapsedFirst.set(lid, a._id);
-			continue;
-		}
-		seenListings.add(lid);
-		firstInLine.add(a._id);
-	}
-	for (const [lid, id] of lapsedFirst) if (!seenListings.has(lid)) firstInLine.add(id);
 	const rejectedCount = applications.filter(a => a.stage === "REJECTED").length;
 
 	const renderApplicationCard = (application: Application) => {
@@ -254,6 +238,8 @@ export default function Applicants() {
 		const members = application.members ?? [];
 		const passportsReady = members.filter(m => m.passport?.ready).length;
 		const verified = applicants.filter(a => a.studentVerified);
+		const offerOpen = offerOpenOn.has(getListingId(application));
+		const canOffer = !!application.qualified && !offerOpen;
 
 		return (
 			<article
@@ -267,7 +253,6 @@ export default function Applicants() {
 					<span className="min-w-0 flex-1 truncate text-sm font-semibold">
 						{formatApplicantNames(applicants)}
 					</span>
-					{firstInLine.has(application._id) && <Chip tone="ok">First in line</Chip>}
 				</div>
 				{!listingId && application.listingTitle && (
 					<span className="truncate text-[12.5px] font-semibold text-sk-link">
@@ -319,8 +304,8 @@ export default function Applicants() {
 						<button
 							type="button"
 							className={`${btnSmPrimary} disabled:opacity-50`}
-							disabled={busy || !firstInLine.has(application._id)}
-							title={firstInLine.has(application._id) ? undefined : "Only the first qualified household can get the offer."}
+							disabled={busy || !canOffer}
+							title={canOffer ? undefined : offerOpen ? "Another household holds an open offer." : "Only a qualified household can get an offer."}
 							onClick={() => updateStage(application, "offer")}
 						>
 							{busy ? "Working…" : "Make offer"}

@@ -25,7 +25,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import { AnimatePresence, motion } from "framer-motion";
 import Download from "./pages/Download.jsx";
 import ProtectedRoute from "./pages/ProtectedRoute.jsx";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import UserContext from "./context/UserContext.jsx";
 import { ProgressSpinner } from "primereact/progressspinner";
 import EditProfile from "./pages/EditProfile.jsx";
@@ -99,8 +99,19 @@ const NotFound = () => {
 
 // Signed-in users skip the marketing page and land in their own app.
 function LandingOrApp() {
-	const { user } = useContext(UserContext);
+	const { user, logout } = useContext(UserContext);
 	const { state } = useLocation();
+	const navigate = useNavigate();
+	// Landlord Google sign-in leaves a timestamp (see SigninLandlord); read once per mount, a stale one (abandoned flow) is ignored.
+	const [fromLandlordGoogle] = useState(() => {
+		try {
+			return Date.now() - Number(sessionStorage.getItem("seek.landlordGoogle")) < 10 * 60 * 1000;
+		} catch {
+			return false;
+		}
+	});
+	const refuse = user?.role === "STUDENT" && fromLandlordGoogle;
+	const refused = useRef(false);
 	// Landlord Google sign-in stashes its returnTo here (see SigninLandlord); removed in an effect so StrictMode's double render keeps it.
 	let back = null;
 	try {
@@ -112,10 +123,16 @@ function LandingOrApp() {
 		if (!user) return;
 		try {
 			sessionStorage.removeItem("seek.landlordReturnTo");
+			sessionStorage.removeItem("seek.landlordGoogle");
 		} catch {
 			/* storage unavailable */
 		}
-	}, [user]);
+		// The backend keeps an existing account's role: a student cannot enter through the landlord sign-in.
+		if (!refuse || refused.current) return;
+		refused.current = true;
+		logout().then(() => navigate("/signin/landlord", { replace: true, state: { studentAccount: true } }));
+	}, [user, refuse, logout, navigate]);
+	if (refuse) return null;
 	const safe = back && /^\/(?![/\\])/.test(back) && !back.startsWith("/student");
 	const to = user && !state?.landing && (user.role === "LANDLORD_AGENCY" && safe ? back : APP_HOME[user.role]);
 	return to ? <Navigate to={to} replace /> : <Home />;

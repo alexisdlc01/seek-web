@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Empty, ErrorState, Loading } from "../components/sk.jsx";
@@ -32,6 +32,11 @@ export default function Inbox() {
 	// /inbox?tenancy=<id> opens that tenancy's thread (Rent, Dashboard).
 	const [params, setParams] = useSearchParams();
 	const wantedTenancy = params.get("tenancy");
+	// Phone: list and thread are two screens; a thread is shown only once tapped (or deep-linked).
+	const [reading, setReading] = useState(() => !!wantedTenancy);
+	const wide = window.matchMedia("(min-width: 768px)").matches;
+	const open = reading && !!selectedId;
+	const listRef = useRef(null);
 
 	const category = FILTERS.find(([l]) => l === filter)?.[1];
 	const serverCategory = category && category !== "UNREAD" ? category : undefined;
@@ -61,9 +66,9 @@ export default function Inbox() {
 		if (!visible.some((t) => t.id === selectedId)) {
 			// A tenancy with no thread opens nothing, never another tenant's thread.
 			if (wantedTenancy) setSelectedId(visible.find((t) => t.tenancyId === wantedTenancy)?.id ?? null);
-			else setSelectedId(visible[0].id);
+			else setSelectedId(wide ? visible[0].id : null);
 		}
-	}, [visible, selectedId, wantedTenancy]);
+	}, [visible, selectedId, wantedTenancy, wide]);
 
 	// A draft belongs to its thread: never carry it to another one.
 	useEffect(() => {
@@ -72,7 +77,7 @@ export default function Inbox() {
 
 	const thread = useQuery({
 		queryKey: ["inbox-thread", selectedId],
-		enabled: !!selectedId,
+		enabled: !!selectedId && (wide || reading), // opening marks it read: not before it is tapped on a phone
 		staleTime: 0, refetchOnMount: "always", refetchInterval: 15_000,
 		queryFn: async () => (await api.get(`/inbox/threads/${selectedId}`)).data
 	});
@@ -80,7 +85,7 @@ export default function Inbox() {
 
 	const advice = useQuery({
 		queryKey: ["inbox-advice", selectedId],
-		enabled: !!selectedId && !member,
+		enabled: !!selectedId && !member && (wide || reading),
 		staleTime: 60_000,
 		retry: false,
 		queryFn: async () => (await api.post("/ai/advice", { topic: "inbox", threadId: selectedId })).data
@@ -134,6 +139,12 @@ export default function Inbox() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [t?.id]);
 
+	// Phone: the thread scrolls inside its own box, so keep the newest message in view.
+	useEffect(() => {
+		const el = listRef.current;
+		if (el) el.scrollTop = el.scrollHeight;
+	}, [t?.id, t?.messages?.length, open]);
+
 	const options = [];
 	if (t?.canReplyBySeek) options.push(["seek", "Seek message"]);
 	if (t?.canReplyByEmail) options.push(["email", t.replyFrom ? `Email from ${t.replyFrom}` : "Email"]);
@@ -141,8 +152,8 @@ export default function Inbox() {
 	const receiveOnly = !!t?.canReplyBySeek && !t?.canReplyByEmail && connected?.canSend === false;
 
 	return (
-		<div className="flex flex-col gap-5 p-4 md:p-8">
-			<div className="flex flex-wrap items-center justify-between gap-3">
+		<div className={`flex flex-col gap-5 p-4 md:p-8 ${open ? "max-md:p-0" : ""}`}>
+			<div className={`flex flex-wrap items-center justify-between gap-3 ${open ? "max-md:hidden" : ""}`}>
 				<div className="flex flex-col gap-1">
 					<span className="text-sm text-sk-muted">Seek messages and email, in one place</span>
 					<h1 className="font-display text-2xl font-semibold md:text-[30px]">Inbox</h1>
@@ -156,7 +167,7 @@ export default function Inbox() {
 			</div>
 
 			<div className="flex flex-wrap items-stretch gap-5">
-				<section aria-label="Conversations" className="flex min-w-0 flex-[1_1_300px] flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card">
+				<section aria-label="Conversations" className={`flex min-w-0 flex-[1_1_300px] flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card ${open ? "max-md:hidden" : ""}`}>
 					<div className="flex gap-2 border-b border-sk-hair p-3.5">
 						<label htmlFor="inbox-q" className="sr-only">Search conversations</label>
 						<input
@@ -174,7 +185,7 @@ export default function Inbox() {
 								type="button"
 								aria-pressed={filter === f}
 								onClick={() => setFilter(f)}
-								className={`cursor-pointer rounded-full border-none px-3 py-1.5 ${filter === f ? "bg-sk-accent font-semibold text-sk-on-accent" : "bg-sk-hair text-sk-text2"}`}
+								className={`cursor-pointer rounded-full border-none px-3 py-1.5 max-md:min-h-11 ${filter === f ? "bg-sk-accent font-semibold text-sk-on-accent" : "bg-sk-hair text-sk-text2"}`}
 							>
 								{f}
 							</button>
@@ -196,6 +207,7 @@ export default function Inbox() {
 								type="button"
 								onClick={() => {
 									setSelectedId(c.id);
+									setReading(true);
 									if (wantedTenancy) setParams((p) => { p.delete("tenancy"); return p; }, { replace: true });
 								}}
 								aria-current={c.id === selectedId}
@@ -219,7 +231,11 @@ export default function Inbox() {
 					</div>
 				</section>
 
-				<section aria-label="Conversation" className="flex min-w-0 flex-[2_1_480px] flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card">
+				<section
+					aria-label="Conversation"
+					data-sk-thread={open ? "" : undefined}
+					className={`flex min-w-0 flex-[2_1_480px] flex-col overflow-hidden rounded-2xl border border-sk-border bg-sk-card ${open ? "max-md:h-[calc(100dvh-3.5rem)] max-md:rounded-none max-md:border-0" : "max-md:hidden"}`}
+				>
 					{!selectedId && (
 						<div className="p-[18px]"><Empty title={wantedTenancy ? "No conversation with this tenant yet." : "Select a conversation"}>Pick a thread on the left to read and reply.</Empty></div>
 					)}
@@ -227,10 +243,15 @@ export default function Inbox() {
 					{selectedId && thread.isError && <div className="p-[18px]"><ErrorState error={thread.error} onRetry={() => thread.refetch()} /></div>}
 					{t && (
 						<>
-							<div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-sk-hair px-[18px] py-3.5">
-								<div className="flex flex-col gap-0.5">
-									<h2 className="font-display text-[17px] font-semibold">{t.name}</h2>
-									<span className="text-[12.5px] text-sk-muted">{t.sub}</span>
+							<div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-sk-hair px-[18px] py-3.5 max-md:px-3 max-md:py-2">
+								<div className="flex min-w-0 items-center gap-1">
+									<button type="button" aria-label="Back to conversations" onClick={() => setReading(false)} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent text-sk-text md:hidden">
+										<i className="pi pi-arrow-left" aria-hidden="true" />
+									</button>
+									<div className="flex min-w-0 flex-col gap-0.5">
+										<h2 className="truncate font-display text-[17px] font-semibold">{t.name}</h2>
+										<span className="truncate text-[12.5px] text-sk-muted">{t.sub}</span>
+									</div>
 								</div>
 								<div className="flex gap-2">
 									{t.tenancyId && (!member || user.teamOf.scopes?.includes("TENANCIES")) && (
@@ -241,28 +262,28 @@ export default function Inbox() {
 								</div>
 							</div>
 
-							<div className="flex flex-1 flex-col gap-3.5 p-[18px]">
+							<div ref={listRef} className="flex flex-1 flex-col gap-3.5 p-[18px] max-md:min-h-0 max-md:overflow-y-auto max-md:p-4">
 								{t.messages.length === 0 && <Empty title="No messages yet">Say hello below.</Empty>}
 								{t.messages.map((m) => (
 									<div
 										key={m.id}
-										className={`flex max-w-[460px] flex-col gap-2 p-3 ${m.me ? "self-end rounded-[14px_14px_4px_14px] border border-sk-border bg-sk-card2" : "self-start rounded-[14px_14px_14px_4px] bg-sk-bg"}`}
+										className={`flex max-w-[min(460px,90%)] flex-col gap-2 p-3 ${m.me ? "self-end rounded-[14px_14px_4px_14px] border border-sk-border bg-sk-card2" : "self-start rounded-[14px_14px_14px_4px] bg-sk-bg"}`}
 									>
 										<div className="flex justify-between gap-3 text-[11.5px] text-sk-muted">
 											<span className="font-semibold">{m.me ? "You" : m.from} · {m.via}{m.subject ? ` · ${m.subject}` : ""}</span>
 											<span>{m.timeLabel}</span>
 										</div>
-										<p className="whitespace-pre-wrap text-[13.5px] leading-normal">{m.text}</p>
+										<p className="whitespace-pre-wrap text-[13.5px] leading-normal [overflow-wrap:anywhere]">{m.text}</p>
 										{(m.attachments ?? []).map((a, index) => (
 											<div key={`${a.name}-${index}`} className="flex items-center gap-2.5 rounded-[10px] bg-sk-bg px-2.5 py-2 text-[13px]">
 												{a.key || a.url ? (
-													<button type="button" onClick={() => openAttachment(a).catch((e) => setSendError(errMessage(e, "We couldn't open this file.")))} className="flex-1 cursor-pointer border-none bg-transparent p-0 text-left text-[13px] font-semibold text-sk-text">{a.name}</button>
+													<button type="button" onClick={() => openAttachment(a).catch((e) => setSendError(errMessage(e, "We couldn't open this file.")))} className="flex-1 cursor-pointer border-none bg-transparent p-0 text-left text-[13px] font-semibold text-sk-text [overflow-wrap:anywhere] max-md:min-h-11">{a.name}</button>
 												) : (
 													<span className="flex-1 font-semibold text-sk-text">{a.name}</span>
 												)}
 												{a.filedAs && <span className="text-xs font-semibold text-sk-ok">Filed to {a.filedAs}</span>}
 												{!a.filedAs && t.tenancyId && !m.me && (!member || user.teamOf.scopes?.includes("TENANCIES")) && (
-													<button type="button" disabled={fileAttachment.isPending} onClick={() => fileAttachment.mutate({ messageId: m.id, index })} className="cursor-pointer border-none bg-transparent p-0 text-xs font-semibold text-sk-link">
+													<button type="button" disabled={fileAttachment.isPending} onClick={() => fileAttachment.mutate({ messageId: m.id, index })} className="cursor-pointer border-none bg-transparent p-0 text-xs font-semibold text-sk-link max-md:min-h-11">
 														{fileAttachment.isPending ? "Filing…" : "File in tenancy documents"}
 													</button>
 												)}
@@ -302,7 +323,7 @@ export default function Inbox() {
 							</div>
 
 							<form
-								className="flex flex-col gap-2.5 border-t border-sk-hair px-[18px] pb-[18px] pt-3"
+								className="flex flex-col gap-2.5 border-t border-sk-hair px-[18px] pb-[calc(18px+env(safe-area-inset-bottom))] pt-3 max-md:px-3"
 								onSubmit={(e) => {
 									e.preventDefault();
 									if (text.trim() && !reply.isPending) reply.mutate();
@@ -317,7 +338,7 @@ export default function Inbox() {
 												role="radio"
 												aria-checked={sendAs === v}
 												onClick={() => setSendAs(v)}
-												className={`h-[34px] cursor-pointer rounded-full px-3 ${sendAs === v ? "border-none bg-sk-accent font-semibold text-sk-on-accent" : "border border-sk-border2 bg-transparent text-sk-text"}`}
+												className={`h-[34px] cursor-pointer rounded-full px-3 max-md:h-11 ${sendAs === v ? "border-none bg-sk-accent font-semibold text-sk-on-accent" : "border border-sk-border2 bg-transparent text-sk-text"}`}
 											>
 												{l}
 											</button>

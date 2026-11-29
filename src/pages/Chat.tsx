@@ -509,7 +509,7 @@ export default function ChatPage() {
 		<>
 			{/* Fills the area beside the sidebar (below the 56px top bar on mobile). */}
 			<Toast ref={toast} />
-			<div className="h-[calc(100dvh-3.5rem)] bg-sk-bg md:h-dvh">
+			<div data-sk-thread={selectedChat ? "" : undefined} className="h-[calc(100dvh-3.5rem-var(--sk-tabbar))] bg-sk-bg md:h-dvh">
 				<div className="flex h-full overflow-hidden">
 					<div className={`w-full md:w-1/3 bg-sk-bg border-r-1 border-sk-border flex-col min-h-0 ${selectedChat ? "hidden md:flex" : "flex"}`}>
 						<div className="flex items-center gap-2 px-4 pt-6 pb-4">
@@ -555,41 +555,44 @@ export default function ChatPage() {
 						{selectedChat ? (
 							<>
 								{/* Header */}
-								<div className="flex items-center justify-between px-6 py-4 border-b-1 border-sk-border">
-									<div className="flex items-center gap-3">
+								<div className="flex items-center justify-between gap-2 px-3 py-2 md:px-6 md:py-4 border-b-1 border-sk-border">
+									<div className="flex min-w-0 items-center gap-3">
 										<button
 											type="button"
 											aria-label="Back to conversations"
-											className="md:hidden text-sk-text2"
+											className="md:hidden flex h-11 w-11 shrink-0 items-center justify-center text-sk-text2"
 											onClick={() => setSelectedId(undefined)}
 										>
 											<i className="pi pi-arrow-left" />
 										</button>
 										<ConversationAvatar conversation={selectedChat} size={44} />
-										<div className="flex flex-col">
-											<h2 className="text-lg font-semibold text-sk-text">
+										<div className="flex min-w-0 flex-col">
+											<h2 className="truncate text-lg font-semibold text-sk-text">
 												{selectedChat.name}
 											</h2>
-											<p className="text-sm text-sk-muted">
+											<p className="truncate text-sm text-sk-muted">
 												Members: {formatMembers(selectedChat.users)}
 											</p>
 										</div>
 									</div>
 
-									<div className="flex gap-2">
+									{/* Phone: icon-only buttons so the name keeps the room. */}
+									<div className="flex shrink-0 gap-2 max-md:[&_.p-button-label]:hidden">
 										{canInvite && (
 											<Button
 												label="Invite"
+												aria-label="Invite"
 												icon="pi pi-user-plus"
 												onClick={() => void createInvite()}
-												className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm"
+												className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
 											/>
 										)}
 										<Button
 											label="View Status"
+											aria-label="View status"
 											icon="pi pi-info-circle"
 											onClick={() => setStatusOpen(true)}
-											className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm"
+											className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
 										/>
 									</div>
 								</div>
@@ -1061,7 +1064,7 @@ function ChatInput({ send, toast }: ChatInputProps) {
 	};
 
 	return (
-		<div className="border-t-1 border-sk-border p-4 flex items-center gap-3">
+		<div className="border-t-1 border-sk-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] flex items-center gap-3">
 			<input
 				value={input}
 				onChange={e => setInput(e.target.value)}
@@ -1075,7 +1078,7 @@ function ChatInput({ send, toast }: ChatInputProps) {
 				onClick={() => handleSend()}
 				label="Send"
 				disabled={sending}
-				className="px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm"
+				className="min-h-11 shrink-0 px-4 py-1 border border-sk-accent text-sk-link bg-transparent rounded-full text-sm"
 			/>
 		</div>
 	);

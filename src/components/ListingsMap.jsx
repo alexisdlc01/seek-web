@@ -27,6 +27,8 @@ maplibregl.setWorkerUrl(workerUrl);
  *    (e.g. Seek AI matches); the rest are dimmed
  *  - fitTo: [[lat, lng], ...]; the map zooms to fit these whenever the array changes
  *  - className: size/position classes for the wrapper (give it a height)
+ *  - overlayClassName: extra classes for the floating card and list panel (e.g. "max-md:hidden"
+ *    when the page shows its own cards on phones)
  *
  * Basemap colours live in ./map/seekMapStyle.js, pill styles in index.css (.sk-pin).
  */
@@ -66,7 +68,8 @@ export default function ListingsMap({
 	className = "h-[420px]",
 	onBoundsChange,
 	highlightIds,
-	fitTo
+	fitTo,
+	overlayClassName = ""
 }) {
 	const boxRef = useRef(null);
 	const mapRef = useRef(null);
@@ -277,7 +280,7 @@ export default function ListingsMap({
 			{card && (
 				<article
 					ref={cardRef}
-					className={`absolute z-[3] overflow-hidden rounded-2xl bg-white text-[#222] shadow-[0_6px_20px_rgba(0,0,0,.2)] ${
+					className={`absolute z-[3] overflow-hidden rounded-2xl bg-white text-[#222] shadow-[0_6px_20px_rgba(0,0,0,.2)] ${overlayClassName} ${
 						compact ? "inset-x-3 bottom-8 mx-auto max-w-[380px]" : "left-0 top-0 w-[260px]"
 					}`}
 				>
@@ -328,7 +331,7 @@ export default function ListingsMap({
 			)}
 
 			{showList && (
-				<div className="pointer-events-none absolute left-3 top-3 z-[2] flex max-h-[calc(100%-24px)] w-[min(260px,calc(100%-72px))] flex-col gap-2">
+				<div className={`pointer-events-none absolute left-3 top-3 z-[2] flex ${overlayClassName} max-h-[calc(100%-24px)] w-[min(260px,calc(100%-72px))] flex-col gap-2`}>
 					<button
 						type="button"
 						aria-expanded={listOpen}

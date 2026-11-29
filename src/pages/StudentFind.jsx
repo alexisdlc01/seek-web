@@ -84,6 +84,7 @@ export default function StudentFind() {
 	const [notice, setNotice] = useState("");
 	const [view, setView] = useState("map"); // phone only: map with a card carousel, or the full list
 	const carouselRef = useRef(null);
+	const [pickNo, setPickNo] = useState(0); // bumps on every map tap, so re-tapping the selected pill re-centres its card
 	const passportQ = usePassport();
 
 	const onBoundsChange = useCallback((b) => {
@@ -213,7 +214,7 @@ export default function StudentFind() {
 	useEffect(() => {
 		const el = selected && carouselRef.current?.querySelector(`[data-id="${selected}"]`);
 		if (el && el.offsetParent) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-	}, [selected]);
+	}, [selected, pickNo]);
 
 	return (
 		<div className="flex h-[calc(100dvh-3.5rem-var(--sk-tabbar))] flex-col md:h-screen">
@@ -388,7 +389,10 @@ export default function StudentFind() {
 						listings={mapHomes}
 						selectedId={selected}
 						hoveredId={hovered}
-						onSelect={setSelected}
+						onSelect={(id) => {
+							setSelected(id);
+							setPickNo((n) => n + 1);
+						}}
 						onOpen={(id) => {
 							setSelected(id);
 							setDetailId(id);

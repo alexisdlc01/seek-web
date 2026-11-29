@@ -5,6 +5,7 @@ import { Card, Chip, Empty, ErrorState, Loading, Page, PageHeader, btnSmGhost, b
 import { DEPOSIT_SCHEMES, api, engineerLink, errMessage, fmtDate, londonToIso, depositRules, fmtDay, gbp, openAttachment } from "../lib/landlord.js";
 import { tenanciesControllerBankTransferInstructionsMutation } from "../client/@tanstack/react-query.gen";
 import { tenanciesControllerConfirmDocument, tenanciesControllerEnd } from "../client/sdk.gen";
+import DateField from "../components/DateField.jsx";
 
 const SCHEME_LABEL = Object.fromEntries(DEPOSIT_SCHEMES.map((s) => [s.value, s.label]));
 const CONTRACT_TONE = { DRAFT: "muted", SENT: "warn", SIGNED: "ok" };
@@ -61,11 +62,11 @@ function DepositForm({ tenancy, onDone }) {
 				</label>
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 					Received on
-					<input type="date" value={receivedAt} onChange={(e) => setReceivedAt(e.target.value)} className={input} />
+					<DateField value={receivedAt} onChange={setReceivedAt} className="h-10 text-[13.5px]" />
 				</label>
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 					Protected on
-					<input type="date" value={protectedAt} onChange={(e) => setProtectedAt(e.target.value)} className={input} />
+					<DateField value={protectedAt} onChange={setProtectedAt} className="h-10 text-[13.5px]" />
 				</label>
 			</div>
 			{save.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(save.error)}</span>}
@@ -365,7 +366,7 @@ function TenancyActions({ tenancy: t, contracts, templates }) {
 					<span className="flex items-center gap-2">
 						<label className="flex items-center gap-1.5 text-[12.5px] text-sk-muted">
 							Received on
-							<input type="date" value={receivedOn} max={today} onChange={(e) => setReceivedOn(e.target.value)} className="h-8 rounded-[10px] border border-sk-border2 bg-sk-bg px-2 text-[13px] text-sk-text" />
+							<DateField value={receivedOn} max={today} onChange={setReceivedOn} className="h-8 w-40 text-[13px]" />
 						</label>
 						<button type="button" className={btnSmGhost} disabled={received.isPending || !receivedOn} onClick={() => received.mutate()}>Deposit received</button>
 					</span>
@@ -432,15 +433,14 @@ function EndTenancy({ tenancy, onDone }) {
 		<form className="flex flex-col gap-3 rounded-xl bg-sk-card2 p-3" onSubmit={(e) => { e.preventDefault(); end.mutate(); }}>
 			<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 				End date
-				<input
-					type="date"
+				<DateField
 					min={todayDateInput()}
 					max={toDateInput(tenancy.endDate) || undefined}
 					value={endDate}
-					onChange={(e) => setEndDate(e.target.value)}
+					onChange={setEndDate}
 					required
 					disabled={end.isPending}
-					className="h-10 rounded-[10px] border border-sk-border2 bg-sk-bg px-3 text-[13.5px] text-sk-text"
+					className="h-10 text-[13.5px]"
 				/>
 			</label>
 			<p className="text-[12.5px] text-sk-text2">Rent already paid for days after this date is refunded to the student automatically (pro-rata). Future unpaid rent is cancelled.</p>

@@ -28,6 +28,7 @@ import { AdviceCard } from "../components/StudentBits.jsx";
 import { VerifiedStudentBadge } from "../components/StudentVerification.jsx";
 import axios from "axios";
 import { api, depositRules, errMessage, fmtDate, fmtDateTime, londonToIso, openAttachment } from "../lib/landlord.js";
+import DateField from "../components/DateField.jsx";
 
 type PassportItem = {
 	type: string;
@@ -503,12 +504,12 @@ function ApplicationCard({
 						) : (
 						<div className="flex flex-wrap gap-2">
 							<label className="sr-only" htmlFor="viewing-at">Viewing date and time</label>
-							<input
+							<DateField
 								id="viewing-at"
-								type="datetime-local"
+								time
 								value={viewingInput}
-								onChange={e => setViewingInput(e.target.value)}
-								className="h-10 min-w-0 flex-1 rounded-[10px] border border-sk-border2 bg-sk-bg px-3 text-[13.5px] text-sk-text"
+								onChange={setViewingInput}
+								className="h-10 min-w-0 flex-1 text-[13.5px]"
 							/>
 							<button
 								type="button"

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Chip, ErrorState, btnSmGhost, btnSmPrimary } from "./sk.jsx";
 import { RepairPhotoThumbs } from "./RepairPhotos.jsx";
 import { api, errMessage, fmtDateTime, londonToIso } from "../lib/landlord.js";
+import DateField from "./DateField.jsx";
 
 export const useLandlordRepairs = () =>
 	useQuery({
@@ -110,12 +111,12 @@ export default function RepairsPanel({ tenancyId }) {
 						{r.status !== "FIXED" && (
 							<>
 								<label className="sr-only" htmlFor={`rep-${r._id}`}>Visit date and time</label>
-								<input
+								<DateField
 									id={`rep-${r._id}`}
-									type="datetime-local"
+									time
 									value={value}
-									onChange={(e) => setWhen((w) => ({ ...w, [r._id]: e.target.value }))}
-									className="h-9 rounded-lg border border-sk-border2 bg-sk-bg px-2 text-[12.5px] text-sk-text"
+									onChange={(v) => setWhen((w) => ({ ...w, [r._id]: v }))}
+									className="h-9 w-52 text-[12.5px]"
 								/>
 								<button
 									type="button"

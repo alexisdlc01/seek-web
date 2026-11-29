@@ -25,14 +25,14 @@ const Inner = () => {
 	const needs = { "/applicants": ["APPLICATIONS", "VIEWINGS_INBOX"], "/tenancies": ["TENANCIES"], "/contracts": ["TENANCIES"], "/inbox": ["VIEWINGS_INBOX"], "/chat": ["VIEWINGS_INBOX", "APPLICATIONS"], "/repairs": ["REPAIRS"] };
 	const ownerOnly = (item) => !member || (needs[item.to] ? needs[item.to].some((s) => scopes.includes(s)) : !["/dashboard", "/rent", "/connectors"].includes(item.to));
 	const items = [
-		{ to: "/dashboard", label: "Overview" },
+		{ to: "/dashboard", label: "Overview", tab: { icon: "pi-th-large", label: "Dashboard" } },
 		{ to: "/applicants", label: "Applicants", badge: waiting ?? badges.applicants, match: ["/application"] },
-		{ to: "/listings", label: "Properties", match: ["/add-listing", "/view-listing"] },
+		{ to: "/listings", label: "Properties", match: ["/add-listing", "/view-listing"], tab: { icon: "pi-building", label: "Listings" } },
 		{ to: "/tenancies", label: "Tenancies" },
-		{ to: "/rent", label: "Rent" },
+		{ to: "/rent", label: "Rent", tab: { icon: "pi-wallet", label: "Rent" } },
 		{ to: "/contracts", label: "Contracts and deposits" },
 		{ to: "/repairs", label: "Repairs" },
-		{ to: "/inbox", label: "Inbox", match: ["/chat"] },
+		{ to: "/inbox", label: "Inbox", match: ["/chat"], tab: { icon: "pi-inbox", label: "Inbox" } },
 		{ to: "/connectors", label: "Connectors" },
 		{ to: "/edit-profile", label: "Account" }
 	].filter(ownerOnly);
@@ -40,7 +40,7 @@ const Inner = () => {
 		const home = scopes.includes("APPLICATIONS") ? "/applicants" : scopes.includes("LISTINGS") ? "/listings" : scopes.includes("TENANCIES") ? "/tenancies" : scopes.includes("REPAIRS") && !scopes.includes("VIEWINGS_INBOX") ? "/repairs" : "/inbox";
 		return <Navigate to={home} replace />;
 	}
-	return <AppShell role="landlord" label="Landlord" items={items} />;
+	return <AppShell role="landlord" label="Landlord" items={items} more />;
 };
 
 export default function LandlordLayout() {

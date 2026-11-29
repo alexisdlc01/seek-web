@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import ListingsMap from "../components/ListingsMap.jsx";
@@ -82,6 +82,8 @@ export default function StudentFind() {
 	const [chat, setChat] = useState([]); // [{role, content}]
 	const [ai, setAi] = useState(null); // last /ai/search-chat result
 	const [notice, setNotice] = useState("");
+	const [view, setView] = useState("map"); // phone only: map with a card carousel, or the full list
+	const carouselRef = useRef(null);
 	const passportQ = usePassport();
 
 	const onBoundsChange = useCallback((b) => {
@@ -160,6 +162,7 @@ export default function StudentFind() {
 		const messages = [...chat, { role: "user", content: text }].slice(-20);
 		setChat(messages);
 		setAsk("");
+		setView("list"); // on a phone the AI reply lives in the list view
 		searchChat.mutate({ messages, seq: ++searchSeq.current });
 	};
 	const sendAsk = (e) => {
@@ -206,11 +209,17 @@ export default function StudentFind() {
 
 	const p = passportQ.data;
 
+	// A pin tapped on the phone map brings its card into the carousel.
+	useEffect(() => {
+		const el = selected && carouselRef.current?.querySelector(`[data-id="${selected}"]`);
+		if (el && el.offsetParent) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+	}, [selected]);
+
 	return (
-		<div className="flex flex-col md:h-screen">
-			<div className="flex flex-col gap-3 border-b border-sk-border px-4 pb-3.5 pt-5 md:px-6">
+		<div className="flex h-[calc(100dvh-3.5rem-var(--sk-tabbar))] flex-col md:h-screen">
+			<div className="flex flex-col gap-2.5 border-b border-sk-border px-4 pb-2.5 pt-3 md:gap-3 md:px-6 md:pb-3.5 md:pt-5">
 				<form onSubmit={sendAsk} className="flex items-center gap-2.5">
-					<div className="flex h-[52px] flex-1 items-center gap-2.5 rounded-[14px] border border-sk-accent bg-sk-card pl-4 pr-2">
+					<div className="flex h-12 flex-1 items-center gap-2.5 rounded-[14px] md:h-[52px] border border-sk-accent bg-sk-card pl-4 pr-2">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sk-link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /></svg>
 						<label htmlFor="ask" className="sr-only">Search homes</label>
 						<input
@@ -226,14 +235,14 @@ export default function StudentFind() {
 						</button>
 					</div>
 				</form>
-				<div className="flex flex-wrap gap-2 text-[13px]" role="group" aria-label="Filters">
+				<div className="-mx-4 flex gap-2 overflow-x-auto px-4 text-[13px] [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0" role="group" aria-label="Filters">
 					{CHIPS.map(({ key }) => (
 						<button
 							key={key}
 							type="button"
 							aria-pressed={chips.has(key)}
 							onClick={() => setChips((s) => toggleIn(s, key))}
-							className={`h-[34px] cursor-pointer rounded-full px-3.5 ${chips.has(key) ? "border-none bg-sk-accent font-semibold text-sk-on-accent" : "border border-sk-border2 bg-transparent text-sk-text"}`}
+							className={`h-[34px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 ${chips.has(key) ? "border-none bg-sk-accent font-semibold text-sk-on-accent" : "border border-sk-border2 bg-transparent text-sk-text"}`}
 						>
 							{key}
 						</button>
@@ -241,8 +250,12 @@ export default function StudentFind() {
 				</div>
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col md:flex-row">
-				<section aria-label="Homes" className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-[18px] md:px-6">
+			<div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
+				{/* Phone: the map fills the screen and this list covers it when "List" is picked. */}
+				<section
+					aria-label="Homes"
+					className={`flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-20 pt-[18px] max-md:absolute max-md:inset-0 max-md:z-10 max-md:bg-sk-bg md:px-6 md:pb-[18px] ${view === "map" ? "max-md:hidden" : ""}`}
+				>
 					{chat.length > 0 && (
 						<section aria-label="Search conversation" className="flex flex-col gap-2 rounded-2xl bg-sk-card2 p-3.5">
 							<div className="flex items-center justify-between">
@@ -370,7 +383,7 @@ export default function StudentFind() {
 					)}
 				</section>
 
-				<section aria-label="Map" className="h-[380px] shrink-0 border-t border-sk-border md:h-auto md:w-[470px] md:border-l md:border-t-0">
+				<section aria-label="Map" className="relative min-h-0 flex-1 md:w-[470px] md:flex-none md:border-l md:border-sk-border">
 					<ListingsMap
 						listings={mapHomes}
 						selectedId={selected}
@@ -387,9 +400,47 @@ export default function StudentFind() {
 						onBoundsChange={onBoundsChange}
 						highlightIds={highlightIds}
 						fitTo={fitTo}
+						overlayClassName="max-md:hidden"
 						className="h-full w-full"
 					/>
+					{view === "map" && homes.length > 0 && (
+						<ul ref={carouselRef} aria-label="Homes on the map" className="absolute inset-x-0 bottom-7 z-[5] m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden">
+							{homes.map((h, i) => (
+								<li key={h.id} data-id={h.id} className="w-[min(300px,80vw)] shrink-0 snap-center">
+									<button
+										type="button"
+										onClick={() => {
+											setSelected(h.id);
+											setDetailId(h.id);
+										}}
+										aria-label={`Open ${h.title}`}
+										className={`flex h-[96px] w-full cursor-pointer overflow-hidden rounded-2xl border-2 bg-sk-card p-0 text-left text-sk-text shadow-[0_6px_20px_rgba(0,0,0,.2)] ${h.id === selected ? "border-sk-accent" : "border-transparent"}`}
+									>
+										<span className="h-full w-[92px] shrink-0" style={{ background: photoBackground(h.photo, i) }} />
+										<span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3">
+											<span className="truncate text-[14.5px] font-semibold">{h.title}</span>
+											<span className="text-[13px]">
+												<b>{pounds(h.each)}</b> pcm{h.shared ? " each" : ""}
+											</span>
+											<span className="truncate text-[12.5px] text-sk-text2">
+												{[h.beds ? `${h.beds} bed` : null, h.bills ? "bills incl." : null, ai ? `${h.match}% match` : h.area].filter(Boolean).join(" · ")}
+											</span>
+										</span>
+									</button>
+								</li>
+							))}
+						</ul>
+					)}
 				</section>
+
+				<button
+					type="button"
+					onClick={() => setView((v) => (v === "map" ? "list" : "map"))}
+					className={`absolute left-1/2 z-20 flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border-none bg-sk-text px-5 text-[14px] font-semibold text-sk-bg shadow-[0_4px_14px_rgba(0,0,0,.3)] md:hidden ${view === "map" && homes.length > 0 ? "bottom-[140px]" : "bottom-4"}`}
+				>
+					<i className={`pi ${view === "map" ? "pi-list" : "pi-map"}`} aria-hidden="true" />
+					{view === "map" ? `List${homes.length ? ` · ${homes.length}` : ""}` : "Map"}
+				</button>
 			</div>
 
 			{detailId && (

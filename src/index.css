@@ -497,6 +497,22 @@ body {
 	box-sizing: border-box;
 }
 
+/* Phone bottom tab bar height (AppShell): pages that fill the screen subtract it.
+   0 on desktop, and while a message thread is open (it carries data-sk-thread). */
+@layer base {
+	:root {
+		--sk-tabbar: 0px;
+	}
+	@media (max-width: 767.98px) {
+		:root {
+			--sk-tabbar: calc(60px + env(safe-area-inset-bottom));
+		}
+		:root:has([data-sk-thread]) {
+			--sk-tabbar: 0px;
+		}
+	}
+}
+
 /* In the base layer so Tailwind text-* utilities on links win. */
 @layer base {
 	a {

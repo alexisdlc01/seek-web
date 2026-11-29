@@ -7,10 +7,11 @@ import { APP_HOME } from "../lib/appHome.js";
 import { useApplyTheme, useTheme } from "../context/ThemeContext.jsx";
 
 /**
- * Shared dashboard shell: sticky sidebar from 768px up, top bar + drawer below.
- * items: [{ to, label, badge?, match?: string[] }]  (match = extra path prefixes that keep the item active)
+ * Shared dashboard shell: sticky sidebar from 768px up, top bar + drawer + bottom tab bar below.
+ * items: [{ to, label, badge?, match?: string[], tab?: { icon, label } }]  (match = extra path prefixes that keep the item active;
+ * tab = also shown in the phone tab bar). more: add a "More" tab that opens the drawer.
  */
-export default function AppShell({ role, label, items }) {
+export default function AppShell({ role, label, items, more = false }) {
 	useApplyTheme(role);
 	const { theme, toggleTheme } = useTheme();
 	const { user, logout } = useContext(UserContext);
@@ -29,6 +30,12 @@ export default function AppShell({ role, label, items }) {
 			active
 				? "bg-sk-accent font-semibold text-sk-on-accent"
 				: "text-sk-muted hover:bg-sk-hair hover:text-sk-text"
+		}`;
+
+	const tabs = items.filter((i) => i.tab);
+	const tabClass = (active) =>
+		`flex h-[60px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 border-none bg-transparent p-0 text-[11px] no-underline ${
+			active ? "font-semibold text-sk-link" : "text-sk-muted"
 		}`;
 
 	const nav = (
@@ -130,16 +137,40 @@ export default function AppShell({ role, label, items }) {
 						className="absolute inset-0 cursor-pointer border-none bg-black/50"
 						onClick={() => setOpen(false)}
 					/>
-					<div className="relative flex h-full w-[min(300px,85vw)] flex-col overflow-y-auto border-r border-sk-side-border bg-sk-side px-4 py-4">
+					<div className="relative flex h-full w-[min(300px,85vw)] flex-col overflow-y-auto border-r border-sk-side-border bg-sk-side px-4 pt-4 pb-[calc(1rem+var(--sk-tabbar))]">
 						{nav}
 						{footer}
 					</div>
 				</div>
 			)}
 
-			<main className="min-w-0 flex-1">
+			<main className="min-w-0 flex-1 pb-[var(--sk-tabbar)]">
 				<Outlet />
 			</main>
+
+			{/* Phone tab bar; hidden while a message thread fills the screen (data-sk-thread). */}
+			{tabs.length > 0 && (
+				<nav
+					aria-label={`${label} tabs`}
+					className="fixed inset-x-0 bottom-0 z-40 flex border-t border-sk-side-border bg-sk-side pb-[env(safe-area-inset-bottom)] md:hidden [:root:has([data-sk-thread])_&]:hidden"
+				>
+					{tabs.map((item) => {
+						const active = isActive(item);
+						return (
+							<NavLink key={item.to} to={item.to} aria-current={active ? "page" : undefined} className={tabClass(active)}>
+								<i className={`pi ${item.tab.icon} text-lg`} aria-hidden="true" />
+								<span className="max-w-full truncate">{item.tab.label}</span>
+							</NavLink>
+						);
+					})}
+					{more && (
+						<button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={tabClass(open)}>
+							<i className="pi pi-bars text-lg" aria-hidden="true" />
+							<span>More</span>
+						</button>
+					)}
+				</nav>
+			)}
 		</div>
 	);
 }

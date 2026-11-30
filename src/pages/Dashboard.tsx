@@ -134,7 +134,6 @@ export default function Dashboard() {
 			["Rent expected", pounds(ov?.rentExpectedThisMonth)],
 			["Late payments", ov?.latePayments ?? 0],
 			["Late amount", pounds(ov?.lateAmount)],
-			["Seek fee", pounds(ov?.seekFeeThisMonth)],
 			[],
 			["Tenant", "Property", "Amount", "Status", "Fee", "Payout"],
 			...payRows.map(r => [r.tenant?.name, r.property, pounds(r.amount), r.status, pounds(r.fee), pounds(r.payout)])
@@ -294,11 +293,6 @@ export default function Dashboard() {
 							value={`${ov.deposits.protected} of ${ov.deposits.total}`}
 							sub={ov.deposits.protected < ov.deposits.total ? "Some still need protecting" : "All protected"}
 							subClass={ov.deposits.protected < ov.deposits.total ? "font-semibold text-sk-warn" : "text-sk-text2"}
-						/>
-						<Tile
-							label="Seek fee this month"
-							value={gbp(ov.seekFeeThisMonth)}
-							sub="1% of rent collected. No fee if rent isn't paid."
 						/>
 					</div>
 

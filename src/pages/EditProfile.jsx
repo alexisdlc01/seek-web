@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import UserContext from "../context/UserContext.jsx";
 import { Page, Card, Select, btnPrimary, btnSmGhost, field } from "../components/sk.jsx";
 import { Modal } from "../components/StudentBits.jsx";
-import { api, currentMonth, errMessage, gbp } from "../lib/landlord.js";
+import { api, errMessage } from "../lib/landlord.js";
 
 import { API_BASE } from "../lib/landlord.js";
 
@@ -223,16 +223,10 @@ export default function EditProfile() {
 					<div className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
 						<PayoutsCard />
 
-						<Card title="Seek fee">
-							<span className="font-display text-[26px] font-semibold">
-								1%
-								<span className="font-sans text-sm font-normal text-sk-muted"> of rent collected</span>
-							</span>
+						<Card title="Fees">
 							<span className="text-[13px] leading-snug text-sk-text2">
-								Listing, applications, inbox and connectors are free. No fee when rent isn't paid.
-								Students never pay Seek fees.
+								Seek takes no fee. Stripe's card fee is paid by the landlord. No fees for students.
 							</span>
-							<FeeThisMonth />
 						</Card>
 
 						{!user?.teamOf && <NotificationsCard user={user} setUser={setUser} />}
@@ -241,19 +235,6 @@ export default function EditProfile() {
 				)}
 			</div>
 		</Page>
-	);
-}
-
-function FeeThisMonth() {
-	const q = useQuery({
-		queryKey: ["landlord-payments", currentMonth()],
-		queryFn: async () => (await api.get("/payments/landlord", { params: { month: currentMonth() } })).data
-	});
-	if (!q.data) return null;
-	return (
-		<span className="text-[13px] font-semibold text-sk-text">
-			This month: {gbp(q.data.seekFee ?? 0)} on {gbp(q.data.collected ?? 0)}
-		</span>
 	);
 }
 

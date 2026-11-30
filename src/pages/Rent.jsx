@@ -157,7 +157,7 @@ export default function Rent() {
 							)}
 							{d.held > 0 && <span className="text-[12.5px] text-sk-text2">Older payments ({gbp(d.held)}) are being paid out to you.</span>}
 							<span className="mt-0.5 border-t border-sk-border pt-2 text-[12.5px] text-sk-text2">
-								{gbp(d.collected)} rent{d.holdingDepositsCollected ? ` + ${gbp(d.holdingDepositsCollected)} holding deposits` : ""} − {gbp(d.seekFee)} Seek fee (1% of rent collected). No fee if rent isn't paid.
+								{gbp(d.collected)} rent{d.holdingDepositsCollected ? ` + ${gbp(d.holdingDepositsCollected)} holding deposits` : ""}. Seek takes no fee. Stripe's card fee is paid by the landlord.
 							</span>
 						</div>
 					</div>

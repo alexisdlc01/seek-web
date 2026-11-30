@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, Chip, ErrorState, Loading, Page, PageHeader, btnGhost, btnPrimary } from "../components/sk.jsx";
+import { Card, Chip, ErrorState, Loading, Page, PageHeader, btnGhost, btnPrimary, btnSmGhost, textareaField } from "../components/sk.jsx";
+import { uploadRepairPhoto } from "../components/RepairPhotos.jsx";
 import { AdviceCard, Modal, Notice, PayNowButton } from "../components/StudentBits.jsx";
-import { api, errMessage, fmtDate, gbp } from "../lib/landlord.js";
+import { api, errMessage, fmtDate, gbp, isOverdue } from "../lib/landlord.js";
 import { PLAN_LABEL, useMyTenancy, useTenancyQs } from "../lib/student.js";
 
 const OPTIONS = [
@@ -17,6 +18,69 @@ const STATUS = {
 	LATE: { text: "Overdue", tone: "text-sk-warn" },
 	FAILED: { text: "Failed", tone: "text-sk-warn" }
 };
+
+const PROOF_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
+const fmtSortCode = (c) => c.replace(/(\d\d)(?=\d)/g, "$1-");
+
+// One bank detail with a copy button.
+function CopyRow({ label, value, copy = value }) {
+	const [copied, setCopied] = useState(false);
+	return (
+		<div className="flex items-center justify-between gap-3 border-b border-sk-hair pb-2 last:border-none last:pb-0">
+			<span className="flex min-w-0 flex-col">
+				<span className="text-[12.5px] text-sk-muted">{label}</span>
+				<span className="break-all font-mono text-sm font-semibold">{value}</span>
+			</span>
+			<button
+				type="button"
+				aria-label={`Copy ${label.toLowerCase()}`}
+				onClick={() => navigator.clipboard?.writeText(copy).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => {})}
+				className={`${btnSmGhost} shrink-0`}
+			>
+				<span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+			</button>
+		</div>
+	);
+}
+
+// "I've paid": a note and an optional proof file (uploaded privately), sent as a dispute.
+function DisputeModal({ payment, onClose, onDone }) {
+	const [note, setNote] = useState("");
+	const [file, setFile] = useState(null);
+	const [error, setError] = useState("");
+	const send = useMutation({
+		mutationFn: async () => {
+			const proofKey = file ? await uploadRepairPhoto(file) : undefined;
+			await api.post(`/payments/${payment._id}/dispute`, { note: note.trim(), proofKey });
+		},
+		onSuccess: onDone,
+		onError: (e) => setError(errMessage(e, e.message || "We couldn't send this."))
+	});
+	const pick = (f) => {
+		setError("");
+		if (f && f.size > 15 * 1024 * 1024) return setError("Files can be up to 15 MB.");
+		if (f && !PROOF_ACCEPT.split(",").includes(f.type)) return setError("Use a PDF or a photo (JPEG, PNG or WebP).");
+		setFile(f ?? null);
+	};
+	return (
+		<Modal title="I've paid" onClose={onClose}>
+			<form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (note.trim()) send.mutate(); }}>
+				<span className="text-sm text-sk-text2">{gbp(payment.amount)} due {fmtDate(payment.dueDate)}. Your landlord and Seek will check it.</span>
+				<label className="flex flex-col gap-1 text-[13px] font-semibold">
+					What did you pay, and when?
+					<textarea value={note} onChange={(e) => setNote(e.target.value)} required maxLength={1000} rows={4} placeholder="e.g. Paid £650 by bank transfer on 2 Dec, reference SEEK-A1B2C3" className={`${textareaField} font-normal`} />
+				</label>
+				<label className="flex flex-col gap-1 text-[13px] font-semibold">
+					Proof (optional)
+					<input type="file" accept={PROOF_ACCEPT} onChange={(e) => pick(e.target.files?.[0])} className="text-sm font-normal" />
+					<span className="text-[12.5px] font-normal text-sk-muted">A screenshot or PDF of the transfer. Only your landlord and Seek see it.</span>
+				</label>
+				{error && <span role="alert" className="text-[13px] text-sk-warn">{error}</span>}
+				<button type="submit" disabled={send.isPending || !note.trim()} className={`${btnPrimary} self-start disabled:opacity-60`}>{send.isPending ? "Sending…" : "Send"}</button>
+			</form>
+		</Modal>
+	);
+}
 
 const Toggle = ({ checked, onChange, children }) => (
 	<label className="flex min-h-9 items-center gap-2.5 text-sm">
@@ -35,6 +99,7 @@ export default function StudentRentPlan() {
 	const [form, setForm] = useState(null);
 	const [notice, setNotice] = useState(null);
 	const [receipt, setReceipt] = useState(null);
+	const [disputing, setDisputing] = useState(null);
 
 	useEffect(() => {
 		const p = planQ.data?.plan;
@@ -73,6 +138,8 @@ export default function StudentRentPlan() {
 	const rent = data?.monthlyRent ?? tenancy.monthlyRent;
 	const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 	const upcoming = data?.upcoming ?? [];
+	const bank = data?.bankTransfer;
+	const nextRef = upcoming.find((p) => p.kind === "RENT" && p.status !== "PAID" && p.reference)?.reference;
 	const history = (paidQ.data ?? []).filter((p) => p.status === "PAID" && String(p.tenancy?._id ?? p.tenancy) === String(tid)).sort((a, b) => new Date(b.paidAt) - new Date(a.paidAt));
 
 	return (
@@ -112,10 +179,18 @@ export default function StudentRentPlan() {
 						)}
 					</Card>
 
-					{data?.bankTransferInstructions && (
+					{(bank || data?.bankTransferInstructions) && (
 						<Card title="Pay by bank transfer" className="!gap-2.5">
-							<p className="m-0 whitespace-pre-wrap text-sm leading-normal text-sk-text2">{data.bankTransferInstructions}</p>
-							<span className="text-[12.5px] text-sk-muted">Seek does not process bank transfers; tell your landlord once paid.</span>
+							{bank && (
+								<div className="flex flex-col gap-2">
+									<CopyRow label="Account name" value={bank.accountName} />
+									<CopyRow label="Sort code" value={fmtSortCode(bank.sortCode)} copy={bank.sortCode} />
+									<CopyRow label="Account number" value={bank.accountNumber} />
+									{nextRef && <CopyRow label="Reference for your next payment" value={nextRef} />}
+								</div>
+							)}
+							{data?.bankTransferInstructions && <p className="m-0 whitespace-pre-wrap text-sm leading-normal text-sk-text2">{data.bankTransferInstructions}</p>}
+							<span className="text-[12.5px] text-sk-muted">Seek does not process bank transfers. Use the reference so your landlord can match it; they mark it received once it arrives.</span>
 						</Card>
 					)}
 
@@ -172,10 +247,21 @@ export default function StudentRentPlan() {
 											{p.coversMonths > 1 ? ` · covers ${p.coversMonths} months` : ""}
 										</span>
 										{p.holdingDepositCredit > 0 && <span className="text-[12.5px] text-sk-ok">Holding deposit {gbp(p.holdingDepositCredit)} applied to first rent</span>}
+										{p.reference && p.status !== "PAID" && <span className="font-mono text-[12px] text-sk-muted">Ref {p.reference}</span>}
 									</span>
 									<span className={`text-[13px] font-semibold ${STATUS[p.status]?.tone ?? ""}`}>{STATUS[p.status]?.text ?? p.status}</span>
 								</div>
-								<PayNowButton payment={p} className="h-9 self-start rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text" />
+								{p.lateFlaggedAt && !p.lateResolvedAt && p.dispute?.status !== "OPEN" && (
+									<div role="status" className="rounded-lg bg-sk-warn-bg p-2.5 text-[13px] font-semibold text-sk-warn">Your landlord says this rent hasn't arrived.</div>
+								)}
+								{p.dispute?.status === "OPEN" && <div role="status" className="rounded-lg bg-sk-card2 p-2.5 text-[13px] text-sk-text2">You sent proof. Your landlord and Seek are checking it.</div>}
+								{p.dispute?.status === "REJECTED" && p.status !== "PAID" && <div role="status" className="rounded-lg bg-sk-warn-bg p-2.5 text-[13px] text-sk-warn">Your landlord hasn't found the transfer.</div>}
+								<div className="flex flex-wrap gap-2">
+									<PayNowButton payment={p} className="h-9 self-start rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text" />
+									{(isOverdue(p) || (p.lateFlaggedAt && !p.lateResolvedAt)) && p.status !== "PENDING" && p.dispute?.status !== "OPEN" && (
+										<button type="button" onClick={() => setDisputing(p)} className="h-9 cursor-pointer rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text">I've paid — send proof</button>
+									)}
+								</div>
 							</div>
 						))}
 						{data?.mode === "simulated" && <span className="text-[12px] text-sk-muted">Test mode: payments are simulated and no card is charged.</span>}
@@ -201,6 +287,17 @@ export default function StudentRentPlan() {
 					<AdviceCard topic="rent" tenancyId={tid} />
 				</aside>
 			</div>
+			{disputing && (
+				<DisputeModal
+					payment={disputing}
+					onClose={() => setDisputing(null)}
+					onDone={() => {
+						setDisputing(null);
+						setNotice({ tone: "ok", text: "Sent. Your landlord and Seek will check it." });
+						qc.invalidateQueries({ queryKey: ["rent-plan", tid] });
+					}}
+				/>
+			)}
 			{receipt && (
 				<Modal title="Receipt" onClose={() => setReceipt(null)}>
 					<style>{"@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:fixed;inset:0;padding:24px;background:#fff;color:#000}}"}</style>

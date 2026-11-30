@@ -309,6 +309,10 @@ export type DocumentShareDto = {
     expiresAt: string;
     revokedAt: string | null;
     /**
+     * Who stopped the share; a student's own stop (or an expired, never-revoked share) can be reopened.
+     */
+    revokedBy: 'system' | 'student';
+    /**
      * Not revoked and not yet expired.
      */
     active: boolean;
@@ -526,6 +530,18 @@ export type DisconnectResultDto = {
     removedEmails: number;
 };
 
+export type BankTransferDetails = {
+    accountName: string;
+    /**
+     * 6 digits, no dashes.
+     */
+    sortCode: string;
+    /**
+     * 8 digits.
+     */
+    accountNumber: string;
+};
+
 export type TenancyDocument = {
     _id: string;
     type: 'TENANCY_AGREEMENT' | 'DEPOSIT_CERTIFICATE' | 'GAS_SAFETY' | 'EPC' | 'EICR' | 'INVENTORY' | 'COUNCIL_TAX_EXEMPTION' | 'HOW_TO_RENT' | 'OTHER';
@@ -566,6 +582,22 @@ export type Tenancy = {
      */
     periodic: boolean;
     /**
+     * End date (exclusive London day) the tenants' notice asks for. It becomes endDate once every tenant has given notice for it.
+     */
+    noticeEndDate: string | null;
+    /**
+     * Tenants who have given notice for noticeEndDate.
+     */
+    noticeFrom: Array<string>;
+    /**
+     * The tenant who first gave notice and chose the date.
+     */
+    noticeGivenBy: string | null;
+    /**
+     * When the notice took effect (every tenant had given it). Set together with endDate.
+     */
+    noticeGivenAt: string | null;
+    /**
      * Rent per tenant per month, in pence.
      */
     monthlyRent: number;
@@ -588,6 +620,10 @@ export type Tenancy = {
      * Instructions for paying this tenancy by bank transfer.
      */
     bankTransferInstructions?: string;
+    /**
+     * Account to pay rent into by bank transfer. Hidden from anyone but the landlord, their team, accepted tenants and Seek staff.
+     */
+    bankTransfer?: BankTransferDetails | null;
     /**
      * When the landlord gave tenants the deposit's prescribed information.
      */
@@ -666,11 +702,27 @@ export type UpdateEnergyAllowanceDto = {
     energyAllowance: number | null;
 };
 
+export type BankTransferDetailsDto = {
+    accountName: string;
+    /**
+     * 6 digits; dashes and spaces are accepted and removed.
+     */
+    sortCode: string;
+    /**
+     * 8 digits; spaces are accepted and removed.
+     */
+    accountNumber: string;
+};
+
 export type UpdateBankTransferInstructionsDto = {
     /**
-     * Instructions for paying this tenancy by bank transfer.
+     * Free-text note for paying this tenancy by bank transfer.
      */
-    bankTransferInstructions: string;
+    bankTransferInstructions?: string;
+    /**
+     * UK account tenants pay into. null removes it.
+     */
+    bankTransfer?: BankTransferDetailsDto | null;
 };
 
 export type DepositReceivedDto = {
@@ -709,10 +761,17 @@ export type EndTenancyDto = {
     endDate: string;
 };
 
+export type GiveNoticeDto = {
+    /**
+     * The first London calendar day the tenancy no longer covers (it ends at 00:00 London time that day). At least 28 days from today in Scotland, Wales and Northern Ireland; in England at least two months away and on a rent day (the start date's day of the month).
+     */
+    endDate: string;
+};
+
 export type Notification = {
     _id: string;
     user: string;
-    kind: 'RENT_RECEIPT' | 'RENT_REMINDER' | 'RENT_LATE' | 'PAYMENT_RECEIVED' | 'PAYMENT_FAILED' | 'NEW_QUALIFIED_HOUSEHOLD' | 'COMPLIANCE_DUE' | 'CONTRACT_SENT' | 'CONTRACT_SIGNED' | 'INVENTORY_RECORDED' | 'DEPOSIT_DEDUCTIONS' | 'REPAIR_REPORTED' | 'REPAIR_UPDATED' | 'TENANCY_CREATED' | 'TENANCY_INVITE' | 'VIEWING_SCHEDULED' | 'OFFER_MADE' | 'OFFER_EXPIRED' | 'APPLICATION_REJECTED' | 'LISTING_NEEDS_CHANGES' | 'REPORT_ACTIONED';
+    kind: 'RENT_RECEIPT' | 'RENT_REMINDER' | 'RENT_LATE' | 'RENT_LATE_FLAGGED' | 'RENT_DISPUTE' | 'PAYMENT_RECEIVED' | 'PAYMENT_FAILED' | 'NEW_QUALIFIED_HOUSEHOLD' | 'COMPLIANCE_DUE' | 'CONTRACT_SENT' | 'CONTRACT_SIGNED' | 'INVENTORY_RECORDED' | 'DEPOSIT_DEDUCTIONS' | 'REPAIR_REPORTED' | 'REPAIR_UPDATED' | 'TENANCY_CREATED' | 'TENANCY_INVITE' | 'TENANCY_ENDED' | 'VIEWING_SCHEDULED' | 'OFFER_MADE' | 'OFFER_EXPIRED' | 'OFFER_ACCEPTED' | 'OFFER_WITHDRAWN' | 'APPLICATION_REJECTED' | 'HOLDING_DEPOSIT_REFUND' | 'LISTING_NEEDS_CHANGES' | 'REPORT_ACTIONED' | 'IDENTITY_DOCUMENTS_ERASED' | 'NEW_MESSAGE';
     title: string;
     body?: string;
     /**
@@ -731,12 +790,17 @@ export type Notification = {
      * | CONTRACTS | contract → /student/home / /(app)/contract | contracts → /contracts |
      * | REPAIRS | repairs → /student/home / /(app)/repairs | dashboard → /dashboard |
      * | APPLICATION | applications → /student/home / /(app)/(tabs)/applied | application → /application?listing=<listing>&id=<id> (or /applicants) |
+     * | CONVERSATION | conversation → /student/inbox / /(app)/chat/<id> | conversation → /chat?conversation=<id> |
      */
     target?: {
         [key: string]: unknown;
     };
     readAt: string | null;
     createdAt: string;
+};
+
+export type PushTokenDto = {
+    token: string;
 };
 
 export type LoginDto = {
@@ -954,6 +1018,14 @@ export type Listing = {
      */
     viewingSlotAvailability?: Array<ViewingSlotAvailability>;
     /**
+     * True when the listing is let or past its availableUntil. Returned by GET /listings/{id} only.
+     */
+    closed?: boolean;
+    /**
+     * True when the landlord entered a registration number and in-date EPC, gas and electrical safety certificates (and an HMO licence from 3 bedrooms). The documents are not inspected. Returned by GET /listings/{id} only.
+     */
+    complianceComplete?: boolean;
+    /**
      * Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}.
      */
     requiredDocuments?: Array<RequiredDocumentInfo>;
@@ -1059,6 +1131,14 @@ export type ListingSearchResultDto = {
      */
     viewingSlotAvailability?: Array<ViewingSlotAvailability>;
     /**
+     * True when the listing is let or past its availableUntil. Returned by GET /listings/{id} only.
+     */
+    closed?: boolean;
+    /**
+     * True when the landlord entered a registration number and in-date EPC, gas and electrical safety certificates (and an HMO licence from 3 bedrooms). The documents are not inspected. Returned by GET /listings/{id} only.
+     */
+    complianceComplete?: boolean;
+    /**
      * Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}.
      */
     requiredDocuments?: Array<RequiredDocumentInfo>;
@@ -1129,6 +1209,7 @@ export type ConversationDto = {
     lastMessage?: MessageDto;
     unreadCount?: number;
     createdAt: string;
+    closedAt?: string;
     groupDescription: string;
     avatar: string;
     users: Array<PublicUserDto>;
@@ -1229,7 +1310,7 @@ export type ApplicationDto = {
      */
     qualified?: boolean;
     /**
-     * Student view: place among qualified households, 1 = first in line. Null while not qualified.
+     * Student view: place among qualified households by application date (1 = applied first). Not a promise: the landlord chooses who gets the offer. Null while not qualified.
      */
     queuePosition?: number | null;
     /**
@@ -1453,6 +1534,27 @@ export type RentPlan = {
     remindDaysBefore: number;
 };
 
+export type PaymentDispute = {
+    note: string;
+    /**
+     * Private S3 key of the proof of transfer. Open it with GET /upload/access?key=…
+     */
+    proofKey?: {
+        [key: string]: unknown;
+    } | null;
+    createdAt: string;
+    /**
+     * Student who raised it.
+     */
+    by: string;
+    status: 'OPEN' | 'ACCEPTED' | 'REJECTED' | 'CLOSED';
+    resolvedAt?: string | null;
+    /**
+     * Landlord or Seek staff who closed it.
+     */
+    resolvedBy?: string | null;
+};
+
 export type StudentPaymentDto = {
     _id: string;
     kind: 'RENT' | 'HOLDING_DEPOSIT';
@@ -1481,7 +1583,7 @@ export type StudentPaymentDto = {
     status: 'SCHEDULED' | 'PENDING' | 'PAID' | 'FAILED' | 'LATE' | 'CANCELLED';
     dueDate: string;
     paidAt: string | null;
-    provider: 'stripe' | 'simulated';
+    provider: 'stripe' | 'simulated' | 'bank_transfer';
     providerRef?: {
         [key: string]: unknown;
     } | null;
@@ -1519,6 +1621,24 @@ export type StudentPaymentDto = {
     refundRef?: {
         [key: string]: unknown;
     } | null;
+    /**
+     * When the landlord flagged this rent as late. Seek then reminds the tenant daily (14 days at most) until resolved.
+     */
+    lateFlaggedAt?: string | null;
+    lateResolvedAt?: string | null;
+    /**
+     * RECEIVED: paid by bank transfer. DISMISSED: the landlord stopped the reminders.
+     */
+    lateResolution?: 'RECEIVED' | 'DISMISSED';
+    /**
+     * When Seek escalated it (7 days flagged and unresolved).
+     */
+    lateEscalatedAt?: string | null;
+    dispute?: PaymentDispute | null;
+    /**
+     * Reference to put on a bank transfer for this payment.
+     */
+    reference: string;
 };
 
 export type RentPlanViewDto = {
@@ -1535,6 +1655,10 @@ export type RentPlanViewDto = {
      * Landlord's instructions for paying by bank transfer.
      */
     bankTransferInstructions?: string;
+    /**
+     * Account to pay rent into by bank transfer. Use each payment's `reference`.
+     */
+    bankTransfer: BankTransferDetails | null;
     nation: string;
     /**
      * England: MONTHLY only.
@@ -1581,12 +1705,20 @@ export type UpdateRentPlanDto = {
 
 export type LandlordPaymentRowDto = {
     payment: string;
+    /**
+     * Bank-transfer reference the tenant is asked to use.
+     */
+    reference: string;
     kind: 'RENT' | 'HOLDING_DEPOSIT';
     /**
      * Null for a holding deposit.
      */
     tenancy: string | null;
     property: string | null;
+    /**
+     * Listing id, to group rows by property (two listings can share a title).
+     */
+    listing: string | null;
     tenant: {
         [key: string]: unknown;
     };
@@ -1612,11 +1744,19 @@ export type LandlordPaymentRowDto = {
      */
     refundDue: boolean;
     /**
-     * Seek's 1% fee on this payment, pence.
+     * When the payment was refunded to the tenant (it stays PAID). Null if never refunded.
+     */
+    refundedAt: string | null;
+    /**
+     * Pence refunded to the tenant so far; below amount means a partial refund. 0 if never refunded.
+     */
+    refundedAmount: number;
+    /**
+     * Seek's fee on this payment, pence, after any refund. 0 today (Seek takes no fee); older paid rows keep the fee charged then. 0 when cancelled.
      */
     fee: number;
     /**
-     * What the landlord receives for this payment, pence.
+     * What the landlord receives for this payment, pence, after any refund. 0 when cancelled.
      */
     payout: number;
     /**
@@ -1624,13 +1764,27 @@ export type LandlordPaymentRowDto = {
      */
     holdingDepositCredit: number;
     /**
-     * Estimated payout date for this payment: two working days after it is paid or due. Null once it is late or failed, or while it is held.
+     * Estimated payout date for this payment: two working days after it is paid or due. Null once it is late or failed, while it is held, or while payouts are on hold or paused.
      */
     nextPayout: string | null;
     /**
      * Legacy only (no new card payment is ever held). HELD: an old payment Seek collected before the landlord could take card payments. TRANSFERRED: released since.
      */
     payoutStatus: 'HELD' | 'TRANSFERRED';
+    /**
+     * When the landlord pressed "Rent late".
+     */
+    lateFlaggedAt: string | null;
+    lateResolvedAt: string | null;
+    lateResolution: 'RECEIVED' | 'DISMISSED';
+    /**
+     * When Seek escalated it to the tenant and support (7 days flagged).
+     */
+    lateEscalatedAt: string | null;
+    /**
+     * The tenant's "I've paid" claim. Open proofKey with GET /upload/access?key=…
+     */
+    dispute: PaymentDispute | null;
 };
 
 export type LandlordPaymentsDto = {
@@ -1668,13 +1822,17 @@ export type LandlordPaymentsDto = {
      */
     payouts: number;
     /**
-     * Estimated date of the next payout: two working days after the earliest paid or due rent. Null when nothing is on its way, or while payouts are on hold.
+     * Estimated date of the next payout: two working days after the earliest paid or due rent. Null when nothing is on its way, or while payouts are on hold or paused.
      */
     nextPayoutDate: string | null;
     /**
      * True when tenants can't pay this landlord by card yet (no Stripe account able to take card payments): card payment is blocked until setup is finished.
      */
     payoutsOnHold: boolean;
+    /**
+     * True when tenants can pay by card but Stripe has paused payouts to the landlord's bank. Payout dates are null then.
+     */
+    payoutsPaused: boolean;
     /**
      * Legacy: paid this month but held by Seek from before direct card payments, pence (after Seek's fee).
      */
@@ -1737,6 +1895,10 @@ export type PayoutBankDto = {
      * Stripe has verified the account.
      */
     verified: boolean;
+    /**
+     * Stripe's bank account status: new, validated, verified, verification_failed or errored (payouts to it fail). Missing on a bank saved before this field existed.
+     */
+    status?: string | null;
 };
 
 export type ConnectStatusDto = {
@@ -1780,7 +1942,7 @@ export type CheckoutResponseDto = {
 export type PayResponseDto = {
     paymentId: string;
     status: 'SCHEDULED' | 'PENDING' | 'PAID' | 'FAILED' | 'LATE' | 'CANCELLED';
-    provider: 'stripe' | 'simulated';
+    provider: 'stripe' | 'simulated' | 'bank_transfer';
     /**
      * Stripe PaymentIntent client secret for the Payment Element. Null when already paid or simulated.
      */
@@ -1789,6 +1951,63 @@ export type PayResponseDto = {
      * Landlord's Stripe connected account the charge lives on (pass it as stripeAccount to Stripe.js). Null for simulated or legacy payments.
      */
     stripeAccountId: string | null;
+};
+
+export type LateCasePersonDto = {
+    _id: string;
+    name?: string;
+    email?: string;
+};
+
+export type LateCaseDto = {
+    payment: string;
+    status: 'SCHEDULED' | 'PENDING' | 'PAID' | 'FAILED' | 'LATE' | 'CANCELLED';
+    reference: string;
+    lateFlaggedAt: string | null;
+    lateResolvedAt: string | null;
+    lateResolution: 'RECEIVED' | 'DISMISSED';
+    lateEscalatedAt: string | null;
+    dispute: PaymentDispute | null;
+    tenancy: string | null;
+    tenant: LateCasePersonDto;
+    /**
+     * name is the company name when set.
+     */
+    landlord: LateCasePersonDto;
+    /**
+     * Pence.
+     */
+    amount: number;
+    dueDate: string;
+};
+
+export type PaymentLateStateDto = {
+    payment: string;
+    status: 'SCHEDULED' | 'PENDING' | 'PAID' | 'FAILED' | 'LATE' | 'CANCELLED';
+    reference: string;
+    lateFlaggedAt: string | null;
+    lateResolvedAt: string | null;
+    lateResolution: 'RECEIVED' | 'DISMISSED';
+    lateEscalatedAt: string | null;
+    dispute: PaymentDispute | null;
+};
+
+export type ResolveLateDto = {
+    /**
+     * RECEIVED: paid by bank transfer (the row becomes PAID, no fee). DISMISSED: stop the reminders.
+     */
+    resolution: 'RECEIVED' | 'DISMISSED';
+};
+
+export type DisputePaymentDto = {
+    /**
+     * What the tenant says, e.g. when and how they paid.
+     */
+    note: string;
+    /**
+     * Proof of transfer: a key from GET /upload/presign?folder=private, uploaded by this student.
+     */
+    proofKey?: string;
 };
 
 export type BillShareDto = {
@@ -2321,6 +2540,7 @@ export type UsersControllerInviteTeamMemberData = {
 
 export type UsersControllerInviteTeamMemberErrors = {
     400: ErrorDto;
+    429: ErrorDto;
 };
 
 export type UsersControllerInviteTeamMemberError = UsersControllerInviteTeamMemberErrors[keyof UsersControllerInviteTeamMemberErrors];
@@ -2603,6 +2823,29 @@ export type UsersControllerRevokeShareResponses = {
 };
 
 export type UsersControllerRevokeShareResponse = UsersControllerRevokeShareResponses[keyof UsersControllerRevokeShareResponses];
+
+export type UsersControllerReopenShareData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/users/me/shares/{id}/reopen';
+};
+
+export type UsersControllerReopenShareErrors = {
+    401: ErrorDto;
+    404: ErrorDto;
+    409: ErrorDto;
+};
+
+export type UsersControllerReopenShareError = UsersControllerReopenShareErrors[keyof UsersControllerReopenShareErrors];
+
+export type UsersControllerReopenShareResponses = {
+    200: DocumentShareDto;
+};
+
+export type UsersControllerReopenShareResponse = UsersControllerReopenShareResponses[keyof UsersControllerReopenShareResponses];
 
 export type UsersControllerListPendingDocumentsData = {
     body?: never;
@@ -3061,6 +3304,10 @@ export type TenanciesControllerBankTransferInstructionsData = {
 };
 
 export type TenanciesControllerBankTransferInstructionsErrors = {
+    /**
+     * Sort code not 6 digits, account number not 8 digits, or name missing.
+     */
+    400: ErrorDto;
     403: ErrorDto;
 };
 
@@ -3180,6 +3427,29 @@ export type TenanciesControllerEndResponses = {
 
 export type TenanciesControllerEndResponse = TenanciesControllerEndResponses[keyof TenanciesControllerEndResponses];
 
+export type TenanciesControllerNoticeData = {
+    body: GiveNoticeDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/tenancies/{id}/notice';
+};
+
+export type TenanciesControllerNoticeErrors = {
+    400: ErrorDto;
+    403: ErrorDto;
+    409: ErrorDto;
+};
+
+export type TenanciesControllerNoticeError = TenanciesControllerNoticeErrors[keyof TenanciesControllerNoticeErrors];
+
+export type TenanciesControllerNoticeResponses = {
+    201: Tenancy;
+};
+
+export type TenanciesControllerNoticeResponse = TenanciesControllerNoticeResponses[keyof TenanciesControllerNoticeResponses];
+
 export type NotificationsControllerListData = {
     body?: never;
     path?: never;
@@ -3219,6 +3489,44 @@ export type NotificationsControllerMarkReadResponses = {
 };
 
 export type NotificationsControllerMarkReadResponse = NotificationsControllerMarkReadResponses[keyof NotificationsControllerMarkReadResponses];
+
+export type NotificationsControllerRemovePushTokenData = {
+    body: PushTokenDto;
+    path?: never;
+    query?: never;
+    url: '/notifications/push-token';
+};
+
+export type NotificationsControllerRemovePushTokenErrors = {
+    400: ErrorDto;
+};
+
+export type NotificationsControllerRemovePushTokenError = NotificationsControllerRemovePushTokenErrors[keyof NotificationsControllerRemovePushTokenErrors];
+
+export type NotificationsControllerRemovePushTokenResponses = {
+    204: void;
+};
+
+export type NotificationsControllerRemovePushTokenResponse = NotificationsControllerRemovePushTokenResponses[keyof NotificationsControllerRemovePushTokenResponses];
+
+export type NotificationsControllerAddPushTokenData = {
+    body: PushTokenDto;
+    path?: never;
+    query?: never;
+    url: '/notifications/push-token';
+};
+
+export type NotificationsControllerAddPushTokenErrors = {
+    400: ErrorDto;
+};
+
+export type NotificationsControllerAddPushTokenError = NotificationsControllerAddPushTokenErrors[keyof NotificationsControllerAddPushTokenErrors];
+
+export type NotificationsControllerAddPushTokenResponses = {
+    204: void;
+};
+
+export type NotificationsControllerAddPushTokenResponse = NotificationsControllerAddPushTokenResponses[keyof NotificationsControllerAddPushTokenResponses];
 
 export type AuthControllerLoginData = {
     body: LoginDto;
@@ -3841,6 +4149,19 @@ export type ListingsControllerGetLikedResponses = {
 
 export type ListingsControllerGetLikedResponse = ListingsControllerGetLikedResponses[keyof ListingsControllerGetLikedResponses];
 
+export type ListingsControllerAddressLookupData = {
+    body?: never;
+    path?: never;
+    query: {
+        q: string;
+    };
+    url: '/listings/address-lookup';
+};
+
+export type ListingsControllerAddressLookupResponses = {
+    200: unknown;
+};
+
 export type ListingsControllerVerifyListingData = {
     body?: never;
     path: {
@@ -4103,7 +4424,7 @@ export type ApplicationControllerApproveApplicationData = {
 
 export type ApplicationControllerApproveApplicationErrors = {
     /**
-     * Not the next qualified household in this listing's first-come queue.
+     * Household not qualified, or another household holds an open offer on this listing.
      */
     409: unknown;
 };
@@ -4130,7 +4451,7 @@ export type ApplicationControllerOfferApplicationData = {
 
 export type ApplicationControllerOfferApplicationErrors = {
     /**
-     * Not the next qualified household in this listing's first-come queue.
+     * Household not qualified, or another household holds an open offer on this listing.
      */
     409: unknown;
 };
@@ -4955,6 +5276,125 @@ export type PaymentsControllerRemindResponses = {
 };
 
 export type PaymentsControllerRemindResponse = PaymentsControllerRemindResponses[keyof PaymentsControllerRemindResponses];
+
+export type PaymentsControllerLateCasesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/payments/admin/late-cases';
+};
+
+export type PaymentsControllerLateCasesResponses = {
+    200: Array<LateCaseDto>;
+};
+
+export type PaymentsControllerLateCasesResponse = PaymentsControllerLateCasesResponses[keyof PaymentsControllerLateCasesResponses];
+
+export type PaymentsControllerFlagLateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/payments/{id}/flag-late';
+};
+
+export type PaymentsControllerFlagLateErrors = {
+    /**
+     * Not your tenant's payment.
+     */
+    403: ErrorDto;
+    /**
+     * Not rent, already paid or cancelled, or not overdue yet (due today or later, London time).
+     */
+    409: ErrorDto;
+};
+
+export type PaymentsControllerFlagLateError = PaymentsControllerFlagLateErrors[keyof PaymentsControllerFlagLateErrors];
+
+export type PaymentsControllerFlagLateResponses = {
+    200: PaymentLateStateDto;
+};
+
+export type PaymentsControllerFlagLateResponse = PaymentsControllerFlagLateResponses[keyof PaymentsControllerFlagLateResponses];
+
+export type PaymentsControllerResolveLateData = {
+    body: ResolveLateDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/payments/{id}/resolve-late';
+};
+
+export type PaymentsControllerResolveLateErrors = {
+    403: ErrorDto;
+    /**
+     * A card payment is in progress, already paid/cancelled, or (DISMISSED) not flagged.
+     */
+    409: ErrorDto;
+};
+
+export type PaymentsControllerResolveLateError = PaymentsControllerResolveLateErrors[keyof PaymentsControllerResolveLateErrors];
+
+export type PaymentsControllerResolveLateResponses = {
+    200: PaymentLateStateDto;
+};
+
+export type PaymentsControllerResolveLateResponse = PaymentsControllerResolveLateResponses[keyof PaymentsControllerResolveLateResponses];
+
+export type PaymentsControllerDisputeData = {
+    body: DisputePaymentDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/payments/{id}/dispute';
+};
+
+export type PaymentsControllerDisputeErrors = {
+    /**
+     * Not a tenant of this tenancy, or the proof key isn't yours.
+     */
+    403: ErrorDto;
+    /**
+     * Already paid or cancelled, or a dispute is already open.
+     */
+    409: ErrorDto;
+};
+
+export type PaymentsControllerDisputeError = PaymentsControllerDisputeErrors[keyof PaymentsControllerDisputeErrors];
+
+export type PaymentsControllerDisputeResponses = {
+    200: PaymentLateStateDto;
+};
+
+export type PaymentsControllerDisputeResponse = PaymentsControllerDisputeResponses[keyof PaymentsControllerDisputeResponses];
+
+export type PaymentsControllerRejectDisputeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/payments/{id}/dispute/reject';
+};
+
+export type PaymentsControllerRejectDisputeErrors = {
+    403: ErrorDto;
+    /**
+     * No open dispute.
+     */
+    409: ErrorDto;
+};
+
+export type PaymentsControllerRejectDisputeError = PaymentsControllerRejectDisputeErrors[keyof PaymentsControllerRejectDisputeErrors];
+
+export type PaymentsControllerRejectDisputeResponses = {
+    200: PaymentLateStateDto;
+};
+
+export type PaymentsControllerRejectDisputeResponse = PaymentsControllerRejectDisputeResponses[keyof PaymentsControllerRejectDisputeResponses];
 
 export type PaymentsControllerPayData = {
     body?: never;

@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Toast } from "primereact/toast";
 import ListingsContext from "../context/ListingsContext.jsx";
+import UserContext from "../context/UserContext.jsx";
 import { Card, Chip, Empty, ErrorState, Loading, Page, PageHeader, Table, Tile, Tr, btnSmGhost } from "../components/sk.jsx";
-import { api, currentMonth, errMessage, fmtDay, gbp, monthLabel, remindLate, shiftMonth } from "../lib/landlord.js";
+import { api, currentMonth, errMessage, fmtDateTime, fmtDay, gbp, isOverdue, monthLabel, openAttachment, remindLate, shiftMonth } from "../lib/landlord.js";
 import { PLAN_LABEL } from "../lib/student.js";
 
 const STATUS = {
@@ -33,6 +34,9 @@ export default function Rent() {
 	const [reminding, setReminding] = useState(false);
 	const toast = useRef(null);
 	const { listings, loaded, loadError, reload } = useContext(ListingsContext);
+	const { user } = useContext(UserContext);
+	const canAct = !user?.teamOf; // team members get 403 on the late/dispute routes
+	const [busy, setBusy] = useState(null);
 	// Tenancies tell us the nation of each home: England is monthly only.
 	const tenancies = useQuery({
 		queryKey: ["landlord-tenancies"],
@@ -71,6 +75,21 @@ export default function Rent() {
 			toast.current?.show({ severity: "error", summary: "No reminder sent", detail: errMessage(err), life: 5000 });
 		}
 	};
+	// Late rent and "I've paid" claims: POST /payments/:id/<path>, after an optional confirm.
+	const lateAction = async (r, path, body, confirmText, done) => {
+		if (confirmText && !window.confirm(confirmText)) return;
+		setBusy(r.payment);
+		try {
+			await api.post(`/payments/${r.payment}/${path}`, body);
+			toast.current?.show({ severity: "success", summary: done, life: 5000 });
+			q.refetch();
+		} catch (err) {
+			toast.current?.show({ severity: "error", summary: "Not saved", detail: errMessage(err), life: 5000 });
+		} finally {
+			setBusy(null);
+		}
+	};
+	const viewProof = key => openAttachment({ key }).catch(err => toast.current?.show({ severity: "error", summary: "Could not open the proof", detail: errMessage(err), life: 5000 }));
 	const d = q.data;
 	const outstanding = d ? Math.max(0, d.expected - d.collected) : 0;
 	const paidCount = d ? d.rows.filter((r) => r.status === "PAID").length : 0;
@@ -168,6 +187,10 @@ export default function Rent() {
 						) : (
 							<Table head={["Tenant", "Plan", "Pays by", "This period", "Status", "Next payout", "Action"]} minWidth={860}>
 								{d.rows.map((r) => {
+									const unpaid = r.kind === "RENT" && !["PAID", "CANCELLED"].includes(r.status);
+									const flagged = !!r.lateFlaggedAt && !r.lateResolvedAt;
+									const disputed = r.dispute?.status === "OPEN";
+									const name = r.tenant?.name ?? "The tenant";
 									const st = r.refundedAt ? { tone: "muted", label: r.refundedAmount > 0 && r.refundedAmount < r.amount ? `Partially refunded · ${gbp(r.refundedAmount)}` : "Refunded" } : STATUS[r.status] || STATUS.SCHEDULED;
 									return (
 										<Tr key={r.payment}>
@@ -180,18 +203,42 @@ export default function Rent() {
 												{r.kind === "HOLDING_DEPOSIT" ? "Holding deposit" : PLAN_LABEL[r.plan] ?? (nationOf(r.tenancy) === "ENGLAND" ? "Monthly" : "-")}
 											</td>
 											<td>{r.autopay === true ? "Autopay" : r.autopay === false ? "Reminder" : "-"}</td>
-											<td className="font-semibold">{periodText(r)}{r.holdingDepositCredit > 0 && <><br /><span className="text-[12.5px] font-normal text-sk-ok">Holding deposit {gbp(r.holdingDepositCredit)} applied to first rent</span></>}</td>
-											<td><Chip tone={st.tone}>{st.label}</Chip>{r.refundDue && <Chip tone="warn" className="ml-1.5">Refund due (7 days)</Chip>}</td>
+											<td className="font-semibold">{periodText(r)}{r.reference && <><br /><span className="font-mono text-[12px] font-normal text-sk-muted">Ref {r.reference}</span></>}{r.holdingDepositCredit > 0 && <><br /><span className="text-[12.5px] font-normal text-sk-ok">Holding deposit {gbp(r.holdingDepositCredit)} applied to first rent</span></>}</td>
+											<td><Chip tone={st.tone}>{st.label}</Chip>{r.refundDue && <Chip tone="warn" className="ml-1.5">Refund due (7 days)</Chip>}
+												{flagged && <Chip tone="warn" className="ml-1.5">Late · reminders on</Chip>}
+												{flagged && r.lateEscalatedAt && <Chip tone="accent" className="ml-1.5">Seek stepped in</Chip>}
+												{disputed && (
+													<div className="mt-2 max-w-[260px] rounded-lg bg-sk-card2 p-2 text-[12.5px] text-sk-text2">
+														<span className="font-semibold text-sk-text">Tenant says it's paid</span> · {fmtDateTime(r.dispute.createdAt)}
+														<p className="m-0 mt-1 whitespace-pre-wrap break-words">{r.dispute.note}</p>
+														{r.dispute.proofKey && <button type="button" className="mt-1 min-h-9 cursor-pointer border-none bg-transparent p-0 font-semibold text-sk-link" onClick={() => viewProof(r.dispute.proofKey)}>View proof</button>}
+													</div>
+												)}
+											</td>
 											<td>
 												{r.status === "PAID" ? `${gbp(r.payout)}${r.nextPayout ? ` · ${fmtDay(r.nextPayout)}` : ""}` : r.nextPayout ? fmtDay(r.nextPayout) : "-"}
 											</td>
 											<td className="text-right">
-												{(r.status === "LATE" || r.status === "FAILED") && (
-													<span className="inline-flex gap-2">
-														<button type="button" className={btnSmGhost} onClick={() => remindOne(r)}>Remind</button>
-														{r.tenancy && <Link to={`/inbox?tenancy=${r.tenancy}`} className={btnSmGhost}>Message</Link>}
-													</span>
-												)}
+												<span className="inline-flex flex-wrap justify-end gap-2">
+													{(r.status === "LATE" || r.status === "FAILED") && (
+														<>
+															<button type="button" className={btnSmGhost} onClick={() => remindOne(r)}>Remind</button>
+															{r.tenancy && <Link to={`/inbox?tenancy=${r.tenancy}`} className={btnSmGhost}>Message</Link>}
+														</>
+													)}
+													{canAct && isOverdue(r) && r.status !== "PENDING" && !flagged && !disputed && (
+														<button type="button" className={btnSmGhost} disabled={busy === r.payment} onClick={() => lateAction(r, "flag-late", undefined, `Mark this rent as late? ${name} gets a reminder now, then every day for up to 14 days. Seek steps in after 7 days.`, "Marked late")}>Mark late</button>
+													)}
+													{canAct && flagged && !disputed && (
+														<button type="button" className={btnSmGhost} disabled={busy === r.payment} onClick={() => lateAction(r, "resolve-late", { resolution: "DISMISSED" }, null, "Reminders stopped")}>Stop reminders</button>
+													)}
+													{canAct && unpaid && r.status !== "PENDING" && (
+														<button type="button" className={btnSmGhost} disabled={busy === r.payment} onClick={() => lateAction(r, "resolve-late", { resolution: "RECEIVED" }, `Mark ${gbp(r.amount)} from ${name} as received by bank transfer? Only do this once the money is in your bank account.`, "Marked received")}>Mark received</button>
+													)}
+													{canAct && disputed && (
+														<button type="button" className={btnSmGhost} disabled={busy === r.payment} onClick={() => lateAction(r, "dispute/reject", undefined, `Tell ${name} you haven't found the transfer? Daily reminders start again.`, "Marked not received")}>Not received</button>
+													)}
+												</span>
 											</td>
 										</Tr>
 									);

@@ -95,6 +95,12 @@ export const fmtDateTime = (iso) =>
 			})
 		: "";
 
+// "YYYY-MM-DD" of a date in London; compares as a string (the backend's "overdue" is due before today, London).
+export const londonDay = (d = new Date()) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+
+// Rent still to pay that was due before today (London): can be flagged late or claimed as paid.
+export const isOverdue = p => p.kind === "RENT" && !["PAID", "CANCELLED"].includes(p.status) && londonDay(p.dueDate) < londonDay();
+
 // datetime-local has no zone: read it as a Europe/London wall-clock time, whatever the browser zone.
 const londonFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" });
 const londonWall = d => {

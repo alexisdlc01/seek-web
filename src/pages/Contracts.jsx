@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, Chip, Empty, ErrorState, Loading, Page, PageHeader, btnSmGhost, btnSmPrimary } from "../components/sk.jsx";
@@ -6,6 +6,7 @@ import { DEPOSIT_SCHEMES, api, engineerLink, errMessage, fmtDate, londonToIso, d
 import { tenanciesControllerBankTransferInstructionsMutation } from "../client/@tanstack/react-query.gen";
 import { tenanciesControllerConfirmDocument, tenanciesControllerEnd } from "../client/sdk.gen";
 import DateField from "../components/DateField.jsx";
+import UserContext from "../context/UserContext.jsx";
 
 const SCHEME_LABEL = Object.fromEntries(DEPOSIT_SCHEMES.map((s) => [s.value, s.label]));
 const CONTRACT_TONE = { DRAFT: "muted", SENT: "warn", SIGNED: "ok" };
@@ -100,30 +101,76 @@ function EnergyForm({ tenancy }) {
 function BankTransferForm({ tenancy }) {
 	const qc = useQueryClient();
 	const [instructions, setInstructions] = useState(tenancy.bankTransferInstructions ?? "");
+	const [account, setAccount] = useState({
+		accountName: tenancy.bankTransfer?.accountName ?? "",
+		sortCode: tenancy.bankTransfer?.sortCode ?? "",
+		accountNumber: tenancy.bankTransfer?.accountNumber ?? ""
+	});
+	const [invalid, setInvalid] = useState("");
 	const save = useMutation({
 		...tenanciesControllerBankTransferInstructionsMutation(),
 		onSuccess: () => qc.invalidateQueries({ queryKey: ["landlord-tenancies"] })
 	});
+	const { user } = useContext(UserContext);
+	const setField = (k, v) => setAccount((a) => ({ ...a, [k]: v }));
+	// Owner-only on the backend: team members see the details read-only.
+	if (user?.teamOf) {
+		const b = tenancy.bankTransfer;
+		return (
+			<div className="flex flex-col gap-1 text-[13px]">
+				<span className="font-semibold">Bank transfer</span>
+				{b && <span className="text-sk-text2">{b.accountName} · {b.sortCode.replace(/(\d\d)(?=\d)/g, "$1-")} · {b.accountNumber}</span>}
+				{tenancy.bankTransferInstructions && <p className="m-0 whitespace-pre-wrap text-sk-text2">{tenancy.bankTransferInstructions}</p>}
+				{!b && !tenancy.bankTransferInstructions && <span className="text-sk-text2">No bank details yet.</span>}
+				<span className="text-[12.5px] text-sk-muted">Only the account owner can change bank details.</span>
+			</div>
+		);
+	}
+	const input = "h-10 rounded-[10px] border border-sk-border2 bg-sk-bg px-3 text-[13.5px] text-sk-text";
 	return (
 		<form className="flex flex-col gap-2" onSubmit={(e) => {
 			e.preventDefault();
-			save.mutate({ path: { id: tenancy._id }, body: { bankTransferInstructions: instructions.trim() } });
+			const accountName = account.accountName.trim();
+			const sortCode = account.sortCode.replace(/[\s-]/g, "");
+			const accountNumber = account.accountNumber.replace(/\s/g, "");
+			const empty = !accountName && !sortCode && !accountNumber;
+			const problem = empty ? "" : !accountName ? "Add the account name." : !/^\d{6}$/.test(sortCode) ? "The sort code needs 6 digits." : !/^\d{8}$/.test(accountNumber) ? "The account number needs 8 digits." : "";
+			setInvalid(problem);
+			if (problem) return;
+			save.mutate({ path: { id: tenancy._id }, body: { bankTransferInstructions: instructions.trim(), bankTransfer: empty ? null : { accountName, sortCode, accountNumber } } });
 		}}>
+			<span className="text-[13px] font-semibold">Bank transfer</span>
+			<span className="text-[12.5px] text-sk-text2">Only your tenants see these details. Leave all three empty to remove them.</span>
+			<div className="flex flex-wrap gap-2">
+				<label className="flex min-w-[180px] flex-[2_1_180px] flex-col gap-1 text-[12.5px] text-sk-muted">
+					Account name
+					<input value={account.accountName} onChange={(e) => setField("accountName", e.target.value)} maxLength={140} autoComplete="off" className={input} />
+				</label>
+				<label className="flex min-w-[110px] flex-[1_1_110px] flex-col gap-1 text-[12.5px] text-sk-muted">
+					Sort code
+					<input value={account.sortCode} onChange={(e) => setField("sortCode", e.target.value)} inputMode="numeric" placeholder="12-34-56" maxLength={8} autoComplete="off" className={input} />
+				</label>
+				<label className="flex min-w-[130px] flex-[1_1_130px] flex-col gap-1 text-[12.5px] text-sk-muted">
+					Account number
+					<input value={account.accountNumber} onChange={(e) => setField("accountNumber", e.target.value)} inputMode="numeric" placeholder="12345678" maxLength={9} autoComplete="off" className={input} />
+				</label>
+			</div>
 			<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
-				Bank transfer instructions (optional)
+				Note for tenants (optional)
 				<textarea
 					value={instructions}
 					onChange={(e) => setInstructions(e.target.value)}
 					maxLength={1000}
-					rows={4}
-					placeholder="Account name, sort code, account number and payment reference"
+					rows={3}
+					placeholder="Anything else tenants should know about paying by bank transfer"
 					className="w-full rounded-[10px] border border-sk-border2 bg-sk-bg px-3 py-2.5 text-[13.5px] text-sk-text"
 				/>
 			</label>
 			<div className="flex flex-wrap items-center gap-2">
-				<button type="submit" className={btnSmPrimary} disabled={save.isPending}>{save.isPending ? "Saving…" : "Save instructions"}</button>
-				{save.isSuccess && <span role="status" className="text-[12.5px] text-sk-ok">Bank transfer instructions saved.</span>}
-				{save.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(save.error, "We couldn't save the instructions.")}</span>}
+				<button type="submit" className={btnSmPrimary} disabled={save.isPending}>{save.isPending ? "Saving…" : "Save bank details"}</button>
+				{invalid && <span role="alert" className="text-[12.5px] text-sk-warn">{invalid}</span>}
+				{!invalid && save.isSuccess && <span role="status" className="text-[12.5px] text-sk-ok">Bank transfer details saved.</span>}
+				{!invalid && save.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(save.error, "We couldn't save the bank details.")}</span>}
 			</div>
 		</form>
 	);

@@ -16,14 +16,14 @@ export default function PrivacyPolicy() {
 			<div className="mx-auto max-w-3xl space-y-8">
 				<h1 className="text-3xl font-bold text-[var(--primary-color)] md:text-4xl">Privacy Policy</h1>
 				<p className="text-[var(--text-color-secondary)]">
-					Last updated: 17 November 2026
+					Last updated: 2 December 2026
 					<br />
 					Seek IT Ltd, incorporated in Scotland, United Kingdom
 				</p>
 
 				<div className="space-y-6">
 					<Section title="Introduction">
-						<p>Seek IT Ltd (“Seek”, “we”, “us” or “our”) is responsible for the personal information used by the Seek website and mobile app. This policy explains what we collect, why we use it, who helps us process it, how long we keep it and your rights.</p>
+						<p>Seek IT Ltd (“Seek”, “we”, “us” or “our”) is responsible for the personal information used by the Seek website and mobile app. This policy explains what we collect, why we use it, who helps us process it, how long we keep it and your rights. Seek IT Ltd is registered with the UK Information Commissioner’s Office (ICO) as a data controller under registration number ZC316723.</p>
 					</Section>
 
 					<Section title="Information we collect">

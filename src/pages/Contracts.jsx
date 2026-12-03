@@ -405,7 +405,9 @@ function TenancyActions({ tenancy: t, contracts, templates }) {
 		<div className="flex flex-wrap items-center gap-2">
 			{!hasSeek && (seekCovers
 				? <button type="button" className={btnSmPrimary} disabled={seek.isPending} onClick={() => seek.mutate()}>{seek.isPending ? "Drafting…" : "Create Seek contract"}</button>
-				: <span className="text-[12.5px] text-sk-muted">Seek's agreement covers England and Wales. Upload your own agreement for this property.</span>)}
+				: <span className="text-[12.5px] text-sk-muted">{t.listing.nation === "SCOTLAND"
+					? <>Seek's agreement covers England and Wales. In Scotland, you can use the Scottish Government's free <a href="https://www.gov.scot/publications/private-residential-tenancy-model-agreement/" target="_blank" rel="noopener noreferrer" className="font-semibold text-sk-link">Model Private Residential Tenancy agreement</a>, then upload it here to send it for signature.</>
+					: "Seek's agreement covers England and Wales. Upload your own agreement for this property."}</span>)}
 			{templates.map((tpl) => (
 				<button key={tpl._id} type="button" className={btnSmGhost} disabled={fromTemplate.isPending} onClick={() => fromTemplate.mutate(tpl)}>Use “{tpl.title}”</button>
 			))}

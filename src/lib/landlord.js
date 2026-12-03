@@ -240,3 +240,14 @@ export const openAttachment = async file => {
 
 // Student-side: same, but a failure shows an alert instead of rejecting.
 export const openFile = file => openAttachment(file).catch(e => window.alert(errMessage(e, "We couldn't open this document.")));
+
+// Nation guessed from the postcode area; null when unknown or ambiguous (Wales).
+const SCOTTISH_AREAS = new Set("AB DD DG EH FK G HS IV KA KW KY ML PA PH ZE TD".split(" "));
+export function nationFromPostcode(postcode) {
+	const t = String(postcode || "").toUpperCase().trim();
+	const outward = /\s/.test(t) ? t.split(/\s+/)[0] : t.slice(0, -3); // incode is the last 3 chars
+	const area = (outward.match(/^[A-Z]{1,2}/) || [""])[0];
+	if (area === "BT") return "NORTHERN_IRELAND";
+	if (outward === "TD12" || outward === "TD15") return null; // English side of the border
+	return SCOTTISH_AREAS.has(area) ? "SCOTLAND" : null;
+}

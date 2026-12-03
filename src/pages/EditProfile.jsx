@@ -477,6 +477,7 @@ const REGISTRATION_KINDS = [
 	["PRS_DATABASE", "Private Rented Sector Database (England)"],
 	["RENT_SMART_WALES", "Rent Smart Wales"],
 	["LANDLORD_REGISTRATION_SCOTLAND", "Landlord Registration Scotland"],
+	["LETTING_AGENT_REGISTRATION_SCOTLAND", "Letting Agent Registration Scotland (LARN)"],
 	["LANDLORD_REGISTRATION_NI", "Landlord Registration NI"],
 	["OTHER", "Other"]
 ];

@@ -89,7 +89,7 @@ export type CreateUserDto = {
 };
 
 export type RegistrationDto = {
-    kind: 'HMO_LICENCE' | 'SELECTIVE_LICENCE' | 'PRS_DATABASE' | 'RENT_SMART_WALES' | 'LANDLORD_REGISTRATION_SCOTLAND' | 'LANDLORD_REGISTRATION_NI' | 'OTHER';
+    kind: 'HMO_LICENCE' | 'SELECTIVE_LICENCE' | 'PRS_DATABASE' | 'RENT_SMART_WALES' | 'LANDLORD_REGISTRATION_SCOTLAND' | 'LETTING_AGENT_REGISTRATION_SCOTLAND' | 'LANDLORD_REGISTRATION_NI' | 'OTHER';
     number: string;
     /**
      * Always false: Seek does not check numbers against the registers. Use status.
@@ -170,7 +170,7 @@ export type SetUsernameDto = {
 };
 
 export type RegistrationInputDto = {
-    kind: 'HMO_LICENCE' | 'SELECTIVE_LICENCE' | 'PRS_DATABASE' | 'RENT_SMART_WALES' | 'LANDLORD_REGISTRATION_SCOTLAND' | 'LANDLORD_REGISTRATION_NI' | 'OTHER';
+    kind: 'HMO_LICENCE' | 'SELECTIVE_LICENCE' | 'PRS_DATABASE' | 'RENT_SMART_WALES' | 'LANDLORD_REGISTRATION_SCOTLAND' | 'LETTING_AGENT_REGISTRATION_SCOTLAND' | 'LANDLORD_REGISTRATION_NI' | 'OTHER';
     number: string;
 };
 

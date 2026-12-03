@@ -97,8 +97,8 @@ export default function Applicants() {
 	
 	const targetIds = targetListings.map(l => l._id).join(",");
 
-	// Criteria come from the listing itself; Right to Rent is required by law.
-	const criteria: string[] = ["Right to Rent"];
+	// Criteria come from the listing itself; Right to Rent is a legal duty in England only.
+	const criteria: string[] = !listing?.nation || listing.nation === "ENGLAND" ? ["Right to Rent"] : [];
 	if (listing) {
 		const c = listing.criteria ?? {};
 		const G: Record<string, string> = { UK_ONLY: "UK guarantor needed", UK_OR_SERVICE: "UK guarantor or guarantor service", NONE: "No guarantor needed" };

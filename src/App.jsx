@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate, useParams, useSearch
 import Home from "./pages/Home";
 import { APP_HOME } from "./lib/appHome.js";
 import About from "./pages/About";
+import Landlords from "./pages/Landlords";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import SignUpLandlord from "./pages/SignupLandlord";
@@ -161,6 +162,7 @@ function PublicSite() {
 							<Route path="/privacy" element={<Privacy />} />
 							<Route path="/contact" element={<ContactPage />} />
 							<Route path="/about" element={<About />} />
+							<Route path="/landlords" element={<Landlords />} />
 							<Route
 								path="/signup/landlord"
 								element={<SignUpLandlord />}

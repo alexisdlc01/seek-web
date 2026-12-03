@@ -32,7 +32,7 @@ export default function Navbar() {
 			initial={{ opacity: 0, y: -10 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.4 }}
-			className="fixed top-0 left-0 w-full z-50 border-b border-sk-border bg-sk-bg"
+			className="fixed top-0 left-0 w-full z-50 border-b border-sk-border bg-sk-bg print:hidden"
 		>
 			{isMobile ? (
 				<NavbarMobile user={user} logout={logout} logo={logo} />

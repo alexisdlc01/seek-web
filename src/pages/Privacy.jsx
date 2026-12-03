@@ -16,9 +16,9 @@ export default function PrivacyPolicy() {
 			<div className="mx-auto max-w-3xl space-y-8">
 				<h1 className="text-3xl font-bold text-[var(--primary-color)] md:text-4xl">Privacy Policy</h1>
 				<p className="text-[var(--text-color-secondary)]">
-					Last updated: 2 December 2026
+					Last updated: 3 December 2026
 					<br />
-					Seek IT Ltd, incorporated in Scotland, United Kingdom
+					Seek IT Ltd, company number SC846673, incorporated in Scotland, United Kingdom
 				</p>
 
 				<div className="space-y-6">
@@ -97,7 +97,7 @@ export default function PrivacyPolicy() {
 					</Section>
 
 					<Section title="Contact us">
-						<p>Seek IT Ltd<br />Email: privacy@seekapp.uk<br />Registered office: 11 Crail’s Lane, KY16 9NR, Scotland, United Kingdom</p>
+						<p>Seek IT Ltd (company number SC846673)<br />Email: privacy@seekapp.uk<br />Registered office: 11 Crail’s Lane, KY16 9NR, Scotland, United Kingdom</p>
 					</Section>
 				</div>
 			</div>

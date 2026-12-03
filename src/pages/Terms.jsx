@@ -12,9 +12,10 @@ export default function Terms() {
 					Terms & Conditions
 				</h1>
 				<p className="text-[var(--text-color-secondary)]">
-					Effective Date: October 6, 2025
+					Last updated: 3 December 2026
 					<br />
-					Seek IT Ltd, incorporated in Scotland, United Kingdom
+					Seek IT Ltd, company number SC846673, incorporated in
+					Scotland, United Kingdom
 				</p>
 
 				{/* Sections */}
@@ -30,9 +31,14 @@ export default function Terms() {
 							you agree to be bound by these Terms. Seek IT Ltd
 							(“Seek,” “we,” “us,” “our”) provides a platform to
 							help students discover and connect with private
-							housing options. Seek does not process rental
-							payments, manage contracts, or act as a landlord or
-							tenant. These Terms apply to all users of the
+							housing options. Seek is not a party to any tenancy
+							agreement and does not act as a landlord, letting
+							agent or tenant. Seek provides tools to prepare and
+							sign tenancy documents; card payments made through
+							Seek are processed by Stripe and paid directly to the
+							landlord&apos;s or letting agent&apos;s own Stripe
+							account, and Seek does not hold tenants&apos; money.
+							These Terms apply to all users of the
 							Platform, including students, landlords, and agents.
 							If you do not agree with these Terms, you must not
 							use Seek.
@@ -98,6 +104,33 @@ export default function Terms() {
 									Content that is discriminatory, offensive,
 									unlawful, or otherwise inappropriate is
 									strictly prohibited.
+								</li>
+							</ul>
+						</p>
+					</div>
+
+					<div>
+						<h2 className="font-semibold text-[var(--text-color)]">
+							Fees & Payments
+						</h2>
+						<p className="text-[var(--text-color-secondary)]">
+							<ul className="list-disc pl-6 space-y-2">
+								<li>
+									Seek charges no fee to landlords, letting
+									agents or students.
+								</li>
+								<li>
+									When rent, deposits or holding deposits are
+									paid by card through Seek, the payment goes
+									directly to the landlord&apos;s or letting
+									agent&apos;s own Stripe account. The card
+									processing fees charged by Stripe are paid by
+									the landlord or letting agent and are
+									deducted by Stripe from the payment.
+								</li>
+								<li>
+									Bank transfers made outside Seek carry no
+									Seek fee.
 								</li>
 							</ul>
 						</p>

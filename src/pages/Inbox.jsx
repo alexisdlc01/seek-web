@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Empty, ErrorState, Loading, field } from "../components/sk.jsx";
 import RepairsPanel from "../components/RepairsPanel.jsx";
 import UserContext from "../context/UserContext.jsx";
-import { api, errMessage, openAttachment, timeAgo } from "../lib/landlord.js";
+import { EMAIL_CONNECTORS_ENABLED, api, errMessage, openAttachment, timeAgo } from "../lib/landlord.js";
 
 const FILTERS = [
 	["All", null],
@@ -158,7 +158,7 @@ export default function Inbox() {
 					<span className="text-sm text-sk-muted">Seek messages and email, in one place</span>
 					<h1 className="font-display text-2xl font-semibold md:text-[30px]">Inbox</h1>
 				</div>
-				{!member && <Link to="/connectors" className="flex h-11 items-center gap-2 rounded-xl bg-sk-tint px-3.5 text-[13.5px] font-semibold text-sk-link no-underline">
+				{!member && (connected || EMAIL_CONNECTORS_ENABLED) && <Link to="/connectors" className="flex h-11 items-center gap-2 rounded-xl bg-sk-tint px-3.5 text-[13.5px] font-semibold text-sk-link no-underline">
 					<span className={`h-2 w-2 rounded ${connected ? "bg-sk-ok" : "bg-sk-muted"}`} />
 					{connected
 						? `${connected.label} synced ${latestSync ? timeAgo(latestSync) : "never"}`

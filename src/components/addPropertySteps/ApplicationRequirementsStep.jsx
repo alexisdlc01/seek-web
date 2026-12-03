@@ -120,10 +120,12 @@ const ApplicationRequirements = ({
 					Seek checks these from each student's passport. Households that pass appear as qualified, and you choose who gets the offer.
 				</p>
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="who-can-apply">
-					<div className="flex flex-col gap-1.5 rounded-xl bg-sk-card2 p-3 text-sm">
-						<span className="font-semibold">Right to Rent check</span>
-						<span className="text-sk-muted">Required by law, always on.</span>
-					</div>
+					{(!nation || nation === "ENGLAND") && (
+						<div className="flex flex-col gap-1.5 rounded-xl bg-sk-card2 p-3 text-sm">
+							<span className="font-semibold">Right to Rent check</span>
+							<span className="text-sk-muted">Required by law in England.</span>
+						</div>
+					)}
 					<div className="flex flex-col gap-1.5">
 						<label htmlFor="guarantor" className="text-sm font-semibold">Guarantor</label>
 						<select
@@ -160,7 +162,7 @@ const ApplicationRequirements = ({
 				<div className="mt-4 rounded-xl bg-sk-card2 p-3 text-sm" data-testid="criteria-preview">
 					<span className="font-semibold">How students see it</span>
 					<ul className="m-0 mt-1.5 flex list-disc flex-col gap-1 pl-[18px] text-sk-text2">
-						<li>Right to Rent check</li>
+						{(!nation || nation === "ENGLAND") && <li>Right to Rent check</li>}
 						<li>{GUARANTOR_OPTIONS.find(([v]) => v === criteria.guarantor)?.[1] ?? "Guarantor not needed"}</li>
 						<li>Household of up to {criteria.maxHousehold ?? people}</li>
 						{criteria.referencesRequired && <li>Previous landlord reference</li>}

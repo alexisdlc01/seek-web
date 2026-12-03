@@ -1,3 +1,5 @@
+import { Children, cloneElement, createContext, isValidElement, useContext } from "react";
+
 // Small building blocks for the redesigned (token-based) pages.
 // All colours come from the --sk-* tokens in index.css, so they follow the
 // active role/theme palette.
@@ -83,10 +85,18 @@ export const Chip = ({ children, tone = "accent", className = "" }) => {
 	);
 };
 
+// Below md each row stacks as a card: Table hands its head labels to Tr, which
+// puts them on each td as data-label and shows them on the left via ::before.
+const TableHead = createContext([]);
+
 export const Table = ({ head, children, minWidth = 560 }) => (
 	<div className="overflow-x-auto">
-		<table className="w-full border-collapse text-sm" style={{ minWidth }}>
-			<thead>
+		<table
+			className="w-full border-collapse text-sm max-md:block md:min-w-(--sk-table-min)"
+			style={{ "--sk-table-min": `${minWidth}px` }}
+		>
+			{/* Hidden on phones but kept for screen readers. */}
+			<thead className="max-md:sr-only">
 				<tr className="text-left text-[12.5px] text-sk-muted">
 					{head.map((h, i) => (
 						<th key={i} className="py-2 pr-2 font-semibold first:pl-0 [&:not(:first-child)]:px-2">
@@ -95,16 +105,32 @@ export const Table = ({ head, children, minWidth = 560 }) => (
 					))}
 				</tr>
 			</thead>
-			<tbody>{children}</tbody>
+			<tbody className="max-md:block">
+				<TableHead.Provider value={head}>{children}</TableHead.Provider>
+			</tbody>
 		</table>
 	</div>
 );
 
-export const Tr = ({ children }) => (
-	<tr className="border-t border-sk-hair [&>td]:px-2 [&>td]:py-3 [&>td:first-child]:pl-0">
-		{children}
-	</tr>
-);
+export const Tr = ({ children }) => {
+	const head = useContext(TableHead);
+	return (
+		<tr
+			className={[
+				"border-t border-sk-hair md:[&>td]:px-2 md:[&>td]:py-3 md:[&>td:first-child]:pl-0",
+				// Phone card: one cell per line, label in the left 38%, value after it.
+				"max-md:block max-md:py-2 max-md:first:border-t-0",
+				"max-md:[&>td]:relative max-md:[&>td]:block max-md:[&>td]:min-h-8 max-md:[&>td]:py-1.5 max-md:[&>td]:pr-0 max-md:[&>td]:pl-[40%]",
+				"max-md:[&>td:not([data-label])]:pl-0",
+				"max-md:[&>td]:before:absolute max-md:[&>td]:before:left-0 max-md:[&>td]:before:w-[38%] max-md:[&>td]:before:text-left max-md:[&>td]:before:text-[12.5px] max-md:[&>td]:before:font-semibold max-md:[&>td]:before:text-sk-muted max-md:[&>td]:before:content-[attr(data-label)]"
+			].join(" ")}
+		>
+			{Children.map(children, (td, i) =>
+				isValidElement(td) && typeof head[i] === "string" && head[i] ? cloneElement(td, { "data-label": head[i] }) : td
+			)}
+		</tr>
+	);
+};
 
 // Loading, empty and error placeholders shared by the data pages.
 export const Loading = ({ label = "Loading" }) => (

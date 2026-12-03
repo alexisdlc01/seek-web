@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import UserContext from "../context/UserContext.jsx";
 import { Card, ErrorState, Loading, Page, PageHeader, btnPrimary } from "../components/sk.jsx";
 import { AdviceCard, Modal, Notice } from "../components/StudentBits.jsx";
-import { api, errMessage, fmtDate, openFile } from "../lib/landlord.js";
+import { EMAIL_CONNECTORS_ENABLED, api, errMessage, fmtDate, openFile } from "../lib/landlord.js";
 import { DOC_TYPES, docLabel, initials, usePassport } from "../lib/student.js";
 import { StudentVerificationCard, VerifiedStudentBadge } from "../components/StudentVerification.jsx";
 import DateField from "../components/DateField.jsx";
@@ -298,11 +298,11 @@ export default function StudentProfile() {
 						</div>
 					))}
 				</Card>
-				<Link to="/student/connectors" className="flex flex-[1_1_360px] flex-col gap-1.5 rounded-2xl border border-sk-border bg-sk-card p-5 text-sk-text no-underline">
+				{EMAIL_CONNECTORS_ENABLED && <Link to="/student/connectors" className="flex flex-[1_1_360px] flex-col gap-1.5 rounded-2xl border border-sk-border bg-sk-card p-5 text-sk-text no-underline">
 					<h2 className="font-display text-lg font-semibold">Connected email</h2>
 					<span className="text-[13.5px] text-sk-text2">Connect Gmail or Outlook and Seek adds landlord and agent references to your profile automatically. Housing emails only.</span>
 					<span className="text-[13px] font-semibold text-sk-link">Manage →</span>
-				</Link>
+				</Link>}
 			</div>
 
 			{asking && (

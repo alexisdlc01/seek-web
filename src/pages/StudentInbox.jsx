@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorState, Loading } from "../components/sk.jsx";
 import { AdviceCard } from "../components/StudentBits.jsx";
-import { api, errMessage, openFile } from "../lib/landlord.js";
+import { EMAIL_CONNECTORS_ENABLED, api, errMessage, openFile } from "../lib/landlord.js";
 
 const FILTERS = [
 	["All", undefined],
@@ -97,10 +97,10 @@ export default function StudentInbox() {
 		<div className="flex min-h-full flex-wrap">
 			<section aria-label="Conversations" className={`flex flex-[1_1_340px] flex-col gap-3 border-sk-hair p-4 py-6 md:max-w-[380px] md:border-r ${open ? "max-md:hidden" : ""}`}>
 				<h1 className="px-2 font-display text-2xl font-semibold">Inbox</h1>
-				<Link to="/student/connectors" className="flex items-center justify-between rounded-xl bg-sk-tint px-3 py-2.5 text-[13px] text-sk-text2 no-underline">
+				{(connected || EMAIL_CONNECTORS_ENABLED) && <Link to="/student/connectors" className="flex items-center justify-between rounded-xl bg-sk-tint px-3 py-2.5 text-[13px] text-sk-text2 no-underline">
 					<span>{connected ? `${connected.label} connected · housing emails only` : "Connect your email · housing emails only"}</span>
 					<span className="font-semibold text-sk-link">{connected ? "Manage" : "Connect"}</span>
-				</Link>
+				</Link>}
 				<div className="flex flex-wrap gap-1.5 px-1" role="group" aria-label="Filter conversations">
 					{FILTERS.map(([f]) => (
 						<button

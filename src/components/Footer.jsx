@@ -12,7 +12,7 @@ export default function Footer() {
 					</Link>
 				))}
 			</div>
-			<p>© 2025 Seek It Ltd. All rights reserved.</p>
+			<p>© {new Date().getFullYear()} Seek IT Ltd · Company no. SC846673 · Registered in Scotland</p>
 		</footer>
 	);
 }

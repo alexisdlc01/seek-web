@@ -9,6 +9,10 @@ export const API_BASE =
 		? "http://localhost:3000"
 		: "https://api.seekapp.uk");
 
+// Gmail / Outlook connections. Off until the Google OAuth app is verified: the pages show
+// "Coming soon" and never start the consent flow. Set to true to turn them back on.
+export const EMAIL_CONNECTORS_ENABLED = false;
+
 export const api = axios.create({ baseURL: API_BASE, withCredentials: true });
 
 // The access token lasts 15 minutes: on the first 401 refresh it once (shared

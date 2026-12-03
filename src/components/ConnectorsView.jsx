@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, ErrorState, Loading, Page, btnSmGhost } from "./sk.jsx";
-import { api, errMessage, timeAgo } from "../lib/landlord.js";
+import { EMAIL_CONNECTORS_ENABLED, api, errMessage, timeAgo } from "../lib/landlord.js";
 
 // Shared by the landlord (/connectors) and student (/student/connectors) pages.
 // Live: mailbox connections, import settings and IMAP from /connectors.
@@ -141,7 +141,7 @@ export default function ConnectorsView({ title, intro, scopeLabel, scopeHint, op
 									{c.lastError && <span className="text-[12.5px] text-sk-warn">{c.lastError}</span>}
 									<Matches id={c.id} />
 									<div className="flex gap-2">
-										{c.status === "ERROR" && oauth.some((p) => p.provider === c.provider && p.available) && (
+										{EMAIL_CONNECTORS_ENABLED && c.status === "ERROR" && oauth.some((p) => p.provider === c.provider && p.available) && (
 											<button type="button" className={btnSmGhost} disabled={!!busy} onClick={() => connectOAuth(c.provider)}>
 												{busy === `connect-${c.provider}` ? "Opening…" : "Reconnect"}
 											</button>
@@ -186,7 +186,9 @@ export default function ConnectorsView({ title, intro, scopeLabel, scopeHint, op
 											<span className="text-[15px] font-semibold">{p.label}</span>
 											<span className="text-[12.5px] text-sk-muted">Read and reply from your own address</span>
 										</div>
+										{!EMAIL_CONNECTORS_ENABLED && <span className="rounded-md bg-sk-card2 px-2 py-[3px] text-xs font-semibold text-sk-link">Coming soon</span>}
 									</div>
+									{EMAIL_CONNECTORS_ENABLED ? (<>
 									<span className="text-[13px] text-sk-text2">
 										{p.available ? "Sign in to connect. Nothing is stored until the first sync." : "Not available yet."}
 									</span>
@@ -198,6 +200,9 @@ export default function ConnectorsView({ title, intro, scopeLabel, scopeHint, op
 									>
 										{busy === `connect-${p.provider}` ? "Opening…" : `Connect ${p.label}`}
 									</button>
+									</>) : (
+										<span className="text-[13px] text-sk-text2">{p.label} connection is on its way. Until then, you can connect any mailbox with IMAP.</span>
+									)}
 								</article>
 							);
 						})}

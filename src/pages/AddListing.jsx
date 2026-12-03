@@ -11,7 +11,7 @@ import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { ProgressSpinner } from "primereact/progressspinner";
 
-import { API_BASE } from "../lib/landlord.js";
+import { API_BASE, nationFromPostcode } from "../lib/landlord.js";
 import { Page, PageHeader } from "../components/sk.jsx";
 
 const AddListing = () => {
@@ -464,6 +464,13 @@ const AddListing = () => {
 	// Page protection
 	const { id } = useParams();
 	const navigate = useNavigate();
+	// A hand-picked nation (dropdown) is never overwritten by the postcode guess.
+	const nationPicked = useRef(false);
+	useEffect(() => {
+		if (id || nationPicked.current) return;
+		const n = nationFromPostcode(postcode) || "ENGLAND";
+		setExtras(prev => (prev.nation === n ? prev : { ...prev, nation: n }));
+	}, [id, postcode]);
 	const [validListing, setValidListing] = useState(false);
 	const [loading, setLoading] = useState(true);
 
@@ -866,7 +873,13 @@ const AddListing = () => {
 							numOfPeople={numOfPeople}
 							setNumOfPeople={setNumOfPeople}
 							extras={extras}
-							setExtras={setExtras}
+							setExtras={u =>
+								setExtras(prev => {
+									const next = u(prev);
+									if (next.nation !== prev.nation) nationPicked.current = true;
+									return next;
+								})
+							}
 							next={next}
 						/>
 					</StepperPanel>

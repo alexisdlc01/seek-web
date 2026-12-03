@@ -190,6 +190,7 @@ export default function Rent() {
 									const unpaid = r.kind === "RENT" && !["PAID", "CANCELLED"].includes(r.status);
 									const flagged = !!r.lateFlaggedAt && !r.lateResolvedAt;
 									const disputed = r.dispute?.status === "OPEN";
+									const hasAction = r.status === "LATE" || r.status === "FAILED" || (canAct && ((isOverdue(r) && r.status !== "PENDING" && !flagged && !disputed) || (flagged && !disputed) || (unpaid && r.status !== "PENDING") || disputed));
 									const name = r.tenant?.name ?? "The tenant";
 									const st = r.refundedAt ? { tone: "muted", label: r.refundedAmount > 0 && r.refundedAmount < r.amount ? `Partially refunded · ${gbp(r.refundedAmount)}` : "Refunded" } : STATUS[r.status] || STATUS.SCHEDULED;
 									return (
@@ -219,7 +220,7 @@ export default function Rent() {
 												{r.status === "PAID" ? `${gbp(r.payout)}${r.nextPayout ? ` · ${fmtDay(r.nextPayout)}` : ""}` : r.nextPayout ? fmtDay(r.nextPayout) : "-"}
 											</td>
 											<td className="text-right">
-												<span className="inline-flex flex-wrap justify-end gap-2">
+												{hasAction && <span className="inline-flex flex-wrap justify-end gap-2">
 													{(r.status === "LATE" || r.status === "FAILED") && (
 														<>
 															<button type="button" className={btnSmGhost} onClick={() => remindOne(r)}>Remind</button>
@@ -238,7 +239,7 @@ export default function Rent() {
 													{canAct && disputed && (
 														<button type="button" className={btnSmGhost} disabled={busy === r.payment} onClick={() => lateAction(r, "dispute/reject", undefined, `Tell ${name} you haven't found the transfer? Daily reminders start again.`, "Marked not received")}>Not received</button>
 													)}
-												</span>
+												</span>}
 											</td>
 										</Tr>
 									);

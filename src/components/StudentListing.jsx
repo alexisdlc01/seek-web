@@ -49,8 +49,8 @@ export function ListingDetailModal({ id, saved, onToggleSave, onApply, onClose }
 						<div className="flex flex-col gap-0.5">
 							<span className="text-[13.5px] text-sk-muted">{l.formatted_address || [l.streetAddress, l.cityTown, l.postcodeZIP].filter(Boolean).join(", ")}</span>
 							{/* s.92B Antisocial Behaviour etc. (Scotland) Act 2004: Scottish adverts show the landlord registration number. */}
-							{l.nation === "SCOTLAND" && l.registrationNumber && (
-								<span className="text-[13px] text-sk-text2">Landlord registration: {l.registrationNumber}</span>
+							{l.nation === "SCOTLAND" && l.landlordRegistration && (
+								<span className="text-[13px] text-sk-text2">Landlord registration: {l.landlordRegistration}</span>
 							)}
 							{l.complianceComplete === true && (
 								<span title={COMPLIANCE_HINT} className="self-start rounded-lg bg-sk-hair px-2.5 py-1 text-xs font-semibold text-sk-accent">Safety documents provided</span>

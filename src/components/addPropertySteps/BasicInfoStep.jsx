@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import UserContext from "../../context/UserContext.jsx";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from "primereact/inputtextarea";
 import { Dropdown } from "primereact/dropdown";
@@ -57,6 +59,9 @@ const BasicInfoStep = ({
 }) => {
 	const setExtra = (key, value) =>
 		setExtras(prev => ({ ...prev, [key]: value }));
+	const user = useContext(UserContext)?.user;
+	// s.92B (Scotland): the advert shows the owner's LRS number from the profile. A team member's profile is not the owner's, so no nudge.
+	const missingLrs = extras.nation === "SCOTLAND" && user && !user.teamOf && !(user.registrations ?? []).some(r => r.kind === "LANDLORD_REGISTRATION_SCOTLAND");
 	// Address suggestions: only what the landlord types triggers a lookup (not a loaded draft).
 	const [addressQuery, setAddressQuery] = useState("");
 	const [addressSuggestions, setAddressSuggestions] = useState([]);
@@ -431,6 +436,12 @@ const BasicInfoStep = ({
 							</button>
 						))}
 					</div>
+					{missingLrs && (
+						<p className="text-[13px] text-sk-text2">
+							Scottish adverts must show your landlord registration number.{" "}
+							<Link to="/edit-profile" className="font-semibold text-sk-text underline">Add it in your profile.</Link>
+						</p>
+					)}
 				</div>
 
 				{registerInputMode === "number" && (

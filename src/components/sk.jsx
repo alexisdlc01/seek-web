@@ -121,7 +121,7 @@ export const Tr = ({ children }) => {
 				// Phone card: one cell per line, label in the left 38%, value after it.
 				"max-md:block max-md:py-2 max-md:first:border-t-0",
 				"max-md:[&>td]:relative max-md:[&>td]:block max-md:[&>td]:min-h-8 max-md:[&>td]:py-1.5 max-md:[&>td]:pr-0 max-md:[&>td]:pl-[40%]",
-				"max-md:[&>td:not([data-label])]:pl-0",
+				"max-md:[&>td:not([data-label])]:pl-0 max-md:[&>td:empty]:hidden",
 				"max-md:[&>td]:before:absolute max-md:[&>td]:before:left-0 max-md:[&>td]:before:w-[38%] max-md:[&>td]:before:text-left max-md:[&>td]:before:text-[12.5px] max-md:[&>td]:before:font-semibold max-md:[&>td]:before:text-sk-muted max-md:[&>td]:before:content-[attr(data-label)]"
 			].join(" ")}
 		>

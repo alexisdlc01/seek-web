@@ -384,7 +384,7 @@ const ApplicationRequirements = ({
 								max={depositCap || undefined}
 							/>
 							<span className="text-xs text-sk-muted">
-								Max {nation === "SCOTLAND" ? "two months" : nation === "NORTHERN_IRELAND" ? "one month" : "five weeks"}{depositCap ? ` (${"£" + depositCap.toLocaleString("en-GB")})` : ""}. Protected with a government-approved scheme by Seek.
+								Max {nation === "SCOTLAND" ? "two months" : nation === "NORTHERN_IRELAND" ? "one month" : "five weeks"}{depositCap ? ` (${"£" + depositCap.toLocaleString("en-GB")})` : ""}. You protect it in a government-approved scheme.
 							</span>
 						</div>
 					</div>

@@ -52,6 +52,9 @@ export function ListingDetailModal({ id, saved, onToggleSave, onApply, onClose }
 							{l.nation === "SCOTLAND" && l.landlordRegistration && (
 								<span className="text-[13px] text-sk-text2">Landlord registration: {l.landlordRegistration}</span>
 							)}
+							{l.nation === "SCOTLAND" && !l.landlordRegistration && l.landlordRegistrationPending && (
+								<span className="text-[13px] text-sk-text2">Landlord registration pending</span>
+							)}
 							{l.complianceComplete === true && (
 								<span title={COMPLIANCE_HINT} className="self-start rounded-lg bg-sk-hair px-2.5 py-1 text-xs font-semibold text-sk-accent">Safety documents provided</span>
 							)}

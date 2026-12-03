@@ -530,6 +530,8 @@ function RegistrationsCard({ user, setUser }) {
 	const regs = user?.registrations ?? [];
 	const [kind, setKind] = useState("PRS_DATABASE");
 	const [number, setNumber] = useState("");
+	const [pending, setPending] = useState(false);
+	const isPending = pending && kind === "LANDLORD_REGISTRATION_SCOTLAND";
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 
@@ -537,10 +539,11 @@ function RegistrationsCard({ user, setUser }) {
 		setBusy(true);
 		setError("");
 		try {
-			const saved = await patchMe({ registrations: next.map(({ kind: k, number: n }) => ({ kind: k, number: n })) });
-			// The server sets each number's format status (DECLARED or INVALID_FORMAT).
+			const saved = await patchMe({ registrations: next.map(({ kind: k, number: n, pending: p }) => ({ kind: k, number: n, ...(p ? { pending: true } : {}) })) });
+			// The server sets each number's format status (DECLARED, INVALID_FORMAT or PENDING).
 			setUser(prev => ({ ...prev, registrations: saved?.registrations ?? next }));
 			setNumber("");
+			setPending(false);
 		} catch (e) {
 			setError(errMessage(e));
 		} finally {
@@ -556,7 +559,7 @@ function RegistrationsCard({ user, setUser }) {
 					<span>{kindLabel(r.kind)}</span>
 					<span className="flex items-center gap-2">
 						<span className={`font-semibold ${r.status === "INVALID_FORMAT" ? "text-sk-warn" : "text-sk-text2"}`}>
-							{r.number} {r.status === "INVALID_FORMAT" ? "(format looks wrong: check the number)" : r.status ? "· Declared" : ""}
+							{r.number} {r.status === "INVALID_FORMAT" ? "(format looks wrong: check the number)" : r.status === "PENDING" ? "· Application pending" : r.status ? "· Declared" : ""}
 						</span>
 						<button
 							type="button"
@@ -573,7 +576,7 @@ function RegistrationsCard({ user, setUser }) {
 				className="flex flex-wrap items-end gap-2"
 				onSubmit={e => {
 					e.preventDefault();
-					if (number.trim().length >= 2) replace([...regs, { kind, number: number.trim() }]);
+					if (number.trim().length >= 2) replace([...regs, { kind, number: number.trim(), pending: isPending }]);
 				}}
 			>
 				<label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[12.5px] text-sk-muted">
@@ -583,9 +586,15 @@ function RegistrationsCard({ user, setUser }) {
 					</Select>
 				</label>
 				<label className="flex min-w-[140px] flex-1 flex-col gap-1 text-[12.5px] text-sk-muted">
-					Number
+					{isPending ? "Application reference" : "Number"}
 					<input value={number} onChange={e => setNumber(e.target.value)} maxLength={60} className={field} />
 				</label>
+				{kind === "LANDLORD_REGISTRATION_SCOTLAND" && (
+					<label className="flex basis-full items-center gap-2 text-[13px] text-sk-text2">
+						<input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)} />
+						Application pending (not yet registered)
+					</label>
+				)}
 				<button type="submit" className={btnSmGhost} disabled={busy || number.trim().length < 2}>Add number</button>
 			</form>
 			{error && <span role="alert" className="text-[13px] text-sk-warn">{error}</span>}

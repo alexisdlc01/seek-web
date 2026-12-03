@@ -96,9 +96,13 @@ export type RegistrationDto = {
      */
     verified: boolean;
     /**
-     * Format check only: DECLARED or INVALID_FORMAT.
+     * Scottish landlord registration only: application made, not yet decided; number holds the application reference.
      */
-    status: 'DECLARED' | 'INVALID_FORMAT';
+    pending: boolean;
+    /**
+     * DECLARED, INVALID_FORMAT or PENDING (Scottish landlord registration applied for, not yet decided).
+     */
+    status: 'DECLARED' | 'INVALID_FORMAT' | 'PENDING';
 };
 
 export type NotificationPrefsDto = {
@@ -172,6 +176,10 @@ export type SetUsernameDto = {
 export type RegistrationInputDto = {
     kind: 'HMO_LICENCE' | 'SELECTIVE_LICENCE' | 'PRS_DATABASE' | 'RENT_SMART_WALES' | 'LANDLORD_REGISTRATION_SCOTLAND' | 'LETTING_AGENT_REGISTRATION_SCOTLAND' | 'LANDLORD_REGISTRATION_NI' | 'OTHER';
     number: string;
+    /**
+     * Scottish landlord registration only: application made, not yet decided; number holds the application reference.
+     */
+    pending?: boolean;
 };
 
 export type NotificationPrefsInputDto = {
@@ -1030,6 +1038,10 @@ export type Listing = {
      */
     landlordRegistration?: string;
     /**
+     * Scottish listings only: true when the owner has applied for Landlord Registration Scotland and the application is not yet decided (advert shows "landlord registration pending"). Returned by GET /listings/{id} only.
+     */
+    landlordRegistrationPending?: boolean;
+    /**
      * Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}.
      */
     requiredDocuments?: Array<RequiredDocumentInfo>;
@@ -1146,6 +1158,10 @@ export type ListingSearchResultDto = {
      * Scottish listings only (s.92B Antisocial Behaviour etc. (Scotland) Act 2004): the owner's Landlord Registration Scotland number from their profile, when its format is valid. Returned by GET /listings/{id} only.
      */
     landlordRegistration?: string;
+    /**
+     * Scottish listings only: true when the owner has applied for Landlord Registration Scotland and the application is not yet decided (advert shows "landlord registration pending"). Returned by GET /listings/{id} only.
+     */
+    landlordRegistrationPending?: boolean;
     /**
      * Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}.
      */

@@ -4,23 +4,23 @@ import { FiCreditCard, FiEdit3, FiShield, FiTool, FiUserPlus, FiUsers } from "re
 import { btnGhost, btnPrimary } from "../components/sk.jsx";
 
 const STEPS = [
-	["List your property", "Add photos, rent, deposit and availability. Add your registration number and an in-date electrical safety certificate, and the listing shows a “Safety documents provided” badge."],
-	["Choose your household", "Students apply together with their flatmates. Households with complete documents show as qualified, and you choose who gets the offer."],
-	["Sign and collect rent", "Send your tenancy agreement for signature in the app. Seek then sets up each tenant’s rent schedule and reminds them before it is due."]
+	["List your property", "Add photos, rent, deposit and availability. Add your registration number and your electrical safety certificate (EICR) expiry date. If none of the certificate dates you entered has expired, the listing shows a “Safety documents provided” badge."],
+	["Choose your household", "Students apply together with their flatmates. A household is qualified when every member’s Seek Passport is complete and the group fills the property. You choose who gets the offer."],
+	["Sign and collect rent", "Once the tenancy is set up, Seek creates each tenant’s rent schedule and reminds them before it is due. Send your tenancy agreement for e-signature in the app."]
 ];
 
 const FEATURES = [
-	[FiUsers, "Applications by household", "Follow each household from application to signed tenancy, and choose among the qualified ones."],
-	[FiShield, "Seek Passport", "Applicants upload ID, proof of studies, proof of funds and references once, and share them with you when they apply. They can stop sharing at any time."],
+	[FiUsers, "Applications by household", "Follow each household from application to signed tenancy, and choose among the qualified households."],
+	[FiShield, "Seek Passport", "Applicants upload ID, proof of studies and proof of funds once, plus references if you ask for them, and share them with you when they apply. They can stop sharing at any time."],
 	[FiEdit3, "Your own tenancy agreement", "Upload your agreement, save it as a template and send it to every tenant to e-sign. Resend the link to anyone who hasn’t signed."],
-	[FiCreditCard, "Rent collection", "Tenants pay by card or by bank transfer with a reference. Automatic reminders go out before the due date, on the day and three days late; overdue rent is marked late."],
+	[FiCreditCard, "Rent collection", "Tenants pay by card or by bank transfer with a reference. Mark bank transfers as received in Seek. Automatic reminders go out before the due date, on the day and three days late; overdue rent is marked late."],
 	[FiTool, "Repairs and messages", "Tenants report repairs in the app and you book them in. Message applicants and tenants without chasing emails."],
-	[FiUserPlus, "Access for your team", "Invite staff by email and choose what each person handles: viewings, applications, listings, repairs or tenancies. Staff never see payouts."]
+	[FiUserPlus, "Access for your team", "Invite staff by email and choose what each person handles: viewings, applications, listings, repairs or tenancies. Staff never see payouts or rent payments; only the account holder manages rent."]
 ];
 
 const FAQ = [
 	["Does Seek cost anything?", "No. Seek charges no fee to landlords, letting agencies or students. If you accept card payments, Stripe’s card processing fee applies."],
-	["Where does the money go?", "Card payments go directly to your own Stripe account, which pays out to your bank. Rent paid by bank transfer goes straight to your bank account."],
+	["Where does the money go?", "Card payments of rent and holding deposits go directly to your own Stripe account, which pays out to your bank. You collect and protect the security deposit yourself, as today. Rent paid by bank transfer goes straight to your bank account."],
 	["Can we keep our own tenancy agreement?", "Yes. Upload your own agreement, save it as a template and send it to your tenants to sign in Seek."],
 	["How do agency staff get access?", "The account holder invites each member of staff by email and picks what they can work on. Once they accept, they act for the agency within those areas, and never see payouts."]
 ];
@@ -91,7 +91,7 @@ export default function Landlords() {
 					<h2 id="fees" className={h2}>Fees</h2>
 					<ul className="mt-4 flex list-disc flex-col gap-3 pl-5 text-sk-text2 md:text-lg">
 						<li><strong className="text-sk-text">Seek charges no fee</strong> to landlords, letting agencies or students.</li>
-						<li>Card payments of rent, deposits and holding deposits go directly to your own Stripe account. Stripe’s card processing fees are paid by you and deducted by Stripe from the payment.</li>
+						<li>Card payments of rent and holding deposits go directly to your own Stripe account. You collect and protect the security deposit yourself, as today. Stripe’s card processing fees are paid by you and deducted by Stripe from the payment.</li>
 						<li>Bank transfers carry no Seek fee.</li>
 					</ul>
 				</div>

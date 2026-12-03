@@ -1026,6 +1026,10 @@ export type Listing = {
      */
     complianceComplete?: boolean;
     /**
+     * Scottish listings only (s.92B Antisocial Behaviour etc. (Scotland) Act 2004): the owner's Landlord Registration Scotland number from their profile, when its format is valid. Returned by GET /listings/{id} only.
+     */
+    landlordRegistration?: string;
+    /**
      * Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}.
      */
     requiredDocuments?: Array<RequiredDocumentInfo>;
@@ -1138,6 +1142,10 @@ export type ListingSearchResultDto = {
      * True when the landlord entered a registration number and in-date EPC, gas and electrical safety certificates (and an HMO licence from 3 bedrooms). The documents are not inspected. Returned by GET /listings/{id} only.
      */
     complianceComplete?: boolean;
+    /**
+     * Scottish listings only (s.92B Antisocial Behaviour etc. (Scotland) Act 2004): the owner's Landlord Registration Scotland number from their profile, when its format is valid. Returned by GET /listings/{id} only.
+     */
+    landlordRegistration?: string;
     /**
      * Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}.
      */

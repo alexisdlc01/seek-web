@@ -36,7 +36,7 @@ export default function PrivacyPolicy() {
 					</Section>
 
 					<Section title="Connected mailboxes">
-						<p>If you connect Gmail, Microsoft or another mailbox through IMAP, Seek first checks message headers and reads only messages identified as housing-related. We use those messages to show housing conversations and file relevant tenancy documents or bills.</p>
+						<p>If you connect Gmail, Microsoft or another mailbox through IMAP, Seek first checks message headers and reads only messages identified as housing-related. We use those messages to show housing conversations and file relevant tenancy documents or bills. If suggested replies are on (you can turn them off in connector settings), the subject and text of the latest housing email in a conversation are sent to our AI provider to draft a reply for you.</p>
 						<p>Imported housing messages and mailbox credentials are encrypted at rest. Disconnecting a mailbox deletes its imported messages and immediately deletes or revokes its access token or IMAP credential. We do not use mailbox data for advertising or to train general-purpose AI models.</p>
 						<p>Seek’s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" className="underline" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 					</Section>
@@ -56,6 +56,7 @@ export default function PrivacyPolicy() {
 							<li>Stripe for card payments, deposits and landlord payouts. Stripe may act independently for identity checks and fraud prevention.</li>
 							<li>Google Gmail API, Microsoft and relevant IMAP mailbox providers for mailbox connections.</li>
 							<li>Google Firebase for app notifications and, where enabled, analytics and crash reporting.</li>
+							<li>Google (Gemini API) and Anthropic (Claude API) to provide AI features such as home search, advice and suggested replies. They process the text needed for each request and do not use it to train their general models.</li>
 							<li>Render for application hosting, AWS S3 for private file storage, and our email provider for service emails.</li>
 							<li>Students, household members, landlords or agents where sharing is necessary for an application or tenancy.</li>
 							<li>Deposit schemes, regulators, courts or authorities where required by the service or law.</li>

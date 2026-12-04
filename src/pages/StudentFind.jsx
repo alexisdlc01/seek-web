@@ -78,6 +78,7 @@ export default function StudentFind() {
 	const [searchParams] = useSearchParams();
 	const [detailId, setDetailId] = useState(() => searchParams.get("home")); // shared listing link
 	const [applyId, setApplyId] = useState(null);
+	const [savedOnly, setSavedOnly] = useState(() => searchParams.get("saved") === "1");
 	const [ask, setAsk] = useState("");
 	const [chat, setChat] = useState([]); // [{role, content}]
 	const [ai, setAi] = useState(null); // last /ai/search-chat result
@@ -189,12 +190,17 @@ export default function StudentFind() {
 		[listingsQ.data, extra.rows, chips]
 	);
 	const aiHomes = useMemo(() => (ai?.listings ?? []).map(fromAi), [ai]);
-	const homes = ai ? aiHomes : areaHomes;
-	const highlightIds = useMemo(() => (ai ? new Set(aiHomes.map((h) => h.id)) : null), [ai, aiHomes]);
-	const fitTo = useMemo(() => (aiHomes.length ? aiHomes.filter((h) => h.lat != null).map((h) => [h.lat, h.lng]) : null), [aiHomes]);
+	// Saved homes come from /listings/like, so they show even outside the map area and filters (the optimistic `{_id}` stub is skipped).
+	const savedHomes = useMemo(() => (likedQ.data?.data ?? []).filter((l) => l.propertyTitle).map(fromListing), [likedQ.data]);
+	const homes = savedOnly ? savedHomes : ai ? aiHomes : areaHomes;
+	const highlightIds = useMemo(() => (ai && !savedOnly ? new Set(aiHomes.map((h) => h.id)) : null), [ai, savedOnly, aiHomes]);
+	const fitTo = useMemo(() => {
+		const hs = savedOnly ? savedHomes : aiHomes;
+		return hs.length ? hs.filter((h) => h.lat != null).map((h) => [h.lat, h.lng]) : null;
+	}, [savedOnly, savedHomes, aiHomes]);
 	const mapHomes = useMemo(() => {
-		const byId = new Map(areaHomes.map((h) => [h.id, h]));
-		aiHomes.forEach((h) => h.lat != null && byId.set(h.id, h));
+		const byId = new Map((savedOnly ? savedHomes : areaHomes).filter((h) => h.lat != null).map((h) => [h.id, h]));
+		if (!savedOnly) aiHomes.forEach((h) => h.lat != null && byId.set(h.id, h));
 		return [...byId.values()].map((h) => ({
 			id: h.id,
 			lat: h.lat,
@@ -206,7 +212,7 @@ export default function StudentFind() {
 			saved: liked.has(h.id),
 			subtitle: [h.beds ? `${h.beds} bed` : null, h.area, h.availableFrom ? `free ${fmtDate(h.availableFrom)}` : null].filter(Boolean).join(" · ")
 		}));
-	}, [areaHomes, aiHomes, liked]);
+	}, [areaHomes, aiHomes, savedHomes, savedOnly, liked]);
 
 	const p = passportQ.data;
 
@@ -237,6 +243,14 @@ export default function StudentFind() {
 					</div>
 				</form>
 				<div className="-mx-4 flex gap-2 overflow-x-auto px-4 text-[13px] [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0" role="group" aria-label="Filters">
+					<button
+						type="button"
+						aria-pressed={savedOnly}
+						onClick={() => setSavedOnly((v) => !v)}
+						className={`h-[34px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 ${savedOnly ? "border-none bg-sk-accent font-semibold text-sk-on-accent" : "border border-sk-border2 bg-transparent text-sk-text"}`}
+					>
+						Saved ({liked.size})
+					</button>
 					{CHIPS.map(({ key }) => (
 						<button
 							key={key}
@@ -302,7 +316,7 @@ export default function StudentFind() {
 
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<h1 className="font-display text-xl font-semibold">
-							{ai ? `${homes.length} homes match · sorted by match` : listingsQ.isLoading || !bounds ? "Finding homes on the map…" : `${homes.length}${mayHaveMore ? "+" : ""} homes in this map area`}
+							{savedOnly ? `${homes.length} saved ${homes.length === 1 ? "home" : "homes"}` : ai ? `${homes.length} homes match · sorted by match` : listingsQ.isLoading || !bounds ? "Finding homes on the map…" : `${homes.length}${mayHaveMore ? "+" : ""} homes in this map area`}
 						</h1>
 						{p && (
 							<Link to="/student/profile" className="rounded-[10px] bg-sk-tint px-3 py-2 text-[13px] font-semibold text-sk-link no-underline">
@@ -311,10 +325,10 @@ export default function StudentFind() {
 						)}
 					</div>
 
-					{listingsQ.isError && !ai && <ErrorState error={listingsQ.error} onRetry={() => listingsQ.refetch()} />}
-					{!listingsQ.isLoading && bounds && homes.length === 0 && !listingsQ.isError && (
+					{listingsQ.isError && !ai && !savedOnly && <ErrorState error={listingsQ.error} onRetry={() => listingsQ.refetch()} />}
+					{(savedOnly ? likedQ.isSuccess : !listingsQ.isLoading && bounds && !listingsQ.isError) && homes.length === 0 && (
 						<div className="rounded-2xl border border-dashed border-sk-border2 p-6 text-center text-sm text-sk-text2">
-							{ai ? "Nothing matched your search. Try a higher budget or a wider area." : "No homes here with these filters. Move the map, remove a filter or try a new search."}
+							{savedOnly ? "Tap the heart on a home to save it here." : ai ? "Nothing matched your search. Try a higher budget or a wider area." : "No homes here with these filters. Move the map, remove a filter or try a new search."}
 						</div>
 					)}
 
@@ -336,7 +350,7 @@ export default function StudentFind() {
 									className="flex w-full cursor-pointer flex-col border-none bg-transparent p-0 text-left text-inherit"
 								>
 									<div className="relative h-[150px] w-full p-2.5" style={{ background: photoBackground(h.photo, i) }}>
-										{ai && <span className="rounded-md bg-sk-accent px-2 py-1 text-[11.5px] font-bold text-sk-on-accent">{h.match}% match</span>}
+										{h.match != null && <span className="rounded-md bg-sk-accent px-2 py-1 text-[11.5px] font-bold text-sk-on-accent">{h.match}% match</span>}
 									</div>
 									<div className="flex flex-col gap-1 px-3.5 pb-1 pt-3">
 										<span className="text-[15px] font-semibold">{h.title}</span>
@@ -344,8 +358,8 @@ export default function StudentFind() {
 											{pounds(h.each)} pcm{h.shared ? " each" : ""} · {h.bills ? "bills incl." : "bills extra"}
 											{h.epc ? ` · EPC ${h.epc}` : ""}
 										</span>
-										{ai && h.reasons?.length > 0 && <span className="text-[12.5px] text-sk-text2">{h.reasons.join(" · ")}</span>}
-										{ai && h.checks?.map((c) => (
+										{h.reasons?.length > 0 && <span className="text-[12.5px] text-sk-text2">{h.reasons.join(" · ")}</span>}
+										{h.checks?.map((c) => (
 											<span key={c.text} className={`text-[12.5px] ${c.kind === "pass" ? "text-sk-ok" : "text-sk-warn"}`}>
 												{c.kind === "pass" ? "✓" : "!"} {c.text}
 											</span>
@@ -377,7 +391,7 @@ export default function StudentFind() {
 							</article>
 						))}
 					</div>
-					{!ai && mayHaveMore && (
+					{!ai && !savedOnly && mayHaveMore && (
 						<button type="button" onClick={loadMore} disabled={more.busy} className="cursor-pointer self-center rounded-[10px] border border-sk-border2 bg-sk-card px-4 py-2.5 text-[13.5px] font-semibold text-sk-text disabled:opacity-60">
 							{more.busy ? "Loading…" : "Load more homes"}
 						</button>
@@ -427,7 +441,7 @@ export default function StudentFind() {
 												<b>{pounds(h.each)}</b> pcm{h.shared ? " each" : ""}
 											</span>
 											<span className="truncate text-[12.5px] text-sk-text2">
-												{[h.beds ? `${h.beds} bed` : null, h.bills ? "bills incl." : null, ai ? `${h.match}% match` : h.area].filter(Boolean).join(" · ")}
+												{[h.beds ? `${h.beds} bed` : null, h.bills ? "bills incl." : null, h.match != null ? `${h.match}% match` : h.area].filter(Boolean).join(" · ")}
 											</span>
 										</span>
 									</button>

@@ -18,6 +18,11 @@ const STATUS = {
 	REJECTED: ["Rejected", "text-sk-danger"],
 	MISSING: ["Missing", "text-sk-danger"]
 };
+// Help under a Passport row. No eVisa item: landlords in England check status with the share code.
+const HELP = {
+	RIGHT_TO_RENT: "Only for homes in England. International students: get your share code from your UKVI account (eVisa) at gov.uk/prove-right-to-rent. Not needed if you're British or Irish.",
+	PROOF_OF_FUNDS: "This or a guarantor is enough to apply."
+};
 const ASK = { GUARANTOR_AGREEMENT: "Invite guarantor", LANDLORD_REFERENCE: "Request reference", AGENT_REFERENCE: "Request reference", RECOMMENDATION: "Request reference" };
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif";
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -88,7 +93,7 @@ function AddDocumentModal({ initialType, onClose, onDone }) {
 					<input type="file" accept={ACCEPT} onChange={(e) => pick(e.target.files?.[0])} className="text-sm font-normal" />
 				</label>
 				<label className="flex flex-col gap-1.5 text-sm font-semibold">
-					Expiry date <span className="font-normal text-sk-muted">(optional, e.g. visa or share code)</span>
+					Expiry date <span className="font-normal text-sk-muted">(optional, e.g. passport or share code)</span>
 					<DateField value={expiresAt} onChange={setExpiresAt} className="h-11 w-full text-sm font-normal" />
 				</label>
 				<span className="text-[12.5px] text-sk-muted">Stored privately. Landlords only see it when you apply, for 14 days.</span>
@@ -212,6 +217,7 @@ export default function StudentProfile() {
 												{it.label}
 												{!it.required && <span className="text-sk-muted"> · optional</span>}
 											</span>
+											{HELP[it.type] && <span className="text-[12.5px] text-sk-muted">{HELP[it.type]}</span>}
 											{it.source === "university email" && it.detail && <span className="text-[12.5px] text-sk-muted">{it.detail} confirmed</span>}
 											{it.expiresAt && <span className="text-[12.5px] text-sk-muted">Valid to {fmtDate(it.expiresAt)}</span>}
 											{it.status === "REJECTED" && it.reason && <span className="text-[12.5px] text-sk-danger">{it.reason}</span>}

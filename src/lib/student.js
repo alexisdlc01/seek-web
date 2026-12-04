@@ -98,12 +98,11 @@ export const PLAN_LABEL = { MONTHLY: "Monthly", SIX_MONTHS: "Half-year", YEARLY:
 
 export const DOC_TYPES = [
 	["PASSPORT", "Passport"],
-	["VISA", "Visa or eVisa"],
 	["RIGHT_TO_RENT", "Right to Rent share code"],
 	["IDENTIFICATION", "Other photo ID"],
 	["STUDENT_STATUS", "Student status letter"],
-	["CAS_LETTER", "CAS letter"],
-	["PROOF_OF_FUNDS", "Proof of funds"],
+	["CAS_LETTER", "Offer letter or CAS"],
+	["PROOF_OF_FUNDS", "Proof of funds or student finance letter"],
 	["PROOF_OF_INCOME", "Proof of income"],
 	["GUARANTOR_AGREEMENT", "Guarantor agreement"],
 	["LANDLORD_REFERENCE", "Previous landlord reference"],

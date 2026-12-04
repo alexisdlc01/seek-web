@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from "react";
+import React, { useCallback, useContext, useRef, useState } from "react";
 import { Tag } from "primereact/tag";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -9,7 +9,8 @@ import UserContext from "../context/UserContext.jsx";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 
-import { Chip, ErrorState } from "../components/sk.jsx";
+import { Chip, ErrorState, btnGhost } from "../components/sk.jsx";
+import ImportListings from "../components/ImportListings.jsx";
 import { API_BASE, api, currentMonth, daysUntil, errMessage, fmtDate } from "../lib/landlord.js";
 
 // Steps in the Add property wizard (Basics to Review).
@@ -263,6 +264,8 @@ export default function Listings() {
 		});
 	};
 
+	const [importing, setImporting] = useState(false);
+	const closeImport = useCallback(() => setImporting(false), []);
 	const [creating, setCreating] = useState(false);
 	const addListing = async () => {
 		if (creating) return;
@@ -306,6 +309,7 @@ export default function Listings() {
 		<div className="flex flex-col gap-6 p-4 md:p-8">
 			<Toast ref={toast} position="bottom-right" />
 			<ConfirmDialog />
+			{importing && <ImportListings onClose={closeImport} onImported={reload} />}
 			{loadError && <ErrorState error={loadError} onRetry={reload} />}
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div className="flex flex-col gap-1">
@@ -324,6 +328,9 @@ export default function Listings() {
 						placeholder="Search address or postcode"
 						className="h-11 w-full rounded-xl border border-sk-border2 bg-sk-card px-3.5 text-sm text-sk-text sm:w-[260px]"
 					/>
+					{canEditListings && <button type="button" onClick={() => setImporting(true)} className={btnGhost}>
+						Import listings
+					</button>}
 					{canEditListings && <button
 						type="button"
 						onClick={addListing}

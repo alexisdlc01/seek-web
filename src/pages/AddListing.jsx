@@ -466,11 +466,14 @@ const AddListing = () => {
 	const navigate = useNavigate();
 	// A hand-picked nation (dropdown) is never overwritten by the postcode guess.
 	const nationPicked = useRef(false);
+	// Every draft has an id: guess only once the postcode differs from the saved one.
+	const loadedPostcode = useRef(null);
 	useEffect(() => {
-		if (id || nationPicked.current) return;
+		if (nationPicked.current || loadedPostcode.current === null) return;
+		if (postcode === loadedPostcode.current) return;
 		const n = nationFromPostcode(postcode) || "ENGLAND";
 		setExtras(prev => (prev.nation === n ? prev : { ...prev, nation: n }));
-	}, [id, postcode]);
+	}, [postcode]);
 	const [validListing, setValidListing] = useState(false);
 	const [loading, setLoading] = useState(true);
 
@@ -560,6 +563,7 @@ const AddListing = () => {
 				res.data.amenities ? setAmenities(res.data.amenities) : {};
 				res.data.streetAddress ? setStreet(res.data.streetAddress) : {};
 				res.data.cityTown ? setCity(res.data.cityTown) : {};
+				loadedPostcode.current = res.data.postcodeZIP ?? "";
 				res.data.postcodeZIP ? setPostcode(res.data.postcodeZIP) : {};
 				res.data.country ? setCountry(res.data.country) : {};
 				res.data.monthlyRent ? setRent(res.data.monthlyRent) : {};

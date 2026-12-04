@@ -251,3 +251,21 @@ export function nationFromPostcode(postcode) {
 	if (outward === "TD12" || outward === "TD15") return null; // English side of the border
 	return SCOTTISH_AREAS.has(area) ? "SCOTLAND" : null;
 }
+
+// Same public link the mobile app shares (seek-mobile/components/links.tsx).
+export const listingLink = (id) => `https://www.seekapp.uk/link/location/${id}/details`;
+
+/** Opens the share sheet when there is one, otherwise copies the link. Resolves "copied" when it copied. */
+export async function shareListing(id, title) {
+	const url = listingLink(id);
+	if (navigator.share) {
+		try {
+			await navigator.share({ title: title?.trim() || "Seek property listing", url });
+		} catch {
+			/* sheet dismissed */
+		}
+		return "shared";
+	}
+	await navigator.clipboard.writeText(url);
+	return "copied";
+}

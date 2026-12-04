@@ -316,7 +316,7 @@ export default function StudentFind() {
 
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<h1 className="font-display text-xl font-semibold">
-							{savedOnly ? `${homes.length} saved ${homes.length === 1 ? "home" : "homes"}` : ai ? `${homes.length} homes match · sorted by match` : listingsQ.isLoading || !bounds ? "Finding homes on the map…" : `${homes.length}${mayHaveMore ? "+" : ""} homes in this map area`}
+							{savedOnly ? `${homes.length} saved ${homes.length === 1 ? "home" : "homes"}` : ai ? `${homes.length} ${homes.length === 1 ? "home matches" : "homes match"} · sorted by match` : listingsQ.isLoading || !bounds ? "Finding homes on the map…" : `${homes.length}${mayHaveMore ? "+" : ""} ${homes.length === 1 ? "home" : "homes"} in this map area`}
 						</h1>
 						{p && (
 							<Link to="/student/profile" className="rounded-[10px] bg-sk-tint px-3 py-2 text-[13px] font-semibold text-sk-link no-underline">

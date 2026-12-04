@@ -6,7 +6,7 @@ function formatDate(date) {
 	if (!date) return null;
 	const d = new Date(date);
 	const day = d.getDate();
-	const month = d.toLocaleString("default", { month: "long" });
+	const month = d.toLocaleString("en-GB", { month: "long" });
 	const year = d.getFullYear();
 
 	const suffix =

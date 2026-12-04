@@ -138,6 +138,7 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onSha
 							{(prop.hmoLicenceExpiry || prop.licenceNumber) && <Chip tone="muted">HMO licence</Chip>}
 							{prop.nation === "WALES" && <Chip tone="muted">Rent Smart Wales</Chip>}
 							{plans.includes("SIX_MONTHS") && <Chip tone="accent">Half-year on</Chip>}
+							{plans.includes("YEARLY") && <Chip tone="accent">Full year on</Chip>}
 						</div>
 						{f.failed ? (
 							<span className="text-[13px] text-sk-text2">Couldn't load status</span>

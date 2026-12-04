@@ -361,7 +361,7 @@ export default function ListingsMap({
 						onClick={() => setListOpen((o) => !o)}
 						className="pointer-events-auto flex h-9 cursor-pointer items-center justify-between rounded-[10px] border border-sk-border bg-sk-card px-3 text-[13px] font-semibold text-sk-text shadow-[0_4px_14px_var(--sk-shadow)]"
 					>
-						<span>{listings.length} homes on this map</span>
+						<span>{listings.length} {listings.length === 1 ? "home" : "homes"} on this map</span>
 						<i className={`pi ${listOpen ? "pi-chevron-up" : "pi-chevron-down"} text-xs`} />
 					</button>
 					{listOpen && (

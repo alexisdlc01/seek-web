@@ -11,7 +11,7 @@ const STEPS = [
 
 const FEATURES = [
 	[FiUsers, "Applications by household", "Follow each household from application to signed tenancy, and choose among the qualified households."],
-	[FiShield, "Seek Passport", "Applicants upload ID, proof of studies and proof of funds once, plus references if you ask for them, and share them with you when they apply. They can stop sharing at any time."],
+	[FiShield, "Seek Passport", "Applicants upload ID, proof of studies and proof of funds (or a UK guarantor) once, plus references if you ask for them, and share them with you when they apply. They can stop sharing at any time."],
 	[FiEdit3, "Your own tenancy agreement", "Upload your agreement, save it as a template and send it to every tenant to e-sign. Resend the link to anyone who hasn’t signed."],
 	[FiCreditCard, "Rent collection", "Tenants pay by card or by bank transfer with a reference. Mark bank transfers as received in Seek. Automatic reminders go out before the due date, on the day and three days late; overdue rent is marked late."],
 	[FiTool, "Repairs and messages", "Tenants report repairs in the app and you book them in. Message applicants and tenants without chasing emails."],

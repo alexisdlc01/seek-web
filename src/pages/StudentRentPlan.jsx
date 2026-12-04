@@ -9,7 +9,8 @@ import { PLAN_LABEL, useMyTenancy, useTenancyQs } from "../lib/student.js";
 
 const OPTIONS = [
 	{ value: "MONTHLY", months: 1, hint: "Pay each month" },
-	{ value: "SIX_MONTHS", months: 6, hint: "Two payments a year" }
+	{ value: "SIX_MONTHS", months: 6, hint: "Two payments a year" },
+	{ value: "YEARLY", months: 12, hint: "One payment a year" }
 ];
 const STATUS = {
 	PAID: { text: "Paid", tone: "text-sk-ok" },
@@ -140,6 +141,8 @@ export default function StudentRentPlan() {
 	const upcoming = data?.upcoming ?? [];
 	const bank = data?.bankTransfer;
 	const nextRef = upcoming.find((p) => p.kind === "RENT" && p.status !== "PAID" && p.reference)?.reference;
+	// Switching to a plan paid ahead needs the tenant's explicit consent, recorded by the backend.
+	const needsConsent = !!form && form.frequency !== "MONTHLY" && form.frequency !== (data?.plan?.frequency ?? "MONTHLY");
 	const history = (paidQ.data ?? []).filter((p) => p.status === "PAID" && String(p.tenancy?._id ?? p.tenancy) === String(tid)).sort((a, b) => new Date(b.paidAt) - new Date(a.paidAt));
 
 	return (
@@ -161,7 +164,7 @@ export default function StudentRentPlan() {
 										key={o.value}
 										className={`flex items-center gap-3 rounded-xl border-2 p-3.5 ${on ? "border-sk-accent bg-sk-tint" : "border-sk-border bg-sk-card"} ${locked ? "cursor-not-allowed opacity-55" : "cursor-pointer"}`}
 									>
-										<input type="radio" name="frequency" value={o.value} checked={on} disabled={locked} onChange={() => set({ frequency: o.value })} className="h-[18px] w-[18px] accent-[var(--sk-accent)]" />
+										<input type="radio" name="frequency" value={o.value} checked={on} disabled={locked} onChange={() => set({ frequency: o.value, consent: false })} className="h-[18px] w-[18px] accent-[var(--sk-accent)]" />
 										<span className="flex flex-1 flex-col">
 											<span className="text-sm font-semibold">{PLAN_LABEL[o.value]}</span>
 											<span className="text-[12.5px] text-sk-muted">{locked ? "Not allowed for this home" : o.hint}</span>
@@ -171,6 +174,12 @@ export default function StudentRentPlan() {
 								);
 							})}
 						</fieldset>
+						{needsConsent && (
+							<label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-sk-card2 p-3 text-[13px] leading-snug text-sk-text">
+								<input type="checkbox" checked={!!form.consent} onChange={(e) => set({ consent: e.target.checked })} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[var(--sk-accent)]" />
+								{data.consentText}
+							</label>
+						)}
 						{data?.restrictionReason && (
 							<div className="rounded-xl bg-sk-card2 p-3 text-[13px] leading-snug text-sk-text2">
 								<strong className="text-sk-text">Why only monthly? </strong>
@@ -227,7 +236,7 @@ export default function StudentRentPlan() {
 								/>
 								days before rent is due
 							</label>
-							<button type="button" onClick={() => save.mutate(form)} disabled={save.isPending} className={`${btnPrimary} self-start disabled:opacity-60`}>
+							<button type="button" onClick={() => save.mutate(form)} disabled={save.isPending || (needsConsent && !form.consent)} className={`${btnPrimary} self-start disabled:opacity-60`}>
 								{save.isPending ? "Saving…" : data?.exists ? "Save changes" : "Confirm plan"}
 							</button>
 						</Card>

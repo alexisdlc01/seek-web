@@ -319,6 +319,37 @@ function NoticeModal({ tenancy, onClose }) {
 	);
 }
 
+/** The landlord's proposed end date: it only ends the tenancy once every tenant accepts it. */
+function EndProposal({ tenancy, userId }) {
+	const qc = useQueryClient();
+	const refresh = () => ["student-tenancies", "rent-plan", "my-payments", "bills"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+	// Accepting is notice for exactly the landlord's date: the backend waives the notice period for it.
+	const date = new Date(tenancy.endProposedDate).toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+	const accept = useMutation({ mutationFn: () => api.post(`/tenancies/${tenancy._id}/notice`, { endDate: date }), onSuccess: refresh });
+	const decline = useMutation({ mutationFn: () => api.post(`/tenancies/${tenancy._id}/end/decline`), onSuccess: refresh });
+	const accepted = tenancy.endAcceptedBy ?? [];
+	const mine = accepted.some((a) => idOf(a.tenant) === userId);
+	const busy = accept.isPending || decline.isPending;
+	const failed = accept.error ?? decline.error;
+	return (
+		<div className="flex flex-col gap-2 rounded-xl bg-sk-card2 p-3">
+			<span className="text-sm font-semibold">Your landlord proposes to end your tenancy on {londonDay(tenancy.endProposedDate)}</span>
+			<span className="text-[12.5px] text-sk-text2">
+				If everyone in your household accepts, the tenancy ends for all of you at midnight at the start of that day, and rent after it is cancelled. Nothing changes unless you all accept. {accepted.length} of {tenancy.tenants?.length ?? 0} accepted.
+			</span>
+			{failed && <div role="alert" className="rounded-xl bg-sk-warn-bg p-3 text-sm text-sk-warn">{errMessage(failed, "We couldn't send your answer.")}</div>}
+			{mine ? (
+				<span className="text-[12.5px] text-sk-muted">You accepted. Waiting for your housemates.</span>
+			) : (
+				<div className="flex flex-wrap gap-2">
+					<button type="button" disabled={busy} onClick={() => accept.mutate()} className={`${btnPrimary} disabled:opacity-60`}>{accept.isPending ? "Sending…" : "Accept"}</button>
+					<button type="button" disabled={busy} onClick={() => decline.mutate()} className={`${btnGhost} disabled:opacity-60`}>{decline.isPending ? "Sending…" : "Decline"}</button>
+				</div>
+			)}
+		</div>
+	);
+}
+
 export default function StudentHome() {
 	const qc = useQueryClient();
 	const { user } = useContext(UserContext);
@@ -586,6 +617,7 @@ export default function StudentHome() {
 					</Card>
 					{tenancy.status === "ACTIVE" && <Card className="!gap-2.5">
 						<h2 className="font-display text-lg font-semibold">Moving out</h2>
+						{tenancy.endProposedDate && !tenancy.endAgreedAt && <EndProposal tenancy={tenancy} userId={user?._id} />}
 						{tenancy.noticeGivenAt ? (
 							<span className="text-sm text-sk-text2">Your tenancy ends on {londonDay(tenancy.endDate)}.</span>
 						) : tenancy.noticeEndDate ? (

@@ -465,40 +465,56 @@ function ConfirmDocument({ tenancyId, documentId }) {
 	);
 }
 
-function EndTenancy({ tenancy, onDone }) {
+function ProposeEnd({ tenancy, onDone }) {
 	const qc = useQueryClient();
 	const [endDate, setEndDate] = useState(todayDateInput);
-	const end = useMutation({
+	const propose = useMutation({
 		mutationFn: () => tenanciesControllerEnd({ path: { id: tenancy._id }, body: { endDate }, throwOnError: true }),
 		onSuccess: () => {
 			qc.invalidateQueries({ queryKey: ["landlord-tenancies"] });
 			onDone();
 		}
 	});
-	const error = end.error?.statusCode === 409
-		? "This tenancy was already ended."
-		: end.error?.message || errMessage(end.error);
 	return (
-		<form className="flex flex-col gap-3 rounded-xl bg-sk-card2 p-3" onSubmit={(e) => { e.preventDefault(); end.mutate(); }}>
+		<form className="flex flex-col gap-3 rounded-xl bg-sk-card2 p-3" onSubmit={(e) => { e.preventDefault(); propose.mutate(); }}>
 			<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
-				End date
+				Proposed end date
 				<DateField
 					min={todayDateInput()}
 					max={toDateInput(tenancy.endDate) || undefined}
 					value={endDate}
 					onChange={setEndDate}
 					required
-					disabled={end.isPending}
+					disabled={propose.isPending}
 					className="h-10 text-[13.5px]"
 				/>
 			</label>
-			<p className="text-[12.5px] text-sk-text2">Rent already paid for days after this date is refunded to the student automatically (pro-rata). Future unpaid rent is cancelled.</p>
-			{end.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{error}</span>}
+			<p className="text-[12.5px] text-sk-text2">Your tenants are asked to agree. The tenancy only ends on this date if every tenant accepts. Then rent after it is cancelled and rent already paid for later days is refunded.</p>
+			{propose.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{propose.error?.message || errMessage(propose.error)}</span>}
 			<div className="flex gap-2">
-				<button type="submit" className={btnSmPrimary} disabled={end.isPending}>{end.isPending ? "Ending…" : "Confirm"}</button>
-				<button type="button" className={btnSmGhost} disabled={end.isPending} onClick={onDone}>Cancel</button>
+				<button type="submit" className={btnSmPrimary} disabled={propose.isPending}>{propose.isPending ? "Sending…" : "Send proposal"}</button>
+				<button type="button" className={btnSmGhost} disabled={propose.isPending} onClick={onDone}>Cancel</button>
 			</div>
 		</form>
+	);
+}
+
+/** A pending end date proposal: who has accepted, and a way to withdraw it. */
+function EndProposal({ tenancy }) {
+	const qc = useQueryClient();
+	const withdraw = useMutation({
+		mutationFn: () => api.delete(`/tenancies/${tenancy._id}/end`),
+		onSuccess: () => qc.invalidateQueries({ queryKey: ["landlord-tenancies"] })
+	});
+	const accepted = new Set((tenancy.endAcceptedBy ?? []).map((a) => String(a.tenant?._id ?? a.tenant)));
+	const [yes, waiting] = [true, false].map((want) => tenancy.tenants.filter((x) => accepted.has(x._id) === want).map((x) => x.name).join(", "));
+	return (
+		<div className="flex flex-col gap-2 rounded-xl bg-sk-card2 p-3">
+			<span className="text-[13.5px] font-semibold">You proposed to end this tenancy on {fmtDate(tenancy.endProposedDate)}</span>
+			<span className="text-[12.5px] text-sk-text2">It ends only if every tenant accepts.{yes && ` Accepted: ${yes}.`}{waiting && ` Waiting for: ${waiting}.`}</span>
+			{withdraw.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(withdraw.error)}</span>}
+			<div><button type="button" className={btnSmGhost} disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>{withdraw.isPending ? "Withdrawing…" : "Withdraw"}</button></div>
+		</div>
 	);
 }
 
@@ -548,9 +564,13 @@ function TenancyCard({ tenancy: t, contracts, templates }) {
 
 			{t.listing?.billsIncluded && <EnergyForm key={t.energyAllowance} tenancy={t} />}
 			<BankTransferForm tenancy={t} />
-			{t.status === "ACTIVE" && (ending
-				? <EndTenancy tenancy={t} onDone={() => setEnding(false)} />
-				: <div><button type="button" className={btnSmGhost} onClick={() => setEnding(true)}>End tenancy early</button></div>
+			{t.status === "ACTIVE" && (t.endAgreedAt
+				? <p className="text-[12.5px] text-sk-text2">Every tenant agreed to end this tenancy on {fmtDate(t.endDate)}.</p>
+				: t.endProposedDate
+					? <EndProposal tenancy={t} />
+					: ending
+						? <ProposeEnd tenancy={t} onDone={() => setEnding(false)} />
+						: <div><button type="button" className={btnSmGhost} onClick={() => setEnding(true)}>Propose an end date</button></div>
 			)}
 
 			{(t.compliance ?? []).map((c, i) => (

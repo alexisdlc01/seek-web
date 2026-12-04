@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import UserContext from "../context/UserContext.jsx";
 import { Modal } from "./StudentBits.jsx";
 import { ErrorState, Loading, btnPrimary, btnGhost } from "./sk.jsx";
-import { api, errMessage, fmtDate } from "../lib/landlord.js";
+import { api, errMessage, fmtDate, shareListing } from "../lib/landlord.js";
 import { docLabel, idOf, perPerson, photoBackground, pounds, useMyApplications, usePassport } from "../lib/student.js";
 
 const COMPLIANCE_HINT = "The landlord has entered a registration number and an in-date electrical safety certificate, and none of the certificates they added has expired. Seek does not inspect the documents.";
@@ -33,6 +33,14 @@ export function ListingDetailModal({ id, saved, onToggleSave, onApply, onClose }
 	const l = q.data;
 	const each = perPerson(l);
 	const shared = (l?.numOfPeople ?? 1) > 1;
+	const [shareMsg, setShareMsg] = useState("");
+	const share = async () => {
+		try {
+			setShareMsg((await shareListing(l._id, l.propertyTitle)) === "copied" ? "Link copied" : "");
+		} catch {
+			setShareMsg("Couldn't copy the link");
+		}
+	};
 
 	return (
 		<Modal title={l?.propertyTitle ?? "Home"} onClose={onClose} wide>
@@ -68,6 +76,8 @@ export function ListingDetailModal({ id, saved, onToggleSave, onApply, onClose }
 						</div>
 						<div className="flex gap-2">
 							<button type="button" aria-pressed={saved} onClick={onToggleSave} className={btnGhost}>{saved ? "Saved" : "Save"}</button>
+							<button type="button" onClick={share} className={btnGhost}>Share</button>
+							<span role="status" className="self-center text-[13px] text-sk-text2">{shareMsg}</span>
 							{l.closed
 								? <span className="self-center text-sm font-semibold text-sk-danger">No longer available</span>
 								: <button type="button" onClick={onApply} className={btnPrimary}>Apply with Passport</button>}

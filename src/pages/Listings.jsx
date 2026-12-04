@@ -11,7 +11,7 @@ import { Toast } from "primereact/toast";
 
 import { Chip, ErrorState, btnGhost } from "../components/sk.jsx";
 import ImportListings from "../components/ImportListings.jsx";
-import { API_BASE, api, currentMonth, daysUntil, errMessage, fmtDate } from "../lib/landlord.js";
+import { API_BASE, api, currentMonth, daysUntil, errMessage, fmtDate, shareListing } from "../lib/landlord.js";
 
 // Steps in the Add property wizard (Basics to Review).
 const WIZARD_STEPS = 5;
@@ -65,7 +65,7 @@ function usePropertyFacts(prop, tenancies, payRows, canSeeApplicants, tenanciesF
 }
 
 // One property card.
-function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, navigate, canEdit, canSeeApplicants, tenanciesFailed, paymentsFailed }) {
+function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onShare, navigate, canEdit, canSeeApplicants, tenanciesFailed, paymentsFailed }) {
 	const f = usePropertyFacts(prop, tenancies, payRows, canSeeApplicants, tenanciesFailed, paymentsFailed);
 	const perRoom = prop.monthlyRent && prop.numOfPeople ? Math.round(prop.monthlyRent / prop.numOfPeople) : null;
 	const place = [prop.cityTown, (prop.postcodeZIP || "").split(" ")[0]].filter(Boolean).join(" ");
@@ -191,6 +191,7 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, navig
 								{f.isLet ? "Contract and deposit" : "View applicants"}
 							</button>}
 							{canEdit && <button type="button" className={btnGhost} onClick={edit}>Edit</button>}
+							{!f.isLet && <button type="button" aria-label="Copy listing link" className={btnGhost} onClick={() => onShare(prop)}><i className="pi pi-link" /></button>}
 						</>
 					)}
 				</div>
@@ -203,6 +204,14 @@ export default function Listings() {
 	const navigate = useNavigate();
 	const { listings, setListings, setCurrentListing, loadError, reload } = useContext(ListingsContext);
 	const toast = useRef(null);
+	const copyLink = async (prop) => {
+		try {
+			const r = await shareListing(prop._id, prop.propertyTitle);
+			if (r === "copied") toast.current?.show({ severity: "success", summary: "Link copied", life: 3000 });
+		} catch {
+			toast.current?.show({ severity: "error", summary: "Couldn't copy the link", life: 4000 });
+		}
+	};
 	const { user } = useContext(UserContext);
 	const canEditListings = !user?.teamOf || user.teamOf.scopes?.includes("LISTINGS");
 	const canSeeTenancies = !user?.teamOf || user.teamOf.scopes?.includes("TENANCIES");
@@ -371,6 +380,7 @@ export default function Listings() {
 						payRows={payRows}
 						onOpen={setCurrentListing}
 						onDelete={confirmDelete}
+						onShare={copyLink}
 						navigate={navigate}
 						canEdit={canEditListings}
 						canSeeApplicants={canSeeApplicants}

@@ -28,6 +28,7 @@ import Download from "./pages/Download.jsx";
 import ProtectedRoute from "./pages/ProtectedRoute.jsx";
 import { useContext, useEffect, useRef, useState } from "react";
 import UserContext from "./context/UserContext.jsx";
+import { api } from "./lib/landlord.js";
 import { ProgressSpinner } from "primereact/progressspinner";
 import EditProfile from "./pages/EditProfile.jsx";
 import SigninSuperuser from "./pages/SigninSuperuser.jsx";
@@ -239,6 +240,16 @@ function JoinLinkRedirect() {
 // Shared listing links (seekapp.uk/link/location/:id/details) open the listing on the find page.
 function ListingLinkRedirect() {
 	const { id } = useParams();
+	const { user, loading } = useContext(UserContext);
+	const isLandlord = user?.role === "LANDLORD_AGENCY";
+	// /student/find is student-only and ViewListing reads /listings/mine: a landlord only sees a listing they own.
+	const [owned, setOwned] = useState(null);
+	useEffect(() => {
+		if (!isLandlord) return;
+		api.get(`/listings/mine/${encodeURIComponent(id)}`).then(() => setOwned(true), () => setOwned(false));
+	}, [isLandlord, id]);
+	if (loading || (isLandlord && owned === null)) return null;
+	if (isLandlord) return <Navigate to={owned ? `/view-listing/${encodeURIComponent(id)}` : "/listings"} replace />;
 	return <Navigate to={`/student/find?home=${encodeURIComponent(id)}`} replace />;
 }
 

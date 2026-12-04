@@ -320,13 +320,13 @@ function NoticeModal({ tenancy, onClose }) {
 }
 
 /** The landlord's proposed end date: it only ends the tenancy once every tenant accepts it. */
-function EndProposal({ tenancy, userId }) {
+function EndProposal({ tenancy, userId, onDeclined }) {
 	const qc = useQueryClient();
 	const refresh = () => ["student-tenancies", "rent-plan", "my-payments", "bills"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 	// Accepting is notice for exactly the landlord's date: the backend waives the notice period for it.
 	const date = new Date(tenancy.endProposedDate).toLocaleDateString("en-CA", { timeZone: "Europe/London" });
 	const accept = useMutation({ mutationFn: () => api.post(`/tenancies/${tenancy._id}/notice`, { endDate: date }), onSuccess: refresh });
-	const decline = useMutation({ mutationFn: () => api.post(`/tenancies/${tenancy._id}/end/decline`), onSuccess: refresh });
+	const decline = useMutation({ mutationFn: () => api.post(`/tenancies/${tenancy._id}/end/decline`), onSuccess: () => { onDeclined(); refresh(); } });
 	const accepted = tenancy.endAcceptedBy ?? [];
 	const mine = accepted.some((a) => idOf(a.tenant) === userId);
 	const busy = accept.isPending || decline.isPending;
@@ -355,6 +355,7 @@ export default function StudentHome() {
 	const { user } = useContext(UserContext);
 	const { tenancy, data: myTenancies, isLoading, isError, error, refetch } = useMyTenancy();
 	const tid = tenancy?._id;
+	const [declinedEnd, setDeclinedEnd] = useState(false); // the refetch clears endProposedDate, so keep the confirmation here
 	const tq = useTenancyQs();
 	const invitedTo = (t) => t.status === "PENDING_ACCEPTANCE" && (t.pendingTenants ?? []).some((p) => idOf(p) === user?._id);
 	// A follow-on tenancy (renewal) the user can still accept while another one is current.
@@ -617,7 +618,8 @@ export default function StudentHome() {
 					</Card>
 					{tenancy.status === "ACTIVE" && <Card className="!gap-2.5">
 						<h2 className="font-display text-lg font-semibold">Moving out</h2>
-						{tenancy.endProposedDate && !tenancy.endAgreedAt && <EndProposal tenancy={tenancy} userId={user?._id} />}
+						{tenancy.endProposedDate && !tenancy.endAgreedAt && <EndProposal tenancy={tenancy} userId={user?._id} onDeclined={() => setDeclinedEnd(true)} />}
+						{declinedEnd && !tenancy.endProposedDate && <span className="text-[12.5px] text-sk-muted">You declined. Your landlord has been told and your tenancy continues as before.</span>}
 						{tenancy.noticeGivenAt ? (
 							<span className="text-sm text-sk-text2">Your tenancy ends on {londonDay(tenancy.endDate)}.</span>
 						) : tenancy.noticeEndDate ? (

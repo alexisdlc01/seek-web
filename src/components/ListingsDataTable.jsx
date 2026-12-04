@@ -61,7 +61,7 @@ const ListingsDataTable = () => {
 		listing.moderationReasons?.length ? listing.moderationReasons.join("; ") : "-";
 
 	const rentBodyTemplate = listing =>
-		`£${listing.monthlyRent?.toLocaleString()}`;
+		`£${listing.monthlyRent?.toLocaleString("en-GB")}`;
 
 	const actionBodyTemplate = listing => (
 		<div className="flex gap-2">
@@ -196,9 +196,9 @@ const ListingsDataTable = () => {
 							<b>Available:</b>{" "}
 							{new Date(
 								selectedListing.availableFrom
-							).toLocaleDateString()}
+							).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}
 							{selectedListing.availableUntil
-								? ` - ${new Date(selectedListing.availableUntil).toLocaleDateString()}`
+								? ` - ${new Date(selectedListing.availableUntil).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}`
 								: " onwards"}
 						</p>
 						<p>

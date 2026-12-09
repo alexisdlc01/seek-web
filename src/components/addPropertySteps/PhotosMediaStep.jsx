@@ -42,6 +42,10 @@ const PhotosMediaStep = ({
 			<div className="space-y-6">
 				<div>
 					<label className="font-medium text-sk-text">Photos</label>
+					<p className="text-sm text-sk-muted mt-1">
+						At least 3 photos are needed to publish
+						{photos.length > 0 && photos.length < 3 ? ` (${photos.length} added)` : ""}.
+					</p>
 					<button
 						type="button"
 						className="w-full bg-transparent border-2 border-dashed p-8 rounded text-center cursor-pointer mt-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sk-link"

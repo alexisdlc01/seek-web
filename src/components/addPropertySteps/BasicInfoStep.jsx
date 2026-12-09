@@ -67,8 +67,10 @@ const BasicInfoStep = ({
 	const [addressSuggestions, setAddressSuggestions] = useState([]);
 	const [activeSuggestion, setActiveSuggestion] = useState(-1);
 	useEffect(() => {
-		const q = addressQuery.trim().slice(0, 200);
-		if (q.length < 3) {
+		const typed = addressQuery.trim().slice(0, 200);
+		// City/postcode (if filled) steer the national geocoder to the right town; the input itself is unchanged.
+		const q = [typed, city, postcode].filter(Boolean).join(", ");
+		if (typed.length < 3) {
 			setAddressSuggestions([]);
 			return;
 		}
@@ -91,7 +93,7 @@ const BasicInfoStep = ({
 			cancelled = true;
 			clearTimeout(timer);
 		};
-	}, [addressQuery]);
+	}, [addressQuery, city, postcode]);
 	const pickAddress = s => {
 		setStreet(s.streetAddress || s.formattedAddress);
 		setCity(s.cityTown);
@@ -220,6 +222,7 @@ const BasicInfoStep = ({
 					<InputText
 						id="street"
 						value={street}
+						placeholder="e.g. 1 North Street, St Andrews"
 						onChange={e => {
 							setStreet(e.target.value);
 							setAddressQuery(e.target.value);

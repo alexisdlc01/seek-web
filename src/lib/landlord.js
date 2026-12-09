@@ -9,9 +9,8 @@ export const API_BASE =
 		? "http://localhost:3000"
 		: "https://api.seekapp.uk");
 
-// Gmail / Outlook connections. Off until the Google OAuth app is verified: the pages show
-// "Coming soon" and never start the consent flow. Set to true to turn them back on.
-export const EMAIL_CONNECTORS_ENABLED = false;
+// Gmail / Outlook connections. Providers the API reports as unavailable still show "Coming soon".
+export const EMAIL_CONNECTORS_ENABLED = true;
 
 export const api = axios.create({ baseURL: API_BASE, withCredentials: true });
 

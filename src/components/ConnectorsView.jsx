@@ -186,11 +186,11 @@ export default function ConnectorsView({ title, intro, scopeLabel, scopeHint, op
 											<span className="text-[15px] font-semibold">{p.label}</span>
 											<span className="text-[12.5px] text-sk-muted">Read and reply from your own address</span>
 										</div>
-										{!EMAIL_CONNECTORS_ENABLED && <span className="rounded-md bg-sk-card2 px-2 py-[3px] text-xs font-semibold text-sk-link">Coming soon</span>}
+										{(!EMAIL_CONNECTORS_ENABLED || !p.available) && <span className="rounded-md bg-sk-card2 px-2 py-[3px] text-xs font-semibold text-sk-link">Coming soon</span>}
 									</div>
 									{EMAIL_CONNECTORS_ENABLED ? (<>
 									<span className="text-[13px] text-sk-text2">
-										{p.available ? "Sign in to connect. Nothing is stored until the first sync." : "Not available yet."}
+										{p.available ? "Sign in to connect. Nothing is stored until the first sync." : "Coming soon. Until then, you can connect any mailbox with IMAP."}
 									</span>
 									<button
 										type="button"

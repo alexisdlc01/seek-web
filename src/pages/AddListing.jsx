@@ -234,7 +234,7 @@ const AddListing = () => {
 		if (bathrooms == null) missing.push("Bathrooms");
 		if (!description?.trim()) missing.push("Description");
 		if (!rent) missing.push("Rent per room");
-		if (!deposit) missing.push("Security deposit");
+		if (deposit == null || deposit === "") missing.push("Security deposit");
 		if (!availabilityDate) missing.push("Available from");
 		if (!registerOfTitle && !registrationNumber) {
 			missing.push(
@@ -585,7 +585,7 @@ const AddListing = () => {
 				setViewingSlots(res.data.viewingSlots ?? []);
 				if (res.data.viewingSlotCapacity)
 					setViewingSlotCapacity(res.data.viewingSlotCapacity);
-				res.data.securityDeposit
+				res.data.securityDeposit != null
 					? setDeposit(res.data.securityDeposit)
 					: {};
 				res.data.availableFrom

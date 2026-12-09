@@ -19,8 +19,9 @@ const AddListing = () => {
 	const stepperRef = useRef(null);
 	const fileInputRef = useRef(null);
 	const floorPlanInputRef = useRef(null);
-	// The photo save started when leaving the Photos step: publish waits for it (true = saved).
-	const photoUpload = useRef(Promise.resolve(true));
+	// The photo save started when leaving the Photos step: publish waits for it.
+	// Resolves to the saved urls, null if it failed, undefined when nothing was uploaded (use state).
+	const photoUpload = useRef(Promise.resolve(undefined));
 	const registerOfTitleRef = useRef(null);
 	const [step, setStep] = useState(1);
 	const [currentListing, setCurrentListing] = useState({});
@@ -284,7 +285,8 @@ const AddListing = () => {
 		}
 
 		// The failed upload already showed its error and went back to Photos.
-		if (!(await photoUpload.current)) return;
+		const uploadedUrls = await photoUpload.current;
+		if (uploadedUrls === null) return;
 
 		const finalData = cleanObject({
 			propertyTitle: title,
@@ -310,7 +312,8 @@ const AddListing = () => {
 			furnishingStatus: furnishingStatus ? furnishingStatus : null,
 			epcRating: epcRating,
 			amenities: amenities,
-			photos: allPhotosUrls,
+			// State captured at click time can predate the upload's result.
+			photos: uploadedUrls ?? allPhotosUrls,
 			videoTourLink: videoLink,
 			floorPlanImage: floorPlanUrl,
 			requirements: Apprequirements
@@ -762,7 +765,7 @@ const AddListing = () => {
 							...originalListingRef.current,
 							...step4Data
 						};
-
+						photosDone(combinedUrls);
 					} catch (error) {
 						toast.current?.show({
 							severity: "error",
@@ -771,15 +774,13 @@ const AddListing = () => {
 						});
 						stepperRef.current?.prevCallback();
 						setStep(3);
-						photosDone(false);
-					} finally {
-						photosDone(true);
+						photosDone(null);
 					}
 					break;
 				}
 
 				case 5:
-					if (!(await photoUpload.current)) break;
+					if ((await photoUpload.current) === null) break;
 					await axios.patch(
 						`${API_BASE}/listings/${currentListing._id}/createStep1`,
 						cleanObject(rentStepPayload()),

@@ -19,6 +19,8 @@ const AddListing = () => {
 	const stepperRef = useRef(null);
 	const fileInputRef = useRef(null);
 	const floorPlanInputRef = useRef(null);
+	// The photo save started when leaving the Photos step: publish waits for it (true = saved).
+	const photoUpload = useRef(Promise.resolve(true));
 	const registerOfTitleRef = useRef(null);
 	const [step, setStep] = useState(1);
 	const [currentListing, setCurrentListing] = useState({});
@@ -280,6 +282,9 @@ const AddListing = () => {
 			});
 			return;
 		}
+
+		// The failed upload already showed its error and went back to Photos.
+		if (!(await photoUpload.current)) return;
 
 		const finalData = cleanObject({
 			propertyTitle: title,
@@ -703,6 +708,8 @@ const AddListing = () => {
 					break;
 				}
 				case 4: {
+					let photosDone;
+					photoUpload.current = new Promise(resolve => (photosDone = resolve));
 					try {
 						// Keep the drag order: upload new files in place, reuse saved urls.
 						const combinedUrls = await Promise.all(
@@ -764,11 +771,15 @@ const AddListing = () => {
 						});
 						stepperRef.current?.prevCallback();
 						setStep(3);
+						photosDone(false);
+					} finally {
+						photosDone(true);
 					}
 					break;
 				}
 
 				case 5:
+					if (!(await photoUpload.current)) break;
 					await axios.patch(
 						`${API_BASE}/listings/${currentListing._id}/createStep1`,
 						cleanObject(rentStepPayload()),

@@ -424,7 +424,7 @@ export default function Applicants() {
 }
 
 function listingTitleOf(listing: { _id: string; streetAddress?: string; propertyTitle?: string }): string {
-	return listing.streetAddress || listing.propertyTitle || "Untitled listing";
+	return listing.propertyTitle?.trim() || listing.streetAddress || "Untitled listing";
 }
 
 function getListingId(application: Application): string {

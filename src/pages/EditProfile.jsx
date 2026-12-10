@@ -7,6 +7,7 @@ import UserContext from "../context/UserContext.jsx";
 import { Page, Card, Select, btnPrimary, btnSmGhost, field } from "../components/sk.jsx";
 import { Modal } from "../components/StudentBits.jsx";
 import { api, errMessage } from "../lib/landlord.js";
+import { SearchCriteriaForm, criteriaOf, saveCriteria } from "../components/SearchCriteria.jsx";
 
 import { API_BASE } from "../lib/landlord.js";
 
@@ -216,6 +217,7 @@ export default function EditProfile() {
 							<TeamCard user={user} setUser={setUser} />
 						</>
 					)}
+					{!isLandlord && <LookingForCard user={user} setUser={setUser} />}
 					{!isLandlord && <NotificationsCard user={user} setUser={setUser} items={STUDENT_PREFS} />}
 				{!isLandlord && <CloseAccount />}
 				</div>
@@ -615,6 +617,34 @@ const STUDENT_PREFS = [
 	["newListingAlerts", "New homes near my university", "Get a notification as soon as a new home goes on the market.", true],
 	PREFS.find(([k]) => k === "emailNotifications")
 ];
+
+function LookingForCard({ user, setUser }) {
+	const [value, setValue] = useState(() => criteriaOf(user));
+	const [state, setState] = useState({ saving: false, error: "", saved: false });
+	const dirty = JSON.stringify(value) !== JSON.stringify(criteriaOf(user));
+	const save = async () => {
+		setState({ saving: true, error: "", saved: false });
+		try {
+			await saveCriteria(value, setUser);
+			setState({ saving: false, error: "", saved: true });
+		} catch (e) {
+			setState({ saving: false, error: errMessage(e), saved: false });
+		}
+	};
+	return (
+		<Card title="What I'm looking for">
+			<span className="text-[13px] text-sk-muted">New home alerts only cover homes that match.</span>
+			<SearchCriteriaForm value={value} onChange={setValue} />
+			{state.error && <span role="alert" className="text-[13px] text-sk-warn">{state.error}</span>}
+			{state.saved && !dirty && <span role="status" className="text-[13px] text-sk-ok">Saved.</span>}
+			<div className="flex justify-end">
+				<button type="button" className={`${btnPrimary} disabled:opacity-50`} disabled={!dirty || state.saving} onClick={save}>
+					{state.saving ? "Saving..." : "Save"}
+				</button>
+			</div>
+		</Card>
+	);
+}
 
 function NotificationsCard({ user, setUser, items = PREFS }) {
 	const prefs = user?.notificationPrefs ?? {};

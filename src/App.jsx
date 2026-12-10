@@ -55,6 +55,7 @@ import StudentRentPlan from "./pages/StudentRentPlan.jsx";
 import StudentDeposit from "./pages/StudentDeposit.jsx";
 import StudentBills from "./pages/StudentBills.jsx";
 import StudentReceipts from "./pages/StudentReceipts.jsx";
+import StudentLookingFor from "./pages/StudentLookingFor.jsx";
 import Tenancies from "./pages/Tenancies.jsx";
 
 const NotFound = () => {
@@ -306,6 +307,7 @@ function App() {
 				<Route path="profile" element={<StudentProfile />} />
 				<Route path="connectors" element={<StudentConnectors />} />
 				<Route path="join/:id" element={<StudentJoin />} />
+				<Route path="looking-for" element={<StudentLookingFor />} />
 			</Route>
 
 			{/* Shared by both roles */}

@@ -213,7 +213,11 @@ const AddListing = () => {
 			setEnsuiteBedrooms(1);
 		}
 	}, [propertyType]);
+	// True from Next until the [step] effect finishes saving, so a second Next can't skip or desync a step.
+	const savingRef = useRef(false);
 	const next = () => {
+		if (savingRef.current) return;
+		if (step < 5) savingRef.current = true; // at step 5 the effect would not rerun to reset it
 		stepperRef.current.nextCallback();
 		setStep(prev => Math.min(prev + 1, 5));
 	};
@@ -649,6 +653,7 @@ const AddListing = () => {
 	}, [id, navigate]);
 
 	useEffect(() => {
+		savingRef.current = true;
 		(async () => {
 			try {
 			switch (step) {
@@ -804,6 +809,8 @@ const AddListing = () => {
 				});
 				stepperRef.current?.prevCallback();
 				setStep(step === 5 ? 4 : step - 1);
+			} finally {
+				savingRef.current = false;
 			}
 		})();
 	}, [step]);

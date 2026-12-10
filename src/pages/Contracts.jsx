@@ -111,16 +111,12 @@ function BankTransferForm({ tenancy }) {
 	});
 	const { user } = useContext(UserContext);
 	const setField = (k, v) => setAccount((a) => ({ ...a, [k]: v }));
-	// Owner-only on the backend: team members see the details read-only.
+	// Owner-only on the backend: team members never receive the details.
 	if (user?.teamOf) {
-		const b = tenancy.bankTransfer;
 		return (
 			<div className="flex flex-col gap-1 text-[13px]">
 				<span className="font-semibold">Bank transfer</span>
-				{b && <span className="text-sk-text2">{b.accountName} · {b.sortCode.replace(/(\d\d)(?=\d)/g, "$1-")} · {b.accountNumber}</span>}
-				{tenancy.bankTransferInstructions && <p className="m-0 whitespace-pre-wrap text-sk-text2">{tenancy.bankTransferInstructions}</p>}
-				{!b && !tenancy.bankTransferInstructions && <span className="text-sk-text2">No bank details yet.</span>}
-				<span className="text-[12.5px] text-sk-muted">Only the account owner can change bank details.</span>
+				<span className="text-[12.5px] text-sk-muted">Only the account owner can see and change the rent bank details.</span>
 			</div>
 		);
 	}

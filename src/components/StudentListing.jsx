@@ -5,7 +5,7 @@ import UserContext from "../context/UserContext.jsx";
 import { Modal } from "./StudentBits.jsx";
 import { ErrorState, Loading, btnPrimary, btnGhost } from "./sk.jsx";
 import { api, errMessage, fmtDate, shareListing } from "../lib/landlord.js";
-import { docLabel, idOf, perPerson, photoBackground, pounds, useMyApplications, usePassport } from "../lib/student.js";
+import { docLabel, idOf, perPerson, photoBackground, pounds, reapplyDate, useMyApplications, usePassport } from "../lib/student.js";
 
 const COMPLIANCE_HINT = "The landlord has entered a registration number and an in-date electrical safety certificate, and none of the certificates they added has expired. Seek does not inspect the documents.";
 const AMENITY = (a) => a.replace(/_/g, " ");
@@ -137,6 +137,7 @@ export function ApplyModal({ id, onClose }) {
 	// A rejected or withdrawn application is history: the student can apply again with a fresh one.
 	const closed = ["REJECTED", "WITHDRAWN"].includes(found?.stage) ? found : null;
 	const existing = closed ? undefined : found;
+	const blockedUntil = reapplyDate(closed);
 	const alreadySent = existing && existing.stage !== "NOT_SENT";
 	// Only the household owner can send a draft (backend 403 otherwise).
 	const notOwner = existing?.stage === "NOT_SENT" && idOf(existing.owner) !== user?._id;
@@ -261,7 +262,10 @@ export function ApplyModal({ id, onClose }) {
 
 					{closed && !send.isSuccess && (
 						<p className="text-[13px] text-sk-text2">
-							{closed.stage === "WITHDRAWN" ? "You turned down an earlier offer for this home." : "Your last application for this home wasn't successful."} You can apply again.
+							{closed.stage === "WITHDRAWN" ? "You turned down an earlier offer for this home." : "Your last application for this home wasn't successful."}{" "}
+							{blockedUntil
+								? `You can apply again from ${blockedUntil.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })}.`
+								: "You can apply again."}
 						</p>
 					)}
 
@@ -272,7 +276,7 @@ export function ApplyModal({ id, onClose }) {
 							<strong>{send.isSuccess ? "Application sent." : STAGE_TEXT[existing.stage] ?? existing.stage}</strong>
 							<span>Track it under Next year in My home. Messages from the landlord arrive in your inbox.</span>
 						</div>
-					) : notOwner ? (
+					) : blockedUntil ? null : notOwner ? (
 						<div role="status" className="rounded-xl bg-sk-card2 p-3 text-sm text-sk-text2">Only {ownerName} can send this application.</div>
 					) : (
 						<button type="button" onClick={() => send.mutate()} disabled={send.isPending || missingDocs.length > 0} className={`${btnPrimary} h-12 disabled:opacity-60`}>

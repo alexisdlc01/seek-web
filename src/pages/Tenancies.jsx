@@ -18,7 +18,8 @@ const STATUS = { ACTIVE: ["ok", "Active"], PENDING_ACCEPTANCE: ["warn", "Waiting
 export default function Tenancies() {
 	const { user } = useContext(UserContext);
 	const tenancies = useQuery({ queryKey: ["landlord-tenancies"], queryFn: async () => (await api.get("/tenancies/landlord")).data });
-	const overview = useQuery({ queryKey: ["landlord-overview"], queryFn: async () => (await api.get("/landlord/overview")).data });
+	// Owner-only on the backend (403 for a team member).
+	const overview = useQuery({ queryKey: ["landlord-overview"], queryFn: async () => (await api.get("/landlord/overview")).data, enabled: !!user && !user.teamOf });
 	const list = tenancies.data ?? [];
 
 	return (

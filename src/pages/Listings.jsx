@@ -91,6 +91,17 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onSha
 		navigate(`/add-listing/${prop._id}`);
 	};
 
+	const remove = canEdit && !f.isLet && (
+		<button
+			type="button"
+			aria-label="Remove listing"
+			className={`${btnGhost} !border-sk-danger-border !text-sk-danger`}
+			onClick={() => onDelete(prop)}
+		>
+			<i className="pi pi-trash" />
+		</button>
+	);
+
 	return (
 		<motion.article
 			initial={{ opacity: 0, y: 20 }}
@@ -170,8 +181,12 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onSha
 							</button>}
 						</>
 					) : prop.moderationStatus === "NEEDS_CHANGES" ? (
-						canEdit && <button type="button" className={btnPrimary} onClick={edit}>Fix listing</button>
+						<>
+							{canEdit && <button type="button" className={btnPrimary} onClick={edit}>Fix listing</button>}
+							{remove}
+						</>
 					) : !prop.isVerified ? (
+						<>
 						<button
 							type="button"
 							className={btnPrimary}
@@ -182,6 +197,8 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onSha
 						>
 							View listing
 						</button>
+						{remove}
+						</>
 					) : (
 						<>
 							{(f.isLet || canSeeApplicants) && <button
@@ -193,6 +210,7 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onSha
 							</button>}
 							{canEdit && <button type="button" className={btnGhost} onClick={edit}>Edit</button>}
 							{!f.isLet && <button type="button" aria-label="Copy listing link" className={btnGhost} onClick={() => onShare(prop)}><i className="pi pi-link" /></button>}
+							{remove}
 						</>
 					)}
 				</div>
@@ -246,7 +264,7 @@ export default function Listings() {
 			setListings(prev => prev.filter(l => l._id !== id));
 			toast.current?.show({
 				severity: "success",
-				summary: "Listing Deleted",
+				summary: "Listing removed",
 				detail: "Your listing has been successfully removed.",
 				life: 4000
 			});
@@ -255,7 +273,7 @@ export default function Listings() {
 			toast.current?.show({
 				severity: "error",
 				summary: "Deletion Failed",
-				detail: "Unable to delete your listing. Please try again.",
+				detail: errMessage(err, "Unable to delete your listing. Please try again."),
 				life: 4000
 			});
 		}
@@ -263,10 +281,12 @@ export default function Listings() {
 
 	const confirmDelete = prop => {
 		confirmDialog({
-			message: `Are you sure you want to delete?`,
-			header: "Confirm Deletion",
+			message: prop.isDraft
+				? "Delete this draft?"
+				: "Remove this listing? It disappears from search and any open applications are closed. This can't be undone.",
+			header: prop.isDraft ? "Delete draft" : "Remove listing",
 			icon: "pi pi-exclamation-triangle",
-			acceptLabel: "Yes, Delete",
+			acceptLabel: prop.isDraft ? "Yes, delete" : "Yes, remove",
 			rejectLabel: "Cancel",
 			acceptClassName: "p-button-danger",
 			draggable: false,

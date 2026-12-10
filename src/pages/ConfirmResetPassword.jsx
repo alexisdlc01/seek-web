@@ -4,7 +4,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { Button } from "primereact/button";
 import { Toast } from "primereact/toast";
 import { motion } from "framer-motion";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import BackgroundBubbles from "../components/BackgroundBubbles.jsx";
 
@@ -18,7 +18,7 @@ export default function ResetPasswordPassword() {
 	const [password, setPassword] = useState("");
 	const [confirm, setConfirm] = useState("");
 	const toast = useRef(null);
-	const navigate = useNavigate();
+	const [done, setDone] = useState(false);
 
 	const showError = (summary, detail) => {
 		toast.current?.show({
@@ -62,17 +62,28 @@ export default function ResetPasswordPassword() {
 				token,
 				newPassword: password
 			});
-			toast.current?.show({
-				severity: "success",
-				summary: "Password Reset",
-				detail: "Your password has been updated successfully.",
-				life: 3000
-			});
-			setTimeout(() => navigate("/signin/landlord"), 1000);
+			setDone(true);
 		} catch (err) {
 			showError("Failed", "Password reset link invalid or expired.");
 		}
 	};
+
+	// Students and landlords share this page, so let them pick the right sign-in.
+	if (done) {
+		return (
+			<div className="min-h-screen flex items-center justify-center bg-[var(--surface-a)] px-4">
+				<div className="w-full max-w-md rounded-xl border border-[var(--surface-border)] bg-white p-8 text-center space-y-3">
+					<h1 className="text-2xl font-bold text-[var(--primary-color)]">Password updated</h1>
+					<p>Your password has been updated successfully.</p>
+					<p>
+						<Link to="/signin/student" className="underline text-sk-link">Sign in as a student</Link>
+						{" · "}
+						<Link to="/signin/landlord" className="underline text-sk-link">Sign in as a landlord</Link>
+					</p>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<form

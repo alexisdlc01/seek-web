@@ -15,7 +15,7 @@ const PROVIDER_STYLE = {
 
 const RETURN_MESSAGES = {
 	unavailable: "That provider isn't set up on this server.",
-	denied: "Access was declined, so nothing was connected.",
+	denied: "Access was declined, so nothing was connected. University and work Outlook accounts need their IT team to approve Seek first, so use a personal Outlook or Gmail for now.",
 	missing_code: "The provider didn't send back a code. Please try again.",
 	invalid_state: "That sign-in expired. Please try again.",
 	exchange_failed: "We couldn't finish connecting. Please try again."
@@ -192,6 +192,7 @@ export default function ConnectorsView({ title, intro, scopeLabel, scopeHint, op
 									<span className="text-[13px] text-sk-text2">
 										{p.available ? "Sign in to connect. Nothing is stored until the first sync." : "Coming soon. Until then, you can connect any mailbox with IMAP."}
 									</span>
+									{p.provider === "OUTLOOK" && p.available && <span className="text-[12.5px] text-sk-muted">Personal Outlook accounts only for now (outlook.com, hotmail). University accounts aren't supported yet.</span>}
 									<button
 										type="button"
 										disabled={!p.available || !!busy}

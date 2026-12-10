@@ -133,7 +133,10 @@ export function ApplyModal({ id, onClose }) {
 
 	const l = listingQ.data;
 	const p = passportQ.data;
-	const existing = (appsQ.data ?? []).find((a) => (a.listing?._id ?? a.listing) === id);
+	const found = (appsQ.data ?? []).find((a) => (a.listing?._id ?? a.listing) === id);
+	// A rejected or withdrawn application is history: the student can apply again with a fresh one.
+	const closed = ["REJECTED", "WITHDRAWN"].includes(found?.stage) ? found : null;
+	const existing = closed ? undefined : found;
 	const alreadySent = existing && existing.stage !== "NOT_SENT";
 	// Only the household owner can send a draft (backend 403 otherwise).
 	const notOwner = existing?.stage === "NOT_SENT" && idOf(existing.owner) !== user?._id;
@@ -250,6 +253,12 @@ export function ApplyModal({ id, onClose }) {
 					{holding != null && (
 						<p className="text-[13px] leading-snug text-sk-text2">
 							If you're offered the house, the holding deposit is <strong className="text-sk-text">{pounds(holding)}{(l.numOfPeople ?? 1) > 1 ? " each" : ""}</strong> (never more than one week's rent). It goes towards your first rent. {existing?.offerExpiresAt ? `Your household must accept by ${fmtDate(existing.offerExpiresAt)}.` : "Accept before the offer expires."}
+						</p>
+					)}
+
+					{closed && !send.isSuccess && (
+						<p className="text-[13px] text-sk-text2">
+							{closed.stage === "WITHDRAWN" ? "You turned down an earlier offer for this home." : "Your last application for this home wasn't successful."} You can apply again.
 						</p>
 					)}
 

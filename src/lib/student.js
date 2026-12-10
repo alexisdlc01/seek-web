@@ -113,3 +113,13 @@ export const DOC_TYPES = [
 
 export const docLabel = (type) =>
 	DOC_TYPES.find(([v]) => v === type)?.[1] ?? type.toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+/** A landlord rejection blocks re-applying for 6 calendar months; returns the first day to apply again, or null. */
+export const reapplyDate = (app) => {
+	if (app?.stage !== "REJECTED" || !app.rejectedAt) return null;
+	const d = new Date(app.rejectedAt);
+	const day = d.getUTCDate();
+	d.setUTCMonth(d.getUTCMonth() + 6);
+	if (d.getUTCDate() !== day) d.setUTCDate(0); // 31 Aug + 6 months: clamp to end of February
+	return d > new Date() ? d : null;
+};

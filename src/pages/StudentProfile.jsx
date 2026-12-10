@@ -193,7 +193,7 @@ export default function StudentProfile() {
 				</div>
 				{p && (
 					<div className="flex flex-[1_1_280px] flex-col gap-2">
-						<div className="flex justify-between text-[13.5px]"><span className="font-semibold">Seek Passport</span><span className="text-sk-text2">{p.completed} of {p.total} ready</span></div>
+						<div className="flex justify-between text-[13.5px]"><span className="font-semibold">Seek Passport</span><span className="text-sk-text2">{p.completed} of {p.total} complete</span></div>
 						<div className="h-2 rounded bg-sk-border" aria-hidden="true"><div className="h-2 rounded bg-sk-accent" style={{ width: `${p.percent}%` }} /></div>
 						<span className={`text-[12.5px] ${p.ready ? "text-sk-text2" : "text-sk-warn"}`}>
 							{p.ready ? "One tap to apply. Landlords see only what you share, for a limited time." : `Still needed to apply: ${p.missingRequired.map(docLabel).join(", ")}`}

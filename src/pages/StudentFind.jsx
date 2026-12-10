@@ -320,7 +320,7 @@ export default function StudentFind() {
 						</h1>
 						{p && (
 							<Link to="/student/profile" className="rounded-[10px] bg-sk-tint px-3 py-2 text-[13px] font-semibold text-sk-link no-underline">
-								Seek Passport {p.completed} of {p.total} · apply in one click
+								Seek Passport {p.completed} of {p.total} complete · apply in one click
 							</Link>
 						)}
 					</div>

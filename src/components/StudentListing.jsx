@@ -167,6 +167,9 @@ export function ApplyModal({ id, onClose }) {
 	].filter(Boolean);
 	const sharedItems = (p?.sections ?? []).flatMap((s) => s.items).filter((i) => i.status !== "MISSING");
 	const missing = (p?.sections ?? []).flatMap((s) => s.items).filter((i) => i.required && i.status !== "VERIFIED" && i.status !== "PROVIDED");
+	// The bar counts what a landlord needs (required items); the Passport page counts every item.
+	const needed = (p?.sections ?? []).flatMap((s) => s.items).filter((i) => i.required);
+	const neededDone = needed.length - missing.length;
 	// Documents the landlord requires (backend rule); any one of a document's types satisfies it.
 	const haveTypes = new Set((p?.sections ?? []).flatMap((s) => s.items).filter((i) => i.status !== "MISSING" && i.status !== "EXPIRED" && i.status !== "REJECTED" && i.source !== "request").map((i) => i.type));
 	const missingDocs = (l?.requiredDocuments ?? []).filter((d) => !d.types.some((t) => haveTypes.has(t))).map((d) => d.label);
@@ -194,10 +197,10 @@ export function ApplyModal({ id, onClose }) {
 					<section className="flex flex-col gap-2 rounded-2xl bg-sk-card2 p-4">
 						<div className="flex justify-between text-[13.5px]">
 							<span className="font-semibold">Seek Passport</span>
-							<span className="text-sk-text2">{p.completed} of {p.total} ready</span>
+							<span className="text-sk-text2">{neededDone} of {needed.length} required ready</span>
 						</div>
 						<div className="h-2 rounded bg-sk-border" aria-hidden="true">
-							<div className="h-2 rounded bg-sk-accent" style={{ width: `${p.percent}%` }} />
+							<div className="h-2 rounded bg-sk-accent" style={{ width: `${needed.length ? Math.round((neededDone / needed.length) * 100) : 100}%` }} />
 						</div>
 						{missingDocs.length > 0 ? (
 							<span className="text-[13px] text-sk-warn">

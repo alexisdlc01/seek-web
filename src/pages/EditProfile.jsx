@@ -216,7 +216,7 @@ export default function EditProfile() {
 							<TeamCard user={user} setUser={setUser} />
 						</>
 					)}
-					{!isLandlord && <NotificationsCard user={user} setUser={setUser} items={PREFS.filter(([k]) => k === "emailNotifications")} />}
+					{!isLandlord && <NotificationsCard user={user} setUser={setUser} items={STUDENT_PREFS} />}
 				{!isLandlord && <CloseAccount />}
 				</div>
 
@@ -609,6 +609,11 @@ const PREFS = [
 	["complianceDue", "Compliance due in 30 days", undefined, true],
 	["weeklySummary", "Weekly summary email"],
 	["emailNotifications", "Email me every notification", "Offers, messages, rent and account updates also arrive by email.", true]
+];
+
+const STUDENT_PREFS = [
+	["newListingAlerts", "New homes near my university", "Get a notification as soon as a new home goes on the market.", true],
+	PREFS.find(([k]) => k === "emailNotifications")
 ];
 
 function NotificationsCard({ user, setUser, items = PREFS }) {

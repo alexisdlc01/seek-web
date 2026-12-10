@@ -113,6 +113,7 @@ export type NotificationPrefsDto = {
     complianceDue: boolean;
     weeklySummary: boolean;
     emailNotifications?: boolean;
+    newListingAlerts?: boolean;
 };
 
 export type TeamOfDto = {
@@ -191,6 +192,7 @@ export type NotificationPrefsInputDto = {
     complianceDue?: boolean;
     weeklySummary?: boolean;
     emailNotifications?: boolean;
+    newListingAlerts?: boolean;
 };
 
 export type UpdateUserProfileDto = {

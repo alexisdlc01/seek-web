@@ -603,10 +603,11 @@ function RegistrationsCard({ user, setUser }) {
 }
 
 const PREFS = [
-	["landlordEveryPayment", "Every rent payment"],
-	["newQualifiedHousehold", "New qualified household"],
-	["complianceDue", "Compliance due in 30 days"],
-	["weeklySummary", "Weekly summary email"]
+	["landlordEveryPayment", "Every rent payment", undefined, true],
+	["newQualifiedHousehold", "New qualified household", undefined, true],
+	["complianceDue", "Compliance due in 30 days", undefined, true],
+	["weeklySummary", "Weekly summary email"],
+	["emailNotifications", "Email me every notification", "Offers, messages, rent and account updates also arrive by email.", true]
 ];
 
 function NotificationsCard({ user, setUser }) {
@@ -625,15 +626,18 @@ function NotificationsCard({ user, setUser }) {
 	};
 	return (
 		<Card title="Notifications">
-			{PREFS.map(([key, label]) => (
+			{PREFS.map(([key, label, help, dflt]) => (
 				<label key={key} className="flex min-h-9 items-center gap-2.5 text-sm">
 					<input
 						type="checkbox"
-						checked={!!prefs[key]}
+						checked={prefs[key] ?? !!dflt}
 						onChange={e => toggle(key, e.target.checked)}
 						className="h-[18px] w-[18px] accent-[var(--sk-accent)]"
 					/>
-					{label}
+					<span>
+						{label}
+						{help && <span className="block text-[13px] text-sk-muted">{help}</span>}
+					</span>
 				</label>
 			))}
 			{error && <span role="alert" className="text-[13px] text-sk-warn">{error}</span>}

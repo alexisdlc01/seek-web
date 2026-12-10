@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, Chip, Empty, ErrorState, Loading, Page, PageHeader, btnSmGhost, btnSmPrimary } from "../components/sk.jsx";
-import { DEPOSIT_SCHEMES, api, engineerLink, errMessage, fmtDate, londonToIso, depositRules, fmtDay, gbp, openAttachment } from "../lib/landlord.js";
+import { DEPOSIT_SCHEMES, api, engineerLink, errMessage, fmtDate, londonDay, londonToIso, depositRules, fmtDay, gbp, openAttachment } from "../lib/landlord.js";
 import { tenanciesControllerBankTransferInstructionsMutation } from "../client/@tanstack/react-query.gen";
 import { tenanciesControllerConfirmDocument, tenanciesControllerEnd } from "../client/sdk.gen";
 import DateField from "../components/DateField.jsx";
@@ -13,11 +13,9 @@ const CONTRACT_TONE = { DRAFT: "muted", SENT: "warn", SIGNED: "ok" };
 const CONTRACT_LABEL = { DRAFT: "Draft", SENT: "Waiting for signatures", SIGNED: "Signed" };
 const SEVERITY_TEXT = { high: "text-sk-danger", medium: "text-sk-warn", low: "text-sk-text2" };
 
-const toDateInput = (iso) => (iso ? new Date(iso).toISOString().slice(0, 10) : "");
-const todayDateInput = () => {
-	const today = new Date();
-	return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-};
+// Dates are stored as 00:00 London: read and send them as London calendar days, whatever the browser zone.
+const toDateInput = (iso) => (iso ? londonDay(iso) : "");
+const todayDateInput = () => londonDay();
 
 const openDocument = doc => openAttachment(doc).catch(e => window.alert(errMessage(e, "We couldn't open this document.")));
 
@@ -32,8 +30,8 @@ function DepositForm({ tenancy, onDone }) {
 			api.patch(`/tenancies/${tenancy._id}/deposit`, {
 				depositScheme: scheme,
 				depositReference: reference.trim(),
-				...(protectedAt ? { depositProtectedAt: new Date(protectedAt).toISOString() } : {}),
-				...(receivedAt ? { depositReceivedAt: new Date(receivedAt).toISOString() } : {})
+				...(protectedAt ? { depositProtectedAt: londonToIso(`${protectedAt}T00:00`) } : {}),
+				...(receivedAt ? { depositReceivedAt: londonToIso(`${receivedAt}T00:00`) } : {})
 			}),
 		onSuccess: () => {
 			qc.invalidateQueries({ queryKey: ["landlord-tenancies"] });
@@ -611,6 +609,9 @@ function TenancyCard({ tenancy: t, contracts, templates }) {
 export default function Contracts() {
 	const [params, setParams] = useSearchParams();
 	const only = params.get("tenancy");
+	const { user } = useContext(UserContext);
+	// /landlord/overview is owner-only: a team member would get a 403.
+	const member = !!user?.teamOf;
 	const tenancies = useQuery({
 		queryKey: ["landlord-tenancies"],
 		queryFn: async () => (await api.get("/tenancies/landlord")).data
@@ -625,7 +626,8 @@ export default function Contracts() {
 	});
 	const overview = useQuery({
 		queryKey: ["landlord-overview"],
-		queryFn: async () => (await api.get("/landlord/overview")).data
+		queryFn: async () => (await api.get("/landlord/overview")).data,
+		enabled: !!user && !member
 	});
 
 	const all = tenancies.data ?? [];
@@ -694,7 +696,7 @@ export default function Contracts() {
 
 				<aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
 					<Templates query={templates} />
-					<Card title="Compliance calendar">
+					{!member && <Card title="Compliance calendar">
 						{overview.isLoading && <Loading />}
 						{overview.isError && <ErrorState error={overview.error} onRetry={() => overview.refetch()} />}
 						{overview.data && calendar.length === 0 && <Empty title="Nothing due">Certificates and licences are up to date.</Empty>}
@@ -715,7 +717,7 @@ export default function Contracts() {
 								</div>
 							);
 						})}
-					</Card>
+					</Card>}
 					<section className="flex flex-col gap-2 rounded-2xl bg-sk-card2 p-5">
 						<span className="text-xs font-bold text-sk-link">Deposit rules</span>
 						<span className="text-[13.5px] leading-normal text-sk-text2">

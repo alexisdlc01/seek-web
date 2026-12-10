@@ -112,6 +112,7 @@ export type NotificationPrefsDto = {
     newQualifiedHousehold: boolean;
     complianceDue: boolean;
     weeklySummary: boolean;
+    emailNotifications?: boolean;
 };
 
 export type TeamOfDto = {
@@ -189,6 +190,7 @@ export type NotificationPrefsInputDto = {
     newQualifiedHousehold?: boolean;
     complianceDue?: boolean;
     weeklySummary?: boolean;
+    emailNotifications?: boolean;
 };
 
 export type UpdateUserProfileDto = {

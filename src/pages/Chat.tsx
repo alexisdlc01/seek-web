@@ -822,7 +822,7 @@ function ChatStatusDialog({
 					</button>
 				)}
 
-				{isOwner &&
+				{isOwner && application?.stage !== "REJECTED" && application?.stage !== "WITHDRAWN" &&
 					(confirming ? (
 						<div className="flex flex-col gap-3 rounded-lg p-3 border border-red-500/60">
 							<p className="text-sm">

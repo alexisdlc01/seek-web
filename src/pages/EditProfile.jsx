@@ -216,7 +216,8 @@ export default function EditProfile() {
 							<TeamCard user={user} setUser={setUser} />
 						</>
 					)}
-					{!isLandlord && <CloseAccount />}
+					{!isLandlord && <NotificationsCard user={user} setUser={setUser} items={PREFS.filter(([k]) => k === "emailNotifications")} />}
+				{!isLandlord && <CloseAccount />}
 				</div>
 
 				{isLandlord && (
@@ -610,7 +611,7 @@ const PREFS = [
 	["emailNotifications", "Email me every notification", "Offers, messages, rent and account updates also arrive by email.", true]
 ];
 
-function NotificationsCard({ user, setUser }) {
+function NotificationsCard({ user, setUser, items = PREFS }) {
 	const prefs = user?.notificationPrefs ?? {};
 	const [error, setError] = useState("");
 	const toggle = async (key, value) => {
@@ -626,7 +627,7 @@ function NotificationsCard({ user, setUser }) {
 	};
 	return (
 		<Card title="Notifications">
-			{PREFS.map(([key, label, help, dflt]) => (
+			{items.map(([key, label, help, dflt]) => (
 				<label key={key} className="flex min-h-9 items-center gap-2.5 text-sm">
 					<input
 						type="checkbox"

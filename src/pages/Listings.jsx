@@ -57,11 +57,13 @@ function usePropertyFacts(prop, tenancies, payRows, canSeeApplicants, tenanciesF
 	const letNow = tenancies
 		.filter(t => t.listing?._id === prop._id && t.status === "ACTIVE")
 		.reduce((n, t) => n + (t.tenants?.length ?? 0), 0);
+	// The API refuses to delete a listing with any tenancy (ended ones too) or an accepted/signed application.
+	const hasHistory = tenancies.some(t => t.listing?._id === prop._id) || (apps.data ?? []).some(a => ["ACCEPTED", "SIGNED"].includes(a.stage));
 	const isLet = live && prop.numOfPeople > 0 && letNow >= prop.numOfPeople;
 
 	// A disabled (gated) query is not an error: isError stays false.
 	const failed = tenanciesFailed || apps.isError;
-	return { isLet, letNow, applied: sent.length, qualified, paidPct, ends, failed };
+	return { isLet, hasHistory, letNow, applied: sent.length, qualified, paidPct, ends, failed };
 }
 
 // One property card.
@@ -91,7 +93,7 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onSha
 		navigate(`/add-listing/${prop._id}`);
 	};
 
-	const remove = canEdit && !f.isLet && (
+	const remove = canEdit && !f.isLet && !f.hasHistory && (
 		<button
 			type="button"
 			aria-label="Remove listing"

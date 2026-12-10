@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import UserContext from "../context/UserContext.jsx";
+import { LOOKING_FOR, needsCriteria } from "../components/SearchCriteria.jsx";
 
 import { API_BASE } from "../lib/landlord.js";
 
@@ -30,12 +31,14 @@ export default function VerifyingEmail() {
 						}
 					);
 					if (res.status !== 400) {
+						let me = null;
 						try {
 							const res = await axios.get(
 								`${API_BASE}/auth/currentUser`,
 								{ withCredentials: true }
 							);
-							setUser(res.data);
+							me = res.data;
+							setUser(me);
 						} catch (err) {
 							console.log(
 								"error getting current user after verifying email",
@@ -47,7 +50,8 @@ export default function VerifyingEmail() {
 							back = localStorage.getItem("seek:returnTo");
 							localStorage.removeItem("seek:returnTo");
 						} catch { /* storage unavailable */ }
-						navigate(back && /^\/student\/[^/]/.test(back) ? back : "/");
+						const dest = back && /^\/student\/[^/]/.test(back) ? back : "/";
+						navigate(needsCriteria(me) ? `${LOOKING_FOR}?next=${encodeURIComponent(dest)}` : dest);
 					}
 				} catch (err) {
 					console.log(

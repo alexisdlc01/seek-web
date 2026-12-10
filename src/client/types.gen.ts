@@ -148,6 +148,7 @@ export type UserDto = {
     companyName?: string;
     registrations?: Array<RegistrationDto>;
     notificationPrefs?: NotificationPrefsDto;
+    searchCriteria?: SearchCriteriaDto;
     /**
      * Whether rent payouts are connected (landlords).
      */
@@ -182,6 +183,28 @@ export type RegistrationInputDto = {
      * Scottish landlord registration only: application made, not yet decided; number holds the application reference.
      */
     pending?: boolean;
+};
+
+export type SearchCriteriaInputDto = {
+    /**
+     * Bedrooms of the property, 1-5 (5 = "5+"). Empty = any.
+     */
+    bedrooms?: Array<number>;
+    /**
+     * Whole pounds per person per month. Null = no max.
+     */
+    maxRentPerPerson?: number | null;
+    /**
+     * Distance from the student's campus. Null = any.
+     */
+    maxDistanceKm?: number | null;
+};
+
+export type SearchCriteriaDto = SearchCriteriaInputDto & {
+    /**
+     * Set when the student saved or skipped the onboarding step.
+     */
+    savedAt?: string;
 };
 
 export type NotificationPrefsInputDto = {
@@ -222,6 +245,10 @@ export type UpdateUserProfileDto = {
      */
     registrations?: Array<RegistrationInputDto>;
     notificationPrefs?: NotificationPrefsInputDto;
+    /**
+     * Replaces the whole object. {} = no filter (Skip).
+     */
+    searchCriteria?: SearchCriteriaInputDto;
 };
 
 export type RequestReferenceDto = {

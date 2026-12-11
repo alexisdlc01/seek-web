@@ -121,10 +121,11 @@ export default function StudentBills() {
 	const billsQ = useQuery({ queryKey: ["bills", tid], enabled: !!tid && !pending, queryFn: async () => (await api.get(`/bills/tenancy/${tid}`)).data });
 	const [notice, setNotice] = useState(null);
 
-	const markPaid = useMutation({
-		mutationFn: (id) => api.patch(`/bills/${id}/paid`),
-		onSuccess: () => {
-			setNotice({ tone: "ok", text: "Your share is marked as paid." });
+	const DONE = { paid: "Your share is marked as paid.", unpaid: "Your share is back to unpaid.", remove: "Bill removed." };
+	const billAction = useMutation({
+		mutationFn: ({ id, action }) => (action === "remove" ? api.delete(`/bills/${id}`) : api.patch(`/bills/${id}/${action}`)),
+		onSuccess: (_, { action }) => {
+			setNotice({ tone: "ok", text: DONE[action] });
 			qc.invalidateQueries({ queryKey: ["bills", tid] });
 			qc.invalidateQueries({ queryKey: ["ai-advice", "bills"] });
 		},
@@ -252,22 +253,34 @@ export default function StudentBills() {
 										{b.dueDate ? ` · due ${fmtDate(b.dueDate)}` : ""}
 									</span>
 								</span>
-								{b.status === "PAID" ? (
-									<span className="shrink-0 text-[13px] font-semibold text-sk-ok">Paid</span>
-								) : b.myPaid ? (
-									<span className="shrink-0 text-[13px] font-semibold text-sk-ok">You've paid</span>
-								) : b.myShare === 0 ? (
-									<span className="shrink-0 text-[13px] text-sk-text2">Not in this split</span>
-								) : (
-									<button
-										type="button"
-										onClick={() => markPaid.mutate(b._id)}
-										disabled={markPaid.isPending}
-										className="h-9 shrink-0 cursor-pointer rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text disabled:opacity-60"
-									>
-										Mark my share paid
-									</button>
-								)}
+								<span className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+									{b.status === "PAID" ? (
+										<span className="text-[13px] font-semibold text-sk-ok">Paid</span>
+									) : b.myPaid ? (
+										<span className="text-[13px] font-semibold text-sk-ok">You've paid</span>
+									) : b.myShare === 0 ? (
+										<span className="text-[13px] text-sk-text2">Not in this split</span>
+									) : (
+										<button
+											type="button"
+											onClick={() => window.confirm(`Mark your ${gbp(b.myShare)} share as paid? Only do this once the money has been sent.`) && billAction.mutate({ id: b._id, action: "paid" })}
+											disabled={billAction.isPending}
+											className="h-9 cursor-pointer rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text disabled:opacity-60"
+										>
+											Mark my share paid
+										</button>
+									)}
+									{b.canUndo && (
+										<button type="button" className={btnSmGhost} disabled={billAction.isPending} onClick={() => billAction.mutate({ id: b._id, action: "unpaid" })}>
+											Undo
+										</button>
+									)}
+									{b.canRemove && (
+										<button type="button" className={btnSmGhost} disabled={billAction.isPending} onClick={() => window.confirm(`Remove this ${gbp(b.amount)} bill for the whole household?`) && billAction.mutate({ id: b._id, action: "remove" })}>
+											Remove
+										</button>
+									)}
+								</span>
 							</div>
 						))}
 						{tenancy.status !== "ENDED" && <AddExpense tenancy={tenancy} onDone={done} />}

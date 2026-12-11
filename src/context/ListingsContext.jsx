@@ -63,7 +63,24 @@ export const ListingsProvider = ({ children }) => {
 		const socket = socketRef.current;
 		// socket.io fires "connect" on the first connection and every reconnect:
 		// it is the initial load, and it recovers events missed while offline.
-		socket.on("connect", reload);
+		// One cookie refresh per refused handshake, so a dead session cannot loop.
+		let retried = false;
+		socket.on("connect", () => {
+			retried = false;
+			reload();
+		});
+		// After a long sleep the reconnect handshake carries an expired cookie: the
+		// gateway refuses it and socket.io gives up (!socket.active). Refresh once, then retry.
+		socket.on("connect_error", async () => {
+			if (socket.active || retried) return;
+			retried = true;
+			try {
+				await axios.get(`${API_BASE}/listings/mine`, { withCredentials: true });
+				if (socketRef.current === socket) socket.connect();
+			} catch {
+				/* session over: do not reconnect */
+			}
+		});
 		// The server drops the socket when its access token expires and
 		// socket.io never retries that. Refresh the cookie through an
 		// interceptor-covered call (the interceptor skips /auth/ URLs), then reconnect.

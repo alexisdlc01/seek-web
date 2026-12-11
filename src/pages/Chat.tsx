@@ -153,7 +153,10 @@ export default function ChatPage() {
 
 		// Rooms are lost on every (re)connect: rejoin them all.
 		let firstConnect = true;
+		// One cookie refresh per refused handshake, so a dead session cannot loop.
+		let retried = false;
 		socket.on("connect", () => {
+			retried = false;
 			chatsRef.current.forEach(chat => socket.emit("conversation:join", chat._id));
 			if (selectedIdRef.current) socket.emit("conversation:seen", selectedIdRef.current);
 			// The mount fetch covers the first connect; after a reconnect, catch up
@@ -193,6 +196,19 @@ export default function ChatPage() {
 		// reconnect; if the refresh fails (401), stay disconnected.
 		socket.on("disconnect", async reason => {
 			if (reason !== "io server disconnect") return;
+			try {
+				await axios.get(`${API_BASE}/conversation`, { withCredentials: true });
+				if (socketRef.current === socket) socket.connect();
+			} catch {
+				/* session over: do not reconnect */
+			}
+		});
+
+		// After a long sleep the reconnect handshake carries an expired cookie: the
+		// gateway refuses it and socket.io gives up (!socket.active). Refresh once, then retry.
+		socket.on("connect_error", async () => {
+			if (socket.active || retried) return;
+			retried = true;
 			try {
 				await axios.get(`${API_BASE}/conversation`, { withCredentials: true });
 				if (socketRef.current === socket) socket.connect();

@@ -21,7 +21,8 @@ const openDocument = doc => openAttachment(doc).catch(e => window.alert(errMessa
 
 function DepositForm({ tenancy, onDone }) {
 	const qc = useQueryClient();
-	const [scheme, setScheme] = useState(tenancy.depositScheme || schemesFor(tenancy.listing?.nation)[0].value);
+	const allowed = schemesFor(tenancy.listing?.nation);
+	const [scheme, setScheme] = useState(allowed.some((s) => s.value === tenancy.depositScheme) ? tenancy.depositScheme : allowed[0].value);
 	const [reference, setReference] = useState(tenancy.depositReference || "");
 	const [protectedAt, setProtectedAt] = useState(toDateInput(tenancy.depositProtectedAt));
 	const [receivedAt, setReceivedAt] = useState(toDateInput(tenancy.depositReceivedAt));
@@ -52,7 +53,7 @@ function DepositForm({ tenancy, onDone }) {
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 					Scheme
 					<select value={scheme} onChange={(e) => setScheme(e.target.value)} className={input}>
-						{schemesFor(tenancy.listing?.nation).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+						{allowed.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
 					</select>
 				</label>
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">

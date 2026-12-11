@@ -656,7 +656,7 @@ export default function StudentHome() {
 						) : tenancy.periodic === false && l.nation === "NORTHERN_IRELAND" ? (
 							<span className="text-sm text-sk-text2">Your fixed term ends on {londonDay(tenancy.endDate)}.</span>
 						) : (
-							tenancy.status === "ACTIVE" && isoDay() >= isoDay(tenancy.startDate) && <button type="button" onClick={() => setLeaving(true)} className={`${btnGhost} self-start`}>Give notice</button>
+							tenancy.status === "ACTIVE" && (l.nation !== "SCOTLAND" || isoDay() >= isoDay(tenancy.startDate)) && <button type="button" onClick={() => setLeaving(true)} className={`${btnGhost} self-start`}>Give notice</button>
 						)}
 					</Card>}
 				</div>

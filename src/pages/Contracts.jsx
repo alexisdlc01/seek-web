@@ -253,7 +253,7 @@ function MissingContactHint({ error }) {
 		: <> <Link to="/edit-profile" className="font-semibold text-sk-link underline">Open Account</Link></>;
 }
 
-function ContractRow({ contract, depositTotal, tenancyActive }) {
+function ContractRow({ contract, depositTotal, tenancyActive, moveOut }) {
 	const qc = useQueryClient();
 	const [panel, setPanel] = useState(null); // "inventory" | "deductions"
 	const send = useMutation({
@@ -315,7 +315,8 @@ function ContractRow({ contract, depositTotal, tenancyActive }) {
 							</Chip>
 						)}
 						{/* A disputed proposal can be corrected and sent again; the API clears earlier answers. */}
-						{(!contract.deductions || contract.deductions.status === "DISPUTED") && (
+						{/* Same rule as the API: deductions open only once the end is fixed (ended, agreed or notice given). */}
+						{moveOut && (!contract.deductions || contract.deductions.status === "DISPUTED") && (
 							<button type="button" className={btnSmGhost} onClick={() => setPanel(panel === "deductions" ? null : "deductions")}>
 								{contract.deductions ? "Propose new deductions" : "Propose deductions"}
 							</button>
@@ -591,7 +592,7 @@ function TenancyCard({ tenancy: t, contracts, templates }) {
 			<div className="flex flex-col gap-2">
 				<span className="text-[12.5px] font-semibold text-sk-muted">Contracts</span>
 				{contracts.length === 0 && <Empty title="No contract yet">Upload the agreement, then send it to your tenants to sign.</Empty>}
-				{contracts.map((c) => <ContractRow key={c._id} contract={c} depositTotal={t.depositAmount * count} tenancyActive={t.status === "ACTIVE"} />)}
+				{contracts.map((c) => <ContractRow key={c._id} contract={c} depositTotal={t.depositAmount * count} tenancyActive={t.status === "ACTIVE"} moveOut={t.status === "ENDED" || (t.status === "ACTIVE" && !!(t.endAgreedAt || t.noticeGivenAt))} />)}
 				<TenancyActions tenancy={t} contracts={contracts} templates={templates} />
 				<AddContract tenancy={t} />
 			</div>

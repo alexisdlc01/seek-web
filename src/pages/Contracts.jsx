@@ -253,10 +253,10 @@ function MissingContactHint({ error }) {
 		: <> <Link to="/edit-profile" className="font-semibold text-sk-link underline">Open Account</Link></>;
 }
 
-function ContractRow({ contract, depositTotal, tenancyActive, moveOut }) {
+function ContractRow({ contract, depositTotal, tenancyActive, moveOut, ended }) {
 	const qc = useQueryClient();
 	const [panel, setPanel] = useState(null); // "inventory" | "deductions"
-	const inventoryLocked = moveOut || !!contract.deductions;
+	const inventoryLocked = ended || !!contract.deductions;
 	const send = useMutation({
 		mutationFn: () => api.post(`/contracts/${contract._id}/send`),
 		onSuccess: () => qc.invalidateQueries({ queryKey: ["landlord-contracts"] })
@@ -596,7 +596,7 @@ function TenancyCard({ tenancy: t, contracts, templates }) {
 			<div className="flex flex-col gap-2">
 				<span className="text-[12.5px] font-semibold text-sk-muted">Contracts</span>
 				{contracts.length === 0 && <Empty title="No contract yet">Upload the agreement, then send it to your tenants to sign.</Empty>}
-				{contracts.map((c) => <ContractRow key={c._id} contract={c} depositTotal={t.depositAmount * count} tenancyActive={t.status === "ACTIVE"} moveOut={t.status === "ENDED" || (t.status === "ACTIVE" && !!(t.endAgreedAt || t.noticeGivenAt))} />)}
+				{contracts.map((c) => <ContractRow key={c._id} contract={c} depositTotal={t.depositAmount * count} tenancyActive={t.status === "ACTIVE"} ended={t.status === "ENDED"} moveOut={t.status === "ENDED" || (t.status === "ACTIVE" && !!(t.endAgreedAt || t.noticeGivenAt))} />)}
 				<TenancyActions tenancy={t} contracts={contracts} templates={templates} />
 				<AddContract tenancy={t} />
 			</div>

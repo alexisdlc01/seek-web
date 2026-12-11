@@ -488,19 +488,32 @@ const kindLabel = kind => REGISTRATION_KINDS.find(([k]) => k === kind)?.[1] ?? k
 
 const patchMe = async body => (await api.patch("/users/me", body)).data;
 
+const ADDRESS_FIELDS = [
+	["line1", "Address line 1", "address-line1"],
+	["line2", "Address line 2 (optional)", "address-line2"],
+	["town", "Town or city", "address-level2"],
+	["postcode", "Postcode", "postal-code"]
+];
+const addressOf = user => Object.fromEntries(ADDRESS_FIELDS.map(([k]) => [k, user?.postalAddress?.[k] ?? ""]));
+
 function BusinessCard({ user, setUser }) {
 	const [company, setCompany] = useState(user?.companyName ?? "");
 	const [phone, setPhone] = useState(user?.phone ?? "");
+	const [address, setAddress] = useState(() => addressOf(user));
 	const [state, setState] = useState({ saving: false, error: "", saved: false });
-	const dirty = company !== (user?.companyName ?? "") || phone !== (user?.phone ?? "");
+	const addressDirty = ADDRESS_FIELDS.some(([k]) => address[k] !== addressOf(user)[k]);
+	const dirty = company !== (user?.companyName ?? "") || phone !== (user?.phone ?? "") || addressDirty;
 
 	const save = async () => {
 		setState({ saving: true, error: "", saved: false });
 		try {
 			// An empty phone is sent as "" so the backend clears it.
 			const body = { companyName: company.trim(), phone: phone.trim() };
-			await patchMe(body);
-			setUser(prev => ({ ...prev, companyName: body.companyName, phone: body.phone }));
+			// All address fields empty clears it; the API rejects a partial one with a clear message.
+			if (addressDirty) body.postalAddress = Object.values(address).some(v => v.trim()) ? address : null;
+			const saved = await patchMe(body);
+			setUser(prev => ({ ...prev, companyName: body.companyName, phone: body.phone, postalAddress: saved?.postalAddress }));
+			setAddress(addressOf(saved));
 			setState({ saving: false, error: "", saved: true });
 		} catch (e) {
 			setState({ saving: false, error: errMessage(e), saved: false });
@@ -516,8 +529,26 @@ function BusinessCard({ user, setUser }) {
 			</label>
 			<label className="flex flex-col gap-1.5 text-[13px] text-sk-muted">
 				Phone
-				<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+44 7700 900123" className={input} />
+				<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+44 7700 900123" type="tel" autoComplete="tel" className={input} />
 			</label>
+			<fieldset className="flex flex-col gap-3">
+				<legend className="mb-1 text-[13px] font-semibold text-sk-text">Postal address for notices</legend>
+				<span className="text-[13px] leading-snug text-sk-text2">
+					A UK address where tenants can send notices. Seek prints it, with your phone number, on Seek contracts and the deposit's prescribed information. It is never shown on your listings.
+				</span>
+				{ADDRESS_FIELDS.map(([key, label, autoComplete]) => (
+					<label key={key} className="flex flex-col gap-1.5 text-[13px] text-sk-muted">
+						{label}
+						<input
+							value={address[key]}
+							onChange={e => setAddress(prev => ({ ...prev, [key]: e.target.value }))}
+							autoComplete={autoComplete}
+							maxLength={key === "town" ? 60 : key === "postcode" ? 10 : 100}
+							className={input}
+						/>
+					</label>
+				))}
+			</fieldset>
 			{state.error && <span role="alert" className="text-[13px] text-sk-warn">{state.error}</span>}
 			{state.saved && !dirty && <span role="status" className="text-[13px] text-sk-ok">Saved.</span>}
 			<div className="flex justify-end">

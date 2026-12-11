@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, Chip, Empty, ErrorState, Loading, Page, PageHeader, btnSmGhost, btnSmPrimary } from "../components/sk.jsx";
 import { DEPOSIT_SCHEMES, api, engineerLink, errMessage, fmtDate, londonDay, londonToIso, depositRules, fmtDay, gbp, openAttachment } from "../lib/landlord.js";
@@ -377,6 +377,7 @@ function AddContract({ tenancy, label = "Upload a contract" }) {
 }
 
 function TenancyActions({ tenancy: t, contracts, templates }) {
+	const { user } = useContext(UserContext);
 	const qc = useQueryClient();
 	const refresh = () => {
 		qc.invalidateQueries({ queryKey: ["landlord-contracts"] });
@@ -415,7 +416,15 @@ function TenancyActions({ tenancy: t, contracts, templates }) {
 					</span>
 				)}
 			{t.depositReceivedAt && !t.prescribedInfoSentAt && <button type="button" className={btnSmGhost} disabled={prescribed.isPending} onClick={() => prescribed.mutate()}>Prescribed info sent</button>}
-			{err && <span role="alert" className="basis-full text-[12.5px] text-sk-warn">{errMessage(err)}</span>}
+			{err && (
+				<span role="alert" className="basis-full text-[12.5px] text-sk-warn">
+					{errMessage(err)}
+					{/* 409 from POST /contracts/default when the owner has no postal address or phone. */}
+					{err === seek.error && err?.response?.status === 409 && (user?.teamOf
+						? " Ask the account owner to add them."
+						: <> <Link to="/edit-profile" className="font-semibold text-sk-link underline">Open Account</Link></>)}
+				</span>
+			)}
 		</div>
 	);
 }

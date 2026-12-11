@@ -135,7 +135,7 @@ export default function Dashboard() {
 			["Late payments", ov?.latePayments ?? 0],
 			["Late amount", pounds(ov?.lateAmount)],
 			[],
-			["Tenant", "Property", "Amount", "Status", "Fee", "Payout"],
+			["Tenant", "Property", "Amount", "Status", "Fee", "Payout (before Stripe fees)"],
 			...payRows.map(r => [r.tenant?.name, r.property, pounds(r.amount), r.status, pounds(r.fee), pounds(r.payout)])
 		];
 		const blob = new Blob([lines.map(l => l.map(cell).join(",")).join("\n")], { type: "text/csv" });

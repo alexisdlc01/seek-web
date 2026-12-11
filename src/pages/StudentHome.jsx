@@ -388,6 +388,16 @@ export default function StudentHome() {
 		onError: (e) => setNotice({ tone: "warn", text: errMessage(e, "We couldn't accept this tenancy.") })
 	});
 
+	const declineTenancy = useMutation({
+		mutationFn: (id = tid) => api.post(`/tenancies/${id}/decline`),
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: ["student-tenancies"] });
+			setNotice({ tone: "ok", text: "You declined. The tenancy is cancelled and your landlord has been told." });
+		},
+		onError: (e) => setNotice({ tone: "warn", text: errMessage(e, "We couldn't decline this tenancy.") })
+	});
+	const confirmDecline = (id) => window.confirm("Decline this tenancy? It is cancelled for everyone invited, and your landlord is told.") && declineTenancy.mutate(id);
+
 	const sign = useMutation({
 		mutationFn: (id) => api.post(`/contracts/${id}/sign`),
 		onSuccess: () => {
@@ -477,18 +487,28 @@ export default function StudentHome() {
 			{followOn && (
 				<Card title="Your landlord has set up your next tenancy" className="!gap-2.5">
 					<span className="text-sm text-sk-text2">Starts {fmtDay(followOn.startDate)}. Accept to join it; rent for it starts once every tenant has accepted.</span>
-					<button type="button" onClick={() => acceptTenancy.mutate(followOn._id)} disabled={acceptTenancy.isPending} className={`${btnPrimary} self-start disabled:opacity-60`}>
-						{acceptTenancy.isPending ? "Accepting…" : "Accept tenancy"}
-					</button>
+					<div className="flex flex-wrap gap-2">
+						<button type="button" onClick={() => acceptTenancy.mutate(followOn._id)} disabled={acceptTenancy.isPending || declineTenancy.isPending} className={`${btnPrimary} disabled:opacity-60`}>
+							{acceptTenancy.isPending ? "Accepting…" : "Accept tenancy"}
+						</button>
+						<button type="button" onClick={() => confirmDecline(followOn._id)} disabled={acceptTenancy.isPending || declineTenancy.isPending} className={`${btnGhost} disabled:opacity-60`}>
+							{declineTenancy.isPending ? "Declining…" : "Decline"}
+						</button>
+					</div>
 				</Card>
 			)}
 
 			{tenancy.status === "PENDING_ACCEPTANCE" && (tenancy.pendingTenants ?? []).some((t) => idOf(t) === user?._id) && (
 				<Card title="Your landlord has set up this tenancy" className="!gap-2.5">
 					<span className="text-sm text-sk-text2">Accept to join it. Rent and the contract start once every tenant has accepted.</span>
-					<button type="button" onClick={() => acceptTenancy.mutate()} disabled={acceptTenancy.isPending} className={`${btnPrimary} self-start disabled:opacity-60`}>
-						{acceptTenancy.isPending ? "Accepting…" : "Accept tenancy"}
-					</button>
+					<div className="flex flex-wrap gap-2">
+						<button type="button" onClick={() => acceptTenancy.mutate()} disabled={acceptTenancy.isPending || declineTenancy.isPending} className={`${btnPrimary} disabled:opacity-60`}>
+							{acceptTenancy.isPending ? "Accepting…" : "Accept tenancy"}
+						</button>
+						<button type="button" onClick={() => confirmDecline(tid)} disabled={acceptTenancy.isPending || declineTenancy.isPending} className={`${btnGhost} disabled:opacity-60`}>
+							{declineTenancy.isPending ? "Declining…" : "Decline"}
+						</button>
+					</div>
 				</Card>
 			)}
 

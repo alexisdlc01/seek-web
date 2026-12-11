@@ -67,7 +67,7 @@ function usePropertyFacts(prop, tenancies, payRows, canSeeApplicants, tenanciesF
 }
 
 // One property card.
-function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onShare, navigate, canEdit, canSeeApplicants, tenanciesFailed, paymentsFailed }) {
+function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onShare, navigate, canEdit, canSeeApplicants, canSeeTenancies, tenanciesFailed, paymentsFailed }) {
 	const f = usePropertyFacts(prop, tenancies, payRows, canSeeApplicants, tenanciesFailed, paymentsFailed);
 	const perRoom = prop.monthlyRent && prop.numOfPeople ? Math.round(prop.monthlyRent / prop.numOfPeople) : null;
 	const place = [prop.cityTown, (prop.postcodeZIP || "").split(" ")[0]].filter(Boolean).join(" ");
@@ -83,7 +83,7 @@ function PropertyCard({ prop, index, tenancies, payRows, onOpen, onDelete, onSha
 				? { tone: "info", label: `Let · ${f.letNow} of ${prop.numOfPeople}` }
 				: prop.availableUntil && new Date(prop.availableUntil) < new Date()
 					? { tone: "warning", label: "Hidden · available-until date has passed — edit the dates to relist" }
-					: { tone: "success", label: "Taking applications" };
+					: { tone: "success", label: canSeeTenancies ? "Taking applications" : "Live" };
 	const btnPrimary =
 		"flex h-10 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-none bg-sk-accent px-3.5 text-[13px] font-semibold text-sk-on-accent";
 	const btnGhost =
@@ -323,8 +323,8 @@ export default function Listings() {
 
 	const FILTERS = [
 		["all", "All", () => true],
-		["live", "Taking applications", p => p.isVerified && !isLetNow(p)],
-		["let", "Let", p => isLetNow(p)],
+		// Without the TENANCIES scope we can't tell let homes apart.
+		...(canSeeTenancies ? [["live", "Taking applications", p => p.isVerified && !isLetNow(p)], ["let", "Let", p => isLetNow(p)]] : []),
 		["review", "Needs changes or being checked", p => !p.isDraft && !p.isVerified],
 		["draft", "Drafts", p => p.isDraft]
 	];
@@ -400,6 +400,7 @@ export default function Listings() {
 						prop={prop}
 						index={i}
 						tenancies={tenancies}
+						canSeeTenancies={canSeeTenancies}
 						payRows={payRows}
 						onOpen={setCurrentListing}
 						onDelete={confirmDelete}

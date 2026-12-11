@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, ErrorState, Loading, Page, btnSmGhost } from "./sk.jsx";
-import { EMAIL_CONNECTORS_ENABLED, api, errMessage, timeAgo } from "../lib/landlord.js";
+import { EMAIL_CONNECTORS_ENABLED, api, errMessage, refreshSession, timeAgo } from "../lib/landlord.js";
 
 // Shared by the landlord (/connectors) and student (/student/connectors) pages.
 // Live: mailbox connections, import settings and IMAP from /connectors.
@@ -82,6 +82,8 @@ export default function ConnectorsView({ title, intro, scopeLabel, scopeHint, op
 
 	const connectOAuth = (provider) =>
 		run(`connect-${provider}`, async () => {
+			// The 15-minute cookie must outlive the consent screen (callback needs it); a failure here must not block.
+			await refreshSession().catch(() => {});
 			const { data } = await api.get(`/connectors/${provider.toLowerCase()}/auth-url`, {
 				params: { client: "web", returnTo: window.location.pathname }
 			});

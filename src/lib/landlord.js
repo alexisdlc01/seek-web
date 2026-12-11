@@ -54,6 +54,10 @@ axios.interceptors.response.use(undefined, refreshOn401);
 export const depositRules = (nation, monthlyPence, tenancy) => {
 	const scot = nation === "SCOTLAND";
 	const ni = nation === "NORTHERN_IRELAND";
+	const wales = nation === "WALES";
+	// England: 6 weeks when the whole home's annual rent is £50,000 or more. monthlyPence is one tenant's share for a tenancy, the whole home's rent for a listing.
+	const home = tenancy ? monthlyPence * Math.max(1, (tenancy.tenants?.length ?? 0) + (tenancy.pendingTenants?.length ?? 0)) : monthlyPence;
+	const weeks = home * 12 >= 5_000_000 ? 6 : 5;
 	let protectBy = null;
 	if (scot && tenancy?.startDate) {
 		protectBy = new Date(tenancy.startDate);
@@ -63,9 +67,9 @@ export const depositRules = (nation, monthlyPence, tenancy) => {
 		}
 	} else if (!scot && tenancy?.depositReceivedAt) protectBy = new Date(new Date(tenancy.depositReceivedAt).getTime() + (ni ? 28 : 30) * 86400000);
 	return {
-		capPence: scot ? monthlyPence * 2 : ni ? monthlyPence : Math.floor(((monthlyPence * 12) / 52) * 5),
-		capName: scot ? "two months' rent" : ni ? "one month's rent" : "5 weeks' rent",
-		capShort: scot ? "two months" : ni ? "one month" : "five weeks",
+		capPence: wales ? Infinity : scot ? monthlyPence * 2 : ni ? monthlyPence : Math.floor(((monthlyPence * 12) / 52) * weeks),
+		capName: wales ? "no legal maximum" : scot ? "two months' rent" : ni ? "one month's rent" : weeks === 6 ? "6 weeks' rent" : "5 weeks' rent",
+		capShort: wales ? "no legal maximum" : scot ? "two months" : ni ? "one month" : weeks === 6 ? "six weeks" : "five weeks",
 		window: scot ? "30 working days of the tenancy starting" : ni ? "28 days of receiving the deposit" : "30 days of receiving the deposit",
 		protectBy
 	};

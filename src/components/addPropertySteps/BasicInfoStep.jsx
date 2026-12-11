@@ -579,7 +579,7 @@ const BasicInfoStep = ({
 					/>
 					{extras.nation === "ENGLAND" && (
 						<p className="text-xs mt-1 listing-flow-text-muted">
-							England: monthly rent only, deposit capped at 5 weeks.
+							England: monthly rent only, deposit capped at 5 weeks (6 if the annual rent is £50,000 or more).
 						</p>
 					)}
 				</div>

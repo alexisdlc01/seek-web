@@ -244,6 +244,15 @@ function DeductionsForm({ contract, depositTotal, onDone }) {
 const TENANCY_STATUS = { ACTIVE: ["ok", "Active"], PENDING_ACCEPTANCE: ["warn", "Waiting for tenants"] };
 const DEDUCTION_TONE = { PROPOSED: "warn", ACCEPTED: "ok", DISPUTED: "warn" };
 
+// 409 from creating, sending or reminding a Seek contract while the owner has no postal address or phone (the other send 409 is a tenancy not yet accepted).
+function MissingContactHint({ error }) {
+	const { user } = useContext(UserContext);
+	if (error?.response?.status !== 409 || !errMessage(error).includes("postal address")) return null;
+	return user?.teamOf
+		? " Ask the account owner to add them."
+		: <> <Link to="/edit-profile" className="font-semibold text-sk-link underline">Open Account</Link></>;
+}
+
 function ContractRow({ contract, depositTotal, tenancyActive }) {
 	const qc = useQueryClient();
 	const [panel, setPanel] = useState(null); // "inventory" | "deductions"
@@ -270,8 +279,8 @@ function ContractRow({ contract, depositTotal, tenancyActive }) {
 							? `Sent ${fmtDay(contract.sentAt)} · ${contract.signatures.length} of ${total} signed`
 							: `Added ${fmtDay(contract.createdAt)}`}
 				</span>
-				{send.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(send.error)}</span>}
-				{remind.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(remind.error)}</span>}
+				{send.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(send.error)}<MissingContactHint error={send.error} /></span>}
+				{remind.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(remind.error)}<MissingContactHint error={remind.error} /></span>}
 				{remind.isSuccess && <span role="status" className="text-[12.5px] text-sk-ok">Reminder sent to tenants who haven't signed.</span>}
 			</div>
 			<div className="flex items-center gap-2">
@@ -378,7 +387,6 @@ function AddContract({ tenancy, label = "Upload a contract" }) {
 }
 
 function TenancyActions({ tenancy: t, contracts, templates }) {
-	const { user } = useContext(UserContext);
 	const qc = useQueryClient();
 	const refresh = () => {
 		qc.invalidateQueries({ queryKey: ["landlord-contracts"] });
@@ -420,10 +428,7 @@ function TenancyActions({ tenancy: t, contracts, templates }) {
 			{err && (
 				<span role="alert" className="basis-full text-[12.5px] text-sk-warn">
 					{errMessage(err)}
-					{/* 409 from POST /contracts/default when the owner has no postal address or phone. */}
-					{err === seek.error && err?.response?.status === 409 && (user?.teamOf
-						? " Ask the account owner to add them."
-						: <> <Link to="/edit-profile" className="font-semibold text-sk-link underline">Open Account</Link></>)}
+					{err === seek.error && <MissingContactHint error={err} />}
 				</span>
 			)}
 		</div>

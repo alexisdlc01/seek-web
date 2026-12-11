@@ -64,7 +64,7 @@ export default function ResetPasswordPassword() {
 			});
 			setDone(true);
 		} catch (err) {
-			showError("Failed", "Password reset link invalid or expired.");
+			showError("Failed", err.response?.status === 429 ? "Too many attempts. Wait a few minutes and try again." : err.response?.data?.message || "Password reset link invalid or expired.");
 		}
 	};
 

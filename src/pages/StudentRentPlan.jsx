@@ -144,11 +144,20 @@ export default function StudentRentPlan() {
 	// Switching to a plan paid ahead needs the tenant's explicit consent, recorded by the backend.
 	const needsConsent = !!form && form.frequency !== "MONTHLY" && form.frequency !== (data?.plan?.frequency ?? "MONTHLY");
 	const history = (paidQ.data ?? []).filter((p) => p.status === "PAID" && String(p.tenancy?._id ?? p.tenancy) === String(tid)).sort((a, b) => new Date(b.paidAt) - new Date(a.paidAt));
+	// Arrears of another tenancy (e.g. one that has ended) stay payable: point to its rent page.
+	const arrears = (paidQ.data ?? []).find((p) => p.tenancy && String(p.tenancy._id ?? p.tenancy) !== String(tid) && (["LATE", "FAILED"].includes(p.status) || (p.lateFlaggedAt && !p.lateResolvedAt && ["SCHEDULED", "PENDING"].includes(p.status))));
+	const arrearsPlace = arrears?.tenancy?.listing?.propertyTitle || arrears?.tenancy?.listing?.streetAddress || "another home";
 
 	return (
 		<Page className="!gap-[22px]">
 			<PageHeader eyebrow={<Link to={`/student/home${tq}`} className="text-sk-link no-underline">← My home</Link>} title="Rent plan" />
 			<Notice notice={notice} />
+			{arrears && (
+				<div role="status" className="rounded-xl bg-sk-warn-bg p-3 text-sm text-sk-warn">
+					You have unpaid rent of {gbp(arrears.amount)} for {arrearsPlace}.{" "}
+					<Link to={`/student/home/rent?tenancy=${encodeURIComponent(String(arrears.tenancy._id ?? arrears.tenancy))}`} className="font-semibold text-sk-warn underline">Open its rent page</Link>
+				</div>
+			)}
 
 			<div className="flex flex-wrap items-start gap-6">
 				<div className="flex min-w-0 flex-[1.4_1_480px] flex-col gap-4">

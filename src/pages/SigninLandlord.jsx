@@ -120,6 +120,16 @@ export default function SignInLandlord() {
 						This email belongs to a student account. Use a different email for a landlord account.
 					</p>
 				)}
+				{params.get("error") === "google" && (
+					<p role="alert" className="text-center text-sm text-red-600">
+						Google sign-in didn&rsquo;t finish. Try again.
+					</p>
+				)}
+				{params.get("error") === "suspended" && (
+					<p role="alert" className="text-center text-sm text-red-600">
+						This account is suspended. Contact support.
+					</p>
+				)}
 
 				<FloatLabel className="mt-5">
 					<InputText

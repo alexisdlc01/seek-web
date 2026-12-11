@@ -173,7 +173,7 @@ function BankTransferForm({ tenancy }) {
 
 const INVENTORY_START = { room: "", item: "", condition: "" };
 
-function InventoryForm({ contract, onDone }) {
+function InventoryForm({ contract, onDone, readOnly }) {
 	const qc = useQueryClient();
 	const [rows, setRows] = useState(contract.inventory?.items?.length ? contract.inventory.items.map(({ room, item, condition, photoUrls }) => ({ room, item, condition, photoUrls })) : [{ ...INVENTORY_START }]);
 	const save = useMutation({
@@ -189,16 +189,16 @@ function InventoryForm({ contract, onDone }) {
 		<form className="flex flex-col gap-2 rounded-xl bg-sk-card2 p-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
 			{rows.map((r, i) => (
 				<div key={i} className="flex flex-wrap gap-2">
-					<input aria-label="Room" placeholder="Room" value={r.room} onChange={(e) => set(i, "room", e.target.value)} className={input} />
-					<input aria-label="Item" placeholder="Item" value={r.item} onChange={(e) => set(i, "item", e.target.value)} className={input} />
-					<input aria-label="Condition" placeholder="Condition" value={r.condition} onChange={(e) => set(i, "condition", e.target.value)} className={input} />
+					<input aria-label="Room" placeholder="Room" readOnly={readOnly} value={r.room} onChange={(e) => set(i, "room", e.target.value)} className={input} />
+					<input aria-label="Item" placeholder="Item" readOnly={readOnly} value={r.item} onChange={(e) => set(i, "item", e.target.value)} className={input} />
+					<input aria-label="Condition" placeholder="Condition" readOnly={readOnly} value={r.condition} onChange={(e) => set(i, "condition", e.target.value)} className={input} />
 				</div>
 			))}
 			{save.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(save.error)}</span>}
 			<div className="flex gap-2">
-				<button type="button" className={btnSmGhost} onClick={() => setRows((cur) => [...cur, { ...INVENTORY_START }])}>Add item</button>
-				<button type="submit" className={btnSmPrimary} disabled={save.isPending || !rows.some((r) => r.room.trim() && r.item.trim() && r.condition.trim())}>{save.isPending ? "Saving…" : "Save inventory"}</button>
-				<button type="button" className={btnSmGhost} onClick={onDone}>Cancel</button>
+				{!readOnly && <button type="button" className={btnSmGhost} onClick={() => setRows((cur) => [...cur, { ...INVENTORY_START }])}>Add item</button>}
+				{!readOnly && <button type="submit" className={btnSmPrimary} disabled={save.isPending || !rows.some((r) => r.room.trim() && r.item.trim() && r.condition.trim())}>{save.isPending ? "Saving…" : "Save inventory"}</button>}
+				<button type="button" className={btnSmGhost} onClick={onDone}>{readOnly ? "Close" : "Cancel"}</button>
 			</div>
 		</form>
 	);
@@ -256,6 +256,7 @@ function MissingContactHint({ error }) {
 function ContractRow({ contract, depositTotal, tenancyActive, moveOut }) {
 	const qc = useQueryClient();
 	const [panel, setPanel] = useState(null); // "inventory" | "deductions"
+	const inventoryLocked = moveOut || !!contract.deductions;
 	const send = useMutation({
 		mutationFn: () => api.post(`/contracts/${contract._id}/send`),
 		onSuccess: () => qc.invalidateQueries({ queryKey: ["landlord-contracts"] })
@@ -308,7 +309,10 @@ function ContractRow({ contract, depositTotal, tenancyActive, moveOut }) {
 				<div className="flex basis-full flex-col gap-2">
 					<div className="flex flex-wrap items-center gap-2 text-[12.5px] text-sk-text2">
 						<span>{contract.inventory?.items?.length ? `Inventory: ${contract.inventory.items.length} items recorded` : "No check-in inventory yet"}</span>
-						<button type="button" className={btnSmGhost} onClick={() => setPanel(panel === "inventory" ? null : "inventory")}>{contract.inventory?.items?.length ? "Edit inventory" : "Record inventory"}</button>
+						{/* Same rule as the API: the check-in inventory is the deposit evidence, so it locks at move-out or once deductions exist. */}
+						{(!inventoryLocked || contract.inventory?.items?.length > 0) && (
+							<button type="button" className={btnSmGhost} onClick={() => setPanel(panel === "inventory" ? null : "inventory")}>{inventoryLocked ? "View inventory" : contract.inventory?.items?.length ? "Edit inventory" : "Record inventory"}</button>
+						)}
 						{contract.deductions && (
 							<Chip tone={DEDUCTION_TONE[contract.deductions.status]}>
 								Deductions {gbp(contract.deductions.total)} · {contract.deductions.status.toLowerCase()}
@@ -322,7 +326,7 @@ function ContractRow({ contract, depositTotal, tenancyActive, moveOut }) {
 							</button>
 						)}
 					</div>
-					{panel === "inventory" && <InventoryForm contract={contract} onDone={() => setPanel(null)} />}
+					{panel === "inventory" && <InventoryForm contract={contract} readOnly={inventoryLocked} onDone={() => setPanel(null)} />}
 					{panel === "deductions" && <DeductionsForm contract={contract} depositTotal={depositTotal} onDone={() => setPanel(null)} />}
 				</div>
 			)}

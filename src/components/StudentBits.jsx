@@ -92,16 +92,19 @@ export function AdviceCard({ topic, tenancyId = undefined, applicationId = undef
 /** Accessible modal: closes on Escape or backdrop click, focuses the dialog. */
 export function Modal({ title, onClose, children, wide = false }) {
 	const ref = useRef(null);
+	// Parents pass inline onClose: keep it in a ref so the focus effect runs once per open.
+	const closeRef = useRef(onClose);
+	closeRef.current = onClose;
 	useEffect(() => {
 		const prev = document.activeElement;
 		ref.current?.focus();
-		const onKey = (e) => e.key === "Escape" && onClose();
+		const onKey = (e) => e.key === "Escape" && closeRef.current();
 		window.addEventListener("keydown", onKey);
 		return () => {
 			window.removeEventListener("keydown", onKey);
 			if (prev instanceof HTMLElement) prev.focus();
 		};
-	}, [onClose]);
+	}, []);
 
 	// Portal: a sticky ancestor (sidebar) traps z-index, so render at body level.
 	return createPortal(

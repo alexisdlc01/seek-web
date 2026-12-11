@@ -126,6 +126,8 @@ export default function Dashboard() {
 	// Month CSV: the KPIs, then one line per payment (/payments/landlord rows).
 	const exportCsv = () => {
 		const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+		// Tenant-controlled text: a leading = + - @ tab or CR would run as a spreadsheet formula.
+		const text = (v: unknown) => (/^[=+\-@\t\r]/.test(String(v ?? "")) ? `'${v}` : v);
 		const pounds = (p: number | null | undefined) => ((p ?? 0) / 100).toFixed(2);
 		const m = currentMonth();
 		const lines: unknown[][] = [
@@ -136,7 +138,7 @@ export default function Dashboard() {
 			["Late amount", pounds(ov?.lateAmount)],
 			[],
 			["Tenant", "Property", "Amount", "Status", "Fee", "Payout (before Stripe fees)"],
-			...payRows.map(r => [r.tenant?.name, r.property, pounds(r.amount), r.status, pounds(r.fee), pounds(r.payout)])
+			...payRows.map(r => [text(r.tenant?.name), text(r.property), pounds(r.amount), r.status, pounds(r.fee), pounds(r.payout)])
 		];
 		const blob = new Blob([lines.map(l => l.map(cell).join(",")).join("\n")], { type: "text/csv" });
 		const a = document.createElement("a");

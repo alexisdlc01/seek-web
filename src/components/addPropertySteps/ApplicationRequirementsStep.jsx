@@ -53,7 +53,7 @@ const ApplicationRequirements = ({
 	const monthlyOnly = nation !== "SCOTLAND";
 	// Holding deposit max one week, security deposit max five weeks.
 	const weekly = perRoomRent ? Math.floor((perRoomRent * 12) / 52) : 0;
-	const depositCap = perRoomRent ? (nation === "SCOTLAND" ? perRoomRent * 2 : nation === "NORTHERN_IRELAND" ? perRoomRent : Math.floor(((perRoomRent * 12) / 52) * 5)) : 0; // same as backend compliance.ts
+	const depositCap = perRoomRent && nation !== "WALES" ? (nation === "SCOTLAND" ? perRoomRent * 2 : nation === "NORTHERN_IRELAND" ? perRoomRent : Math.floor(((perRoomRent * 12) / 52) * (rent * 12 >= 50000 ? 6 : 5))) : 0; // same as backend compliance.ts
 	const plans = monthlyOnly ? ["MONTHLY"] : paymentPlans?.length ? paymentPlans : ["MONTHLY"];
 	const togglePlan = plan => {
 		if (plan === "MONTHLY") return;
@@ -385,7 +385,7 @@ const ApplicationRequirements = ({
 								max={depositCap || undefined}
 							/>
 							<span className="text-xs text-sk-muted">
-								Max {nation === "SCOTLAND" ? "two months" : nation === "NORTHERN_IRELAND" ? "one month" : "five weeks"}{depositCap ? ` (${"£" + depositCap.toLocaleString("en-GB")})` : ""}. You protect it in a government-approved scheme.
+								{nation === "WALES" ? "" : "Max "}{nation === "SCOTLAND" ? "two months" : nation === "NORTHERN_IRELAND" ? "one month" : nation === "WALES" ? "no legal maximum" : rent * 12 >= 50000 ? "six weeks" : "five weeks"}{depositCap ? ` (${"£" + depositCap.toLocaleString("en-GB")})` : ""}. You protect it in a government-approved scheme.
 							</span>
 						</div>
 					</div>

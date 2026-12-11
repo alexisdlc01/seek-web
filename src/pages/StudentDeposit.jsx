@@ -145,8 +145,8 @@ export default function StudentDeposit() {
 						<Row label="Scheme">{scheme?.label ?? tenancy.depositScheme ?? "Not given yet"}</Row>
 						<Row label="Reference">{tenancy.depositReference ?? "—"}</Row>
 						<Row label="Protected on">{tenancy.depositProtectedAt ? fmtDate(tenancy.depositProtectedAt) : protectBy ? `Due by ${fmtDate(protectBy)}` : "—"}</Row>
-						<Row label={`Legal maximum (${rules.capName})`}>
-							<span className={overCap ? "text-sk-warn" : "text-sk-ok"}>{gbp(cap)} {overCap ? "· yours is above it" : "· yours is within it"}</span>
+						<Row label={cap === Infinity ? "Legal maximum" : `Legal maximum (${rules.capName})`}>
+							{cap === Infinity ? <span>None in Wales</span> : <span className={overCap ? "text-sk-warn" : "text-sk-ok"}>{gbp(cap)} {overCap ? "· yours is above it" : "· yours is within it"}</span>}
 						</Row>
 						{!tenancy.depositProtectedAt && protectBy && protectBy < new Date() && (
 							<div role="alert" className="rounded-xl bg-sk-warn-bg p-3 text-[13px] text-sk-warn">

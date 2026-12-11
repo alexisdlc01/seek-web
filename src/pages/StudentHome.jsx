@@ -181,10 +181,12 @@ function ApplicationRow({ a, holding, setNotice }) {
 	return (
 		<div className="flex flex-col gap-1.5 border-b border-sk-hair pb-2.5 last:border-none last:pb-0">
 			<span className="text-sm font-semibold">{l.propertyTitle ?? "Home"}</span>
-			<span className={`text-[13px] ${STAGE[a.stage]?.tone ?? "text-sk-muted"}`}>
-				{qualified
-					? `Qualified${a.queueSize > 1 ? ` · one of ${a.queueSize} qualified households` : ""}`
-					: (STAGE[a.stage]?.text ?? a.stage)}
+			<span className={`text-[13px] ${a.tenancyEnded ? "text-sk-muted" : STAGE[a.stage]?.tone ?? "text-sk-muted"}`}>
+				{a.tenancyEnded
+					? "Tenancy ended"
+					: qualified
+						? `Qualified${a.queueSize > 1 ? ` · one of ${a.queueSize} qualified households` : ""}`
+						: (STAGE[a.stage]?.text ?? a.stage)}
 				{a.viewingAt ? ` · viewing ${slotText(a.viewingAt)}` : ""}
 			</span>
 			{["NOT_SENT", "SENT", "VIEWED"].includes(a.stage) && needed > 1 && (

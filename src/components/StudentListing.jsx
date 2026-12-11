@@ -134,8 +134,8 @@ export function ApplyModal({ id, onClose }) {
 	const l = listingQ.data;
 	const p = passportQ.data;
 	const found = (appsQ.data ?? []).find((a) => (a.listing?._id ?? a.listing) === id);
-	// A rejected or withdrawn application is history: the student can apply again with a fresh one.
-	const closed = ["REJECTED", "WITHDRAWN"].includes(found?.stage) ? found : null;
+	// A rejected or withdrawn application, or one whose tenancy has ended, is history: the student can apply again with a fresh one.
+	const closed = ["REJECTED", "WITHDRAWN"].includes(found?.stage) || found?.tenancyEnded === true ? found : null;
 	const existing = closed ? undefined : found;
 	const blockedUntil = reapplyDate(closed);
 	const alreadySent = existing && existing.stage !== "NOT_SENT";
@@ -262,7 +262,7 @@ export function ApplyModal({ id, onClose }) {
 
 					{closed && !send.isSuccess && (
 						<p className="text-[13px] text-sk-text2">
-							{closed.stage === "WITHDRAWN" ? "You turned down an earlier offer for this home." : "Your last application for this home wasn't successful."}{" "}
+							{closed.tenancyEnded ? "Your tenancy for this home has ended." : closed.stage === "WITHDRAWN" ? "You turned down an earlier offer for this home." : "Your last application for this home wasn't successful."}{" "}
 							{blockedUntil
 								? `You can apply again from ${blockedUntil.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })}.`
 								: "You can apply again."}

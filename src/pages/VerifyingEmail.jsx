@@ -12,6 +12,8 @@ export default function VerifyingEmail() {
 	const navigate = useNavigate();
 	const { setUser } = useContext(UserContext);
 	const [failed, setFailed] = useState(false);
+	// 409: link opened outside the signup browser; the backend emailed a set-password link instead.
+	const [notice, setNotice] = useState("");
 
 	useEffect(() => {
 		(async () => {
@@ -58,6 +60,7 @@ export default function VerifyingEmail() {
 						"email verification with the backend failed",
 						err
 					);
+					if (err.response?.status === 409) setNotice(err.response.data?.message || "");
 					setFailed(true);
 				}
 			}
@@ -68,8 +71,8 @@ export default function VerifyingEmail() {
 		<div className="min-h-screen flex items-center justify-center bg-sk-bg text-sk-text">
 			{failed ? (
 				<div className="text-center space-y-3 px-4">
-					<h1 className="text-2xl font-bold">We could not verify your email</h1>
-					<p className="text-sk-text2">This link is invalid, expired or already used.</p>
+					<h1 className="text-2xl font-bold">{notice ? "Check your inbox" : "We could not verify your email"}</h1>
+					<p className="text-sk-text2">{notice || "This link is invalid, expired or already used."}</p>
 					<p>
 						<Link to="/signin/student" className="underline text-sk-link">Sign in as a student</Link>
 						{" · "}

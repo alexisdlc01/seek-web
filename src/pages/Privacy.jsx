@@ -16,7 +16,7 @@ export default function PrivacyPolicy() {
 			<div className="mx-auto max-w-3xl space-y-8">
 				<h1 className="text-3xl font-bold text-[var(--primary-color)] md:text-4xl">Privacy Policy</h1>
 				<p className="text-[var(--text-color-secondary)]">
-					Last updated: 3 December 2026
+					Last updated: 11 December 2026
 					<br />
 					Seek IT Ltd, company number SC846673, incorporated in Scotland, United Kingdom
 				</p>
@@ -55,7 +55,9 @@ export default function PrivacyPolicy() {
 						<ul className="list-disc space-y-1 pl-6">
 							<li>Stripe for card payments, deposits and landlord payouts. Stripe may act independently for identity checks and fraud prevention.</li>
 							<li>Google Gmail API, Microsoft and relevant IMAP mailbox providers for mailbox connections.</li>
-							<li>Google Firebase for app notifications and, where enabled, analytics and crash reporting.</li>
+							<li>Google Firebase for app notifications on Android and, where enabled, analytics and crash reporting.</li>
+							<li>Expo (push notification service), which passes app notifications to Google Firebase on Android and Apple Push Notification service on iOS. Expo receives the notification title and text, and your device token.</li>
+							<li>Google Maps Platform (Geocoding API) to place a listing on the map. It receives the listing address entered by the landlord.</li>
 							<li>Google (Gemini API) and Anthropic (Claude API) to provide AI features such as home search, advice and suggested replies. They process the text needed for each request and do not use it to train their general models.</li>
 							<li>Render for application hosting, AWS S3 for private file storage, and our email provider for service emails.</li>
 							<li>Students, household members, landlords or agents where sharing is necessary for an application or tenancy.</li>

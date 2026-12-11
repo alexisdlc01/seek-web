@@ -156,7 +156,7 @@ export default function Rent() {
 							className="[&>span:nth-child(2)]:text-sk-warn"
 						/>
 						<div className="flex flex-col gap-1.5 rounded-2xl bg-sk-card2 p-[18px]">
-							<span className="text-[13px] text-sk-muted">Payout for {monthLabel(month).split(" ")[0]}</span>
+							<span className="text-[13px] text-sk-muted">Card payments for {monthLabel(month).split(" ")[0]} · before Stripe fees</span>
 							<span className="font-display text-[28px] font-semibold">{gbp(d.payouts)}</span>
 							{d.payoutsPaused ? (
 								<span role="status" className="rounded-lg bg-sk-warn-bg px-2.5 py-2 text-[12.5px] font-semibold text-sk-warn">
@@ -205,7 +205,7 @@ export default function Rent() {
 											</td>
 											<td>{r.autopay === true ? "Autopay" : r.autopay === false ? "Reminder" : "-"}</td>
 											<td className="font-semibold">{periodText(r)}{r.reference && <><br /><span className="font-mono text-[12px] font-normal text-sk-muted">Ref {r.reference}</span></>}{r.holdingDepositCredit > 0 && <><br /><span className="text-[12.5px] font-normal text-sk-ok">Holding deposit {gbp(r.holdingDepositCredit)} applied to first rent</span></>}</td>
-											<td><Chip tone={st.tone}>{st.label}</Chip>{r.refundDue && <Chip tone="warn" className="ml-1.5">Refund due (7 days)</Chip>}
+											<td><Chip tone={st.tone}>{st.label}</Chip>{r.refundFailed ? <Chip tone="warn" className="ml-1.5">Refund failed — refund {gbp(r.refundAmount || r.amount)} yourself</Chip> : r.refundDue && <Chip tone="warn" className="ml-1.5">Refund due (7 days)</Chip>}
 												{flagged && <Chip tone="warn" className="ml-1.5">Late · reminders on</Chip>}
 												{flagged && r.lateEscalatedAt && <Chip tone="accent" className="ml-1.5">Seek stepped in</Chip>}
 												{disputed && (

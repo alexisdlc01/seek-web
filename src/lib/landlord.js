@@ -174,8 +174,13 @@ export const DEPOSIT_SCHEMES = [
 	{ label: "mydeposits", value: "MYDEPOSITS" },
 	{ label: "SafeDeposits Scotland", value: "SAFEDEPOSITS_SCOTLAND" },
 	{ label: "Letting Protection Service Scotland", value: "LPS_SCOTLAND" },
-	{ label: "mydeposits Scotland", value: "MYDEPOSITS_SCOTLAND" }
+	{ label: "mydeposits Scotland", value: "MYDEPOSITS_SCOTLAND" },
+	{ label: "TDS Northern Ireland", value: "TDS_NORTHERN_IRELAND" },
+	{ label: "mydeposits Northern Ireland", value: "MYDEPOSITS_NORTHERN_IRELAND" },
+	{ label: "Letting Protection Service Northern Ireland", value: "LPS_NORTHERN_IRELAND" }
 ];
+// Same split as the backend's schemesForNation.
+export const schemesFor = nation => DEPOSIT_SCHEMES.filter(s => (s.value.endsWith("_SCOTLAND") ? "SCOTLAND" : s.value.endsWith("_NORTHERN_IRELAND") ? "NORTHERN_IRELAND" : "") === (nation === "SCOTLAND" || nation === "NORTHERN_IRELAND" ? nation : ""));
 
 export const greeting = () => {
 	const h = new Date().getHours();

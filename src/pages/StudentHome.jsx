@@ -5,7 +5,7 @@ import UserContext from "../context/UserContext.jsx";
 import { Card, Chip, ErrorState, Loading, Page, PageHeader, btnGhost, btnPrimary } from "../components/sk.jsx";
 import { MAX_REPAIR_PHOTOS, PHOTO_ACCEPT, RepairPhotoThumbs, uploadRepairPhoto } from "../components/RepairPhotos.jsx";
 import { AdviceCard, Modal, Notice, PayNowButton, useCheckoutReturn } from "../components/StudentBits.jsx";
-import { DEPOSIT_SCHEMES, api, errMessage, fmtDate, fmtDay, gbp, greeting, londonToIso, openFile } from "../lib/landlord.js";
+import { DEPOSIT_SCHEMES, api, errMessage, fmtDate, fmtDay, gbp, greeting, londonDay as isoDay, londonToIso, openFile } from "../lib/landlord.js";
 import { PLAN_LABEL, idOf, useMyApplications, useMyTenancy, useTenancyQs } from "../lib/student.js";
 import DateField from "../components/DateField.jsx";
 
@@ -340,7 +340,9 @@ function EndProposal({ tenancy, userId, onDeclined }) {
 				If everyone in your household accepts, the tenancy ends for all of you at midnight at the start of that day, and rent after it is cancelled. Nothing changes unless you all accept. {accepted.length} of {tenancy.tenants?.length ?? 0} accepted.
 			</span>
 			{failed && <div role="alert" className="rounded-xl bg-sk-warn-bg p-3 text-sm text-sk-warn">{errMessage(failed, "We couldn't send your answer.")}</div>}
-			{mine ? (
+			{tenancy.listing?.nation === "SCOTLAND" && isoDay() < isoDay(tenancy.startDate) ? (
+				<span className="text-[12.5px] text-sk-muted">You can answer once your tenancy has started.</span>
+			) : mine ? (
 				<span className="text-[12.5px] text-sk-muted">You accepted. Waiting for your housemates.</span>
 			) : (
 				<div className="flex flex-wrap gap-2">
@@ -654,7 +656,7 @@ export default function StudentHome() {
 						) : tenancy.periodic === false && l.nation === "NORTHERN_IRELAND" ? (
 							<span className="text-sm text-sk-text2">Your fixed term ends on {londonDay(tenancy.endDate)}.</span>
 						) : (
-							tenancy.status === "ACTIVE" && <button type="button" onClick={() => setLeaving(true)} className={`${btnGhost} self-start`}>Give notice</button>
+							tenancy.status === "ACTIVE" && isoDay() >= isoDay(tenancy.startDate) && <button type="button" onClick={() => setLeaving(true)} className={`${btnGhost} self-start`}>Give notice</button>
 						)}
 					</Card>}
 				</div>

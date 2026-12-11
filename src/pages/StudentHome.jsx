@@ -400,6 +400,7 @@ export default function StudentHome() {
 	});
 	const confirmDecline = (id) => window.confirm("Decline this tenancy? It is cancelled for everyone invited, and your landlord is told.") && declineTenancy.mutate(id);
 
+	const [signing, setSigning] = useState(null);
 	const sign = useMutation({
 		mutationFn: (id) => api.post(`/contracts/${id}/sign`),
 		onSuccess: () => {
@@ -571,11 +572,23 @@ export default function StudentHome() {
 											: `Sent ${fmtDate(c.sentAt)} · signed by ${(c.signatures ?? []).filter((s) => s.signedAt).length} of ${tenancy.tenants?.length ?? 0}`}
 									</span>
 								</div>
-								{c.status === "SENT" && !signedByMe(c) && (
-									<button type="button" onClick={() => sign.mutate(c._id)} disabled={sign.isPending} className="h-9 cursor-pointer rounded-[10px] border-none bg-sk-accent px-3 text-[13px] font-semibold text-sk-on-accent disabled:opacity-60">
+								{c.status === "SENT" && !signedByMe(c) && (signing === c._id ? (
+									<div className="flex flex-col gap-2">
+										<span className="text-[12.5px] text-sk-muted">Signing is your agreement to the terms in this document. Read it first.</span>
+										<div className="flex gap-2">
+											<button type="button" onClick={() => setSigning(null)} className="h-9 cursor-pointer rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text">
+												Cancel
+											</button>
+											<button type="button" onClick={() => { sign.mutate(c._id); setSigning(null); }} disabled={sign.isPending} className="h-9 cursor-pointer rounded-[10px] border-none bg-sk-accent px-3 text-[13px] font-semibold text-sk-on-accent disabled:opacity-60">
+												Confirm and sign
+											</button>
+										</div>
+									</div>
+								) : (
+									<button type="button" onClick={() => setSigning(c._id)} disabled={sign.isPending} className="h-9 cursor-pointer rounded-[10px] border-none bg-sk-accent px-3 text-[13px] font-semibold text-sk-on-accent disabled:opacity-60">
 										Sign
 									</button>
-								)}
+								))}
 								{(c.url || c.key) && (
 									<button type="button" onClick={() => openFile(c)} className="flex h-9 cursor-pointer items-center rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text no-underline">
 										Open

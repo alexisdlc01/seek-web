@@ -330,7 +330,10 @@ export default function ChatPage() {
 			void queryClient.invalidateQueries({ queryKey: ["shares"] });
 			toast.current?.show({
 				severity: "success",
-				summary: "Application deleted",
+				summary:
+					application.stage === "OFFERED"
+						? "You turned the offer down"
+						: "Application deleted",
 				life: 3000
 			});
 		} catch (error) {
@@ -763,6 +766,7 @@ function ChatStatusDialog({
 	const [deleting, setDeleting] = useState(false);
 	const stage = application ? STAGE_INFO[application.stage] : undefined;
 	const isOwner = !!application && application.owner === currentUser?._id;
+	const offered = application?.stage === "OFFERED";
 	const canLeave =
 		!!application &&
 		!isOwner &&
@@ -838,11 +842,13 @@ function ChatStatusDialog({
 					</button>
 				)}
 
-				{isOwner && application?.stage !== "REJECTED" && application?.stage !== "WITHDRAWN" &&
+				{isOwner && ["NOT_SENT", "SENT", "VIEWED", "OFFERED"].includes(application.stage) &&
 					(confirming ? (
 						<div className="flex flex-col gap-3 rounded-lg p-3 border border-red-500/60">
 							<p className="text-sm">
-								Delete this application? This can't be undone.
+								{offered
+									? "The offer is withdrawn for your whole household. This can't be undone."
+									: "Delete this application? This can't be undone."}
 							</p>
 							<div className="flex justify-end gap-2">
 								<button type="button" onClick={() => setConfirming(false)} className={btnSmGhost}>
@@ -854,13 +860,13 @@ function ChatStatusDialog({
 									onClick={() => void handleDelete()}
 									className={`${btnSmGhost} !border-sk-danger-border !text-sk-danger disabled:opacity-50`}
 								>
-									{deleting ? "Deleting…" : "Delete"}
+									{deleting ? "Please wait…" : offered ? "Turn down" : "Delete"}
 								</button>
 							</div>
 						</div>
 					) : (
 						<button type="button" onClick={() => setConfirming(true)} className={`${btnSmGhost} self-start gap-2 !border-sk-danger-border !text-sk-danger`}>
-							<i className="pi pi-trash" aria-hidden="true" /> Delete application
+							<i className="pi pi-trash" aria-hidden="true" /> {offered ? "Turn down the offer" : "Delete application"}
 						</button>
 					))}
 			</div>

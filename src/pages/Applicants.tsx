@@ -31,6 +31,7 @@ type Application = {
 	listing?: string | { _id?: string };
 	readiness?: number;
 	qualified?: boolean;
+	tenancyEnded?: boolean;
 	viewingAt?: string | null;
 	holdingDeposit?: number | null;
 	offerExpiresAt?: string | null;
@@ -55,13 +56,15 @@ const COLUMNS: { key: ColumnKey; label: string; empty: string }[] = [
 	{ key: "QUALIFIED", label: "Qualified", empty: "Households whose passports are all complete appear here. You choose who gets the offer." },
 	{ key: "VIEWED", label: "Viewed", empty: "Households move here after their viewing. Make the offer in one click." },
 	{ key: "OFFER", label: "Offer and hold", empty: "Holding deposit collected (max one week). The household accepts before the offer expires." },
-	{ key: "SIGNED", label: "Signed", empty: "Contract emailed to all and filed in their app. Deposit registration starts." }
+	{ key: "SIGNED", label: "Accepted", empty: "Households who accepted the offer. Their tenancy is set up; contracts and deposit registration follow." }
 ];
 
 // Where an application sits on the board. Rejected ones are off the board.
-function columnOf(a: Application, signed: Set<string>): ColumnKey | null {
+function columnOf(a: Application): ColumnKey | null {
+	if ((a.stage === "SIGNED" || a.stage === "ACCEPTED") && a.tenancyEnded) return null;
 	if (a.stage === "SIGNED") return "SIGNED";
-	if (a.stage === "ACCEPTED") return signed.has(a._id) ? "SIGNED" : "OFFER";
+	// Accepted: the tenancy is set up, so it is no longer an open offer.
+	if (a.stage === "ACCEPTED") return "SIGNED";
 	if (a.stage === "OFFERED") return "OFFER";
 	if (a.stage === "VIEWED" && (!a.viewingAt || new Date(a.viewingAt).getTime() <= Date.now())) return "VIEWED";
 	if (a.stage !== "SENT" && a.stage !== "VIEWED") return null;
@@ -75,7 +78,6 @@ export default function Applicants() {
 	const { listings, loaded, loadError: listingsError, reload } = useContext(ListingsContext)!;
 	const { user } = useContext(UserContext);
 	const canAct = !user?.teamOf || user.teamOf.scopes?.includes("APPLICATIONS");
-	const canSeeTenancies = !user?.teamOf || user.teamOf.scopes?.includes("TENANCIES");
 	const toast = useRef<Toast>(null);
 	const qc = useQueryClient();
 	const [decliningApp, setDecliningApp] = useState<Application | null>(null);
@@ -84,8 +86,6 @@ export default function Applicants() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [loadError, setLoadError] = useState<string | null>(null);
 	const [pendingId, setPendingId] = useState<string | null>(null);
-	// Applications whose tenancy contract is fully signed.
-	const [signedIds, setSignedIds] = useState<Set<string>>(new Set());
 
 	// With a listingId, show that listing's applications; without one (the
 	// Dashboard's "Applications" button), show applications across every
@@ -146,29 +146,6 @@ export default function Applicants() {
 			if (stale()) return;
 			setApplications(all);
 
-			if (canSeeTenancies && all.some(a => a.stage === "ACCEPTED")) {
-				try {
-					const [tenancies, contracts] = await Promise.all([
-						axios.get<{ _id: string; application?: string | null }[]>(`${API_BASE}/tenancies/landlord`, { withCredentials: true }),
-						axios.get<{ status: string; tenancy?: { _id?: string } | string }[]>(`${API_BASE}/contracts/landlord`, { withCredentials: true })
-					]);
-					if (stale()) return;
-					const signedTenancies = new Set(
-						(contracts.data ?? [])
-							.filter(c => c.status === "SIGNED")
-							.map(c => (typeof c.tenancy === "string" ? c.tenancy : c.tenancy?._id))
-					);
-					setSignedIds(
-						new Set(
-							(tenancies.data ?? [])
-								.filter(t => t.application && signedTenancies.has(t._id))
-								.map(t => String(t.application))
-						)
-					);
-				} catch {
-					if (!stale()) setSignedIds(new Set());
-				}
-			}
 		} catch (error) {
 			if (!stale()) setLoadError(getErrorMessage(error));
 		} finally {
@@ -176,7 +153,7 @@ export default function Applicants() {
 		}
 		// targetIds captures which listings we're loading for.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [targetIds, canSeeTenancies]);
+	}, [targetIds]);
 
 	useEffect(() => {
 		loadApplications();
@@ -394,7 +371,7 @@ export default function Applicants() {
 			) : (
 				<div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
 					{COLUMNS.map(col => {
-						const items = applications.filter(a => columnOf(a, signedIds) === col.key);
+						const items = applications.filter(a => columnOf(a) === col.key);
 						return (
 							<section
 								key={col.key}

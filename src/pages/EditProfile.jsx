@@ -224,7 +224,7 @@ export default function EditProfile() {
 
 				{isLandlord && (
 					<div className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-						<PayoutsCard />
+						{!user?.teamOf && <PayoutsCard />}
 
 						<Card title="Fees">
 							<span className="text-[13px] leading-snug text-sk-text2">

@@ -717,7 +717,7 @@ export type UpdateDepositDto = {
     depositScheme: 'DPS' | 'TDS' | 'MYDEPOSITS' | 'SAFEDEPOSITS_SCOTLAND' | 'LPS_SCOTLAND' | 'MYDEPOSITS_SCOTLAND';
     depositReference: string;
     /**
-     * Defaults to now.
+     * When the scheme confirmed protection. Omitted keeps the current value.
      */
     depositProtectedAt?: string;
     /**

@@ -66,6 +66,7 @@ function DepositForm({ tenancy, onDone }) {
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 					Protected on
 					<DateField value={protectedAt} onChange={setProtectedAt} className="h-10 text-[13.5px]" />
+					<span className="text-[12.5px] text-sk-muted">Leave empty until the scheme confirms protection.</span>
 				</label>
 			</div>
 			{save.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(save.error)}</span>}

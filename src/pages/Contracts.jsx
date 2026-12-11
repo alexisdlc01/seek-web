@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, Chip, Empty, ErrorState, Loading, Page, PageHeader, btnSmGhost, btnSmPrimary } from "../components/sk.jsx";
-import { DEPOSIT_SCHEMES, api, engineerLink, errMessage, fmtDate, londonDay, londonToIso, depositRules, fmtDay, gbp, openAttachment } from "../lib/landlord.js";
+import { DEPOSIT_SCHEMES, schemesFor, api, engineerLink, errMessage, fmtDate, londonDay, londonToIso, depositRules, fmtDay, gbp, openAttachment } from "../lib/landlord.js";
 import { tenanciesControllerBankTransferInstructionsMutation } from "../client/@tanstack/react-query.gen";
 import { tenanciesControllerConfirmDocument, tenanciesControllerEnd } from "../client/sdk.gen";
 import DateField from "../components/DateField.jsx";
@@ -21,7 +21,7 @@ const openDocument = doc => openAttachment(doc).catch(e => window.alert(errMessa
 
 function DepositForm({ tenancy, onDone }) {
 	const qc = useQueryClient();
-	const [scheme, setScheme] = useState(tenancy.depositScheme || "DPS");
+	const [scheme, setScheme] = useState(tenancy.depositScheme || schemesFor(tenancy.listing?.nation)[0].value);
 	const [reference, setReference] = useState(tenancy.depositReference || "");
 	const [protectedAt, setProtectedAt] = useState(toDateInput(tenancy.depositProtectedAt));
 	const [receivedAt, setReceivedAt] = useState(toDateInput(tenancy.depositReceivedAt));
@@ -52,7 +52,7 @@ function DepositForm({ tenancy, onDone }) {
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 					Scheme
 					<select value={scheme} onChange={(e) => setScheme(e.target.value)} className={input}>
-						{DEPOSIT_SCHEMES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+						{schemesFor(tenancy.listing?.nation).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
 					</select>
 				</label>
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
@@ -65,7 +65,7 @@ function DepositForm({ tenancy, onDone }) {
 				</label>
 				<label className="flex flex-col gap-1 text-[12.5px] text-sk-muted">
 					Protected on
-					<DateField value={protectedAt} onChange={setProtectedAt} className="h-10 text-[13.5px]" />
+					<DateField value={protectedAt} onChange={setProtectedAt} max={todayDateInput()} className="h-10 text-[13.5px]" />
 					<span className="text-[12.5px] text-sk-muted">Leave empty until the scheme confirms protection.</span>
 				</label>
 			</div>
@@ -604,7 +604,7 @@ function TenancyCard({ tenancy: t, contracts, templates }) {
 					? <EndProposal tenancy={t} />
 					: ending
 						? <ProposeEnd tenancy={t} onDone={() => setEnding(false)} />
-						: <div><button type="button" className={btnSmGhost} onClick={() => setEnding(true)}>Propose an end date</button></div>
+						: !(t.listing?.nation === "SCOTLAND" && londonDay() < londonDay(t.startDate)) && <div><button type="button" className={btnSmGhost} onClick={() => setEnding(true)}>Propose an end date</button></div>
 			)}
 
 			{(t.compliance ?? []).map((c, i) => (

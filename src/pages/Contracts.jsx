@@ -532,6 +532,25 @@ function EndProposal({ tenancy }) {
 	);
 }
 
+/** A hand-made tenancy not every invitee has accepted yet: the landlord can call it off (it never started). */
+function CancelPending({ tenancy }) {
+	const qc = useQueryClient();
+	const cancel = useMutation({
+		mutationFn: () => api.post(`/tenancies/${tenancy._id}/cancel`),
+		onSuccess: () => qc.invalidateQueries({ queryKey: ["landlord-tenancies"] })
+	});
+	return (
+		<div className="flex flex-col gap-2">
+			{cancel.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(cancel.error)}</span>}
+			<div>
+				<button type="button" className={btnSmGhost} disabled={cancel.isPending} onClick={() => window.confirm("Cancel this tenancy? Every invited student is told, and no rent is ever due for it. You can set up a new one afterwards.") && cancel.mutate()}>
+					{cancel.isPending ? "Cancelling…" : "Cancel tenancy"}
+				</button>
+			</div>
+		</div>
+	);
+}
+
 function TenancyCard({ tenancy: t, contracts, templates }) {
 	const [editing, setEditing] = useState(false);
 	const [ending, setEnding] = useState(false);
@@ -578,6 +597,7 @@ function TenancyCard({ tenancy: t, contracts, templates }) {
 
 			{t.listing?.billsIncluded && <EnergyForm key={t.energyAllowance} tenancy={t} />}
 			<BankTransferForm tenancy={t} />
+			{t.status === "PENDING_ACCEPTANCE" && <CancelPending tenancy={t} />}
 			{t.status === "ACTIVE" && (t.endAgreedAt
 				? <p className="text-[12.5px] text-sk-text2">Every tenant agreed to end this tenancy on {fmtDate(t.endDate)}.</p>
 				: t.endProposedDate

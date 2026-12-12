@@ -78,7 +78,9 @@ export function ListingDetailModal({ id, saved, onToggleSave, onApply, onClose }
 							<button type="button" aria-pressed={saved} onClick={onToggleSave} className={btnGhost}>{saved ? "Saved" : "Save"}</button>
 							<button type="button" onClick={share} className={btnGhost}>Share</button>
 							<span role="status" className="self-center text-[13px] text-sk-text2">{shareMsg}</span>
-							{l.closed
+							{l.isExample
+								? <span className="self-center text-sm font-semibold text-sk-text2">Example listing: not open to applications</span>
+								: l.closed
 								? <span className="self-center text-sm font-semibold text-sk-danger">No longer available</span>
 								: <button type="button" onClick={onApply} className={btnPrimary}>Apply with Passport</button>}
 						</div>
@@ -189,7 +191,8 @@ export function ApplyModal({ id, onClose }) {
 			{loading && <Loading label="Checking your Seek Passport" />}
 			{listingQ.isError && <ErrorState error={listingQ.error} onRetry={() => listingQ.refetch()} />}
 			{passportQ.isError && <ErrorState error={passportQ.error} onRetry={() => passportQ.refetch()} />}
-			{l && p && !appsQ.isLoading && (
+			{l?.isExample && <p className="m-0 text-sm text-sk-text2">This is an example listing to show how Seek works. It is not open to applications.</p>}
+			{l && !l.isExample && p && !appsQ.isLoading && (
 				<>
 					<span className="-mt-2 text-[13.5px] text-sk-text2">
 						{l.propertyTitle} · {pounds(each)} pcm{(l.numOfPeople ?? 1) > 1 ? " each" : ""}

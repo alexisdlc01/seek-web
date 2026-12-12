@@ -79,7 +79,7 @@ export function ListingDetailModal({ id, saved, onToggleSave, onApply, onClose }
 							<button type="button" onClick={share} className={btnGhost}>Share</button>
 							<span role="status" className="self-center text-[13px] text-sk-text2">{shareMsg}</span>
 							{l.isExample
-								? <span className="self-center text-sm font-semibold text-sk-text2">Example listing: not open to applications</span>
+								? <button type="button" onClick={onApply} className={btnPrimary}>See how applying works</button>
 								: l.closed
 								? <span className="self-center text-sm font-semibold text-sk-danger">No longer available</span>
 								: <button type="button" onClick={onApply} className={btnPrimary}>Apply with Passport</button>}
@@ -147,6 +147,8 @@ export function ApplyModal({ id, onClose }) {
 
 	const send = useMutation({
 		mutationFn: async () => {
+			// Example listing: walk through the real form, send nothing (the backend refuses it anyway).
+			if (l?.isExample) return null;
 			const app = existing ?? (await api.post("/application/create", { listingId: id })).data;
 			if (app.stage === "NOT_SENT") await api.patch(`/application/${app._id}/send`);
 			return app;
@@ -191,8 +193,12 @@ export function ApplyModal({ id, onClose }) {
 			{loading && <Loading label="Checking your Seek Passport" />}
 			{listingQ.isError && <ErrorState error={listingQ.error} onRetry={() => listingQ.refetch()} />}
 			{passportQ.isError && <ErrorState error={passportQ.error} onRetry={() => passportQ.refetch()} />}
-			{l?.isExample && <p className="m-0 text-sm text-sk-text2">This is an example listing to show how Seek works. It is not open to applications.</p>}
-			{l && !l.isExample && p && !appsQ.isLoading && (
+			{l?.isExample && (
+				<div role="note" className="rounded-xl bg-sk-card2 p-3 text-sm text-sk-text2">
+					<strong className="text-sk-text">Example listing.</strong> This is how applying works on Seek. Nothing is sent to anyone.
+				</div>
+			)}
+			{l && p && !appsQ.isLoading && (
 				<>
 					<span className="-mt-2 text-[13.5px] text-sk-text2">
 						{l.propertyTitle} · {pounds(each)} pcm{(l.numOfPeople ?? 1) > 1 ? " each" : ""}
@@ -276,8 +282,10 @@ export function ApplyModal({ id, onClose }) {
 
 					{done ? (
 						<div role="status" className="flex flex-col gap-1 rounded-xl bg-sk-ok-bg p-3 text-sm text-sk-ok">
-							<strong>{send.isSuccess ? "Application sent." : STAGE_TEXT[existing.stage] ?? existing.stage}</strong>
-							<span>Track it under Next year in My home. Messages from the landlord arrive in your inbox.</span>
+							<strong>{l.isExample ? "That's it." : send.isSuccess ? "Application sent." : STAGE_TEXT[existing.stage] ?? existing.stage}</strong>
+							<span>{l.isExample
+								? "On a real home, your application now goes to the landlord with your Seek Passport. You track it under Next year in My home, the landlord's messages arrive in your inbox, and if you're offered the house you accept and pay the holding deposit in Seek."
+								: "Track it under Next year in My home. Messages from the landlord arrive in your inbox."}</span>
 						</div>
 					) : blockedUntil ? null : notOwner ? (
 						<div role="status" className="rounded-xl bg-sk-card2 p-3 text-sm text-sk-text2">Only {ownerName} can send this application.</div>

@@ -208,7 +208,7 @@ export default function AboutPage() {
 						</span>
 					</h2>
 
-					<div className="grid grid-cols-2 sm:grid-cols-5 gap-8">
+					<div className="grid grid-cols-2 gap-8 max-w-md">
 						{/* Team Member */}
 						<div className="flex flex-col items-center">
 							<div className="w-28 h-28 bg-gray-300 rounded-full">
@@ -236,48 +236,6 @@ export default function AboutPage() {
 								Alexis de La Chapelle
 							</p>
 							<p className="text-sm text-gray-400">Co-Founder</p>
-						</div>
-
-						<div className="flex flex-col items-center">
-							<div className="w-28 h-28 bg-gray-300 rounded-full">
-								<img
-									src="/matthew.jpeg"
-									className="rounded-full"
-									alt=""
-								/>
-							</div>
-							<p className="mt-4 font-medium text-[var(--text-color)]">
-								Matthew Pancer
-							</p>
-							<p className="text-sm text-gray-400">Developer</p>
-						</div>
-
-						<div className="flex flex-col items-center">
-							<div className="w-28 h-28 bg-gray-300 rounded-full">
-								<img
-									src="/kshitij.jpeg"
-									className="rounded-full"
-									alt=""
-								/>
-							</div>
-							<p className="mt-4 font-medium text-[var(--text-color)]">
-								Kshitij Verma
-							</p>
-							<p className="text-sm text-gray-400">Developer</p>
-						</div>
-
-						<div className="flex flex-col items-center">
-							<div className="w-28 h-28 bg-gray-300 rounded-full">
-								<img
-									src="/graham.jpeg"
-									className="rounded-full"
-									alt=""
-								/>
-							</div>
-							<p className="mt-4 font-medium text-[var(--text-color)]">
-								Graham Heathcote
-							</p>
-							<p className="text-sm text-gray-400">Developer</p>
 						</div>
 					</div>
 				</div>

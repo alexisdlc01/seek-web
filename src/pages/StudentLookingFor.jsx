@@ -36,7 +36,7 @@ export default function StudentLookingFor() {
 		<Page className="mx-auto w-full max-w-xl">
 			<PageHeader eyebrow="Your alerts" title="What are you looking for?" />
 			<p className="m-0 text-sm leading-relaxed text-sk-text2">
-				We'll only alert you about new homes that match. You can change this any time in your profile.
+				We'll only alert you about new homes that match. You can change this any time in Account, under "What I'm looking for".
 			</p>
 			<Card>
 				<SearchCriteriaForm value={value} onChange={setValue} />

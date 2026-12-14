@@ -45,6 +45,7 @@ import Contracts from "./pages/Contracts.jsx";
 import Repairs from "./pages/Repairs.jsx";
 import Inbox from "./pages/Inbox.jsx";
 import Connectors from "./pages/Connectors.jsx";
+import Contractors from "./pages/Contractors.jsx";
 import StudentFind from "./pages/StudentFind.jsx";
 import StudentJoin from "./pages/StudentJoin.jsx";
 import StudentHome from "./pages/StudentHome.jsx";
@@ -284,6 +285,7 @@ function App() {
 				<Route path="/repairs" element={<Repairs />} />
 				<Route path="/inbox" element={<Inbox />} />
 				<Route path="/connectors" element={<Connectors />} />
+				<Route path="/contractors" element={<Contractors />} />
 				<Route path="/chat" element={<Chat />} />
 			</Route>
 

@@ -23,7 +23,7 @@ const Inner = () => {
 	const scopes = user?.teamOf?.scopes ?? [];
 	// Mirrors backend @TeamAccess: a member sees a page only if one of its scopes is held.
 	const needs = { "/applicants": ["APPLICATIONS", "VIEWINGS_INBOX"], "/tenancies": ["TENANCIES"], "/contracts": ["TENANCIES"], "/inbox": ["VIEWINGS_INBOX"], "/chat": ["VIEWINGS_INBOX", "APPLICATIONS"], "/repairs": ["REPAIRS"] };
-	const ownerOnly = (item) => !member || (needs[item.to] ? needs[item.to].some((s) => scopes.includes(s)) : !["/dashboard", "/rent", "/connectors"].includes(item.to));
+	const ownerOnly = (item) => !member || (needs[item.to] ? needs[item.to].some((s) => scopes.includes(s)) : !["/dashboard", "/rent", "/connectors", "/contractors"].includes(item.to));
 	const items = [
 		{ to: "/dashboard", label: "Overview", tab: { icon: "pi-th-large", label: "Dashboard" } },
 		{ to: "/applicants", label: "Applicants", badge: waiting ?? badges.applicants, match: ["/application"] },
@@ -32,6 +32,7 @@ const Inner = () => {
 		{ to: "/rent", label: "Rent", tab: { icon: "pi-wallet", label: "Rent" } },
 		{ to: "/contracts", label: "Contracts and deposits" },
 		{ to: "/repairs", label: "Repairs" },
+		{ to: "/contractors", label: "Contractors" },
 		{ to: "/inbox", label: "Inbox", match: ["/chat"], tab: { icon: "pi-inbox", label: "Inbox" } },
 		{ to: "/connectors", label: "Connectors" },
 		{ to: "/edit-profile", label: "Account" }

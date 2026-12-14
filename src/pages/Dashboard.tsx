@@ -19,6 +19,7 @@ import {
 	remindLate
 } from "../lib/landlord.js";
 import { useLandlordRepairs } from "../components/RepairsPanel.jsx";
+import { useContractors } from "./Contractors.jsx";
 import { RepairPhotoThumbs } from "../components/RepairPhotos.jsx";
 import ListingsContext from "../context/ListingsContext";
 import {
@@ -105,6 +106,8 @@ export default function Dashboard() {
 		refetchOnMount: "always"
 	});
 	const repairs = useLandlordRepairs();
+	const contractors = useContractors();
+	const [skipContractors, setSkipContractors] = useState(() => localStorage.getItem("seek.contractorsPromptSkipped") === "1");
 	const payRows: any[] = payments.data?.rows ?? [];
 	const lateRows = payRows.filter(r => r.status === "LATE");
 	const openRepairs: any[] = (repairs.data ?? []).filter((r: any) => r.status !== "FIXED");
@@ -256,6 +259,27 @@ export default function Dashboard() {
 				</button>
 			</PageHeader>
 
+			{contractors.isSuccess && contractors.data.length === 0 && !skipContractors && (
+				<Card className="sm:flex-row sm:items-center">
+					<div className="flex flex-1 flex-col gap-1">
+						<span className="font-semibold">Add your contractors (optional)</span>
+						<span className="text-sm text-sk-text2">Save your plumber, electrician and other trades once, then email them straight from a repair.</span>
+					</div>
+					<div className="flex gap-2">
+						<Link to="/contractors" className={btnPrimary}>Add contractors</Link>
+						<button
+							type="button"
+							className={btnGhost}
+							onClick={() => {
+								localStorage.setItem("seek.contractorsPromptSkipped", "1");
+								setSkipContractors(true);
+							}}
+						>
+							Skip
+						</button>
+					</div>
+				</Card>
+			)}
 			{overview.isLoading && <Loading label="Loading your overview" />}
 			{overview.isError && (
 				<ErrorState error={overview.error} onRetry={() => overview.refetch()} />

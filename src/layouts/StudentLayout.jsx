@@ -13,7 +13,7 @@ const ITEMS = [
 	{ to: "/student/profile", label: "Profile", section: "Shared", tab: { icon: "pi-user", label: "Profile" } },
 	{ to: "/student/connectors", label: "Connected email", section: "Shared" },
 	// Notifications and "What I'm looking for" live here.
-	{ to: "/edit-profile", label: "Account", section: "Shared" }
+	{ to: "/edit-profile", label: "Settings", section: "Shared" }
 ];
 
 export default function StudentLayout() {

@@ -187,10 +187,13 @@ export default function Rent() {
 						) : (
 							<Table head={["Tenant", "Plan", "Pays by", "This period", "Status", "Next payout", "Action"]} minWidth={860}>
 								{d.rows.map((r) => {
-									const unpaid = r.kind === "RENT" && !["PAID", "CANCELLED"].includes(r.status);
+									const deposit = r.kind === "DEPOSIT";
+									const unpaid = (r.kind === "RENT" || deposit) && !["PAID", "CANCELLED"].includes(r.status);
+									// A deposit is never flagged late or disputed: the landlord just confirms the transfer.
+									const canFlag = !deposit && isOverdue(r) && r.status !== "PENDING";
 									const flagged = !!r.lateFlaggedAt && !r.lateResolvedAt;
 									const disputed = r.dispute?.status === "OPEN";
-									const hasAction = r.status === "LATE" || r.status === "FAILED" || (canAct && ((isOverdue(r) && r.status !== "PENDING" && !flagged && !disputed) || (flagged && !disputed) || (unpaid && r.status !== "PENDING") || disputed));
+									const hasAction = r.status === "LATE" || r.status === "FAILED" || (canAct && ((canFlag && !flagged && !disputed) || (flagged && !disputed) || (unpaid && r.status !== "PENDING") || disputed));
 									const name = r.tenant?.name ?? "The tenant";
 									const st = r.refundedAt ? { tone: "muted", label: r.refundedAmount > 0 && r.refundedAmount < r.amount ? `Partially refunded · ${gbp(r.refundedAmount)}` : "Refunded" } : STATUS[r.status] || STATUS.SCHEDULED;
 									return (
@@ -201,7 +204,7 @@ export default function Rent() {
 												<span className="text-[12.5px] text-sk-muted">{r.property}</span>
 											</td>
 											<td>
-												{r.kind === "HOLDING_DEPOSIT" ? "Holding deposit" : PLAN_LABEL[r.plan] ?? (nationOf(r.tenancy) === "ENGLAND" ? "Monthly" : "-")}
+												{r.kind === "HOLDING_DEPOSIT" ? "Holding deposit" : deposit ? "Deposit" : PLAN_LABEL[r.plan] ?? (nationOf(r.tenancy) === "ENGLAND" ? "Monthly" : "-")}
 											</td>
 											<td>{r.autopay === true ? "Autopay" : r.autopay === false ? "Reminder" : "-"}</td>
 											<td className="font-semibold">{periodText(r)}{r.reference && <><br /><span className="font-mono text-[12px] font-normal text-sk-muted">Ref {r.reference}</span></>}{r.holdingDepositCredit > 0 && <><br /><span className="text-[12.5px] font-normal text-sk-ok">Holding deposit {gbp(r.holdingDepositCredit)} applied to first rent</span></>}</td>
@@ -227,7 +230,7 @@ export default function Rent() {
 															{r.tenancy && <Link to={`/inbox?tenancy=${r.tenancy}`} className={btnSmGhost}>Message</Link>}
 														</>
 													)}
-													{canAct && isOverdue(r) && r.status !== "PENDING" && !flagged && !disputed && (
+													{canAct && canFlag && !flagged && !disputed && (
 														<button type="button" className={btnSmGhost} disabled={busy === r.payment} onClick={() => lateAction(r, "flag-late", undefined, `Mark this rent as late? ${name} gets a reminder now, then every day for up to 14 days. Seek steps in after 7 days.`, "Marked late")}>Mark late</button>
 													)}
 													{canAct && flagged && !disputed && (

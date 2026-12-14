@@ -332,10 +332,7 @@ export default function Dashboard() {
 							))}
 						</Card>
 
-						<Card title="Compliance" className="min-w-0 flex-[1_1_360px] !gap-1">
-							{ov.compliance.length === 0 && (
-								<Empty title="Nothing due">Certificates and licences are up to date.</Empty>
-							)}
+						{ov.compliance.length > 0 && <Card title="Compliance" className="min-w-0 flex-[1_1_360px] !gap-1">
 							{[...ov.compliance].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]).map((c, i) => (
 								<div key={i} className="flex items-start gap-3 border-t border-sk-hair py-3">
 									<span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${SEVERITY_DOT[c.severity]}`} />
@@ -343,10 +340,13 @@ export default function Dashboard() {
 										<span className="text-sm font-semibold">{c.listingTitle}</span>
 										<span className="text-[12.5px] text-sk-text2">{c.message}</span>
 									</div>
-									<span className="shrink-0 text-[12.5px] text-sk-muted">{fmtDay(c.dueDate)}</span>
+									<span className="flex shrink-0 flex-col items-end gap-1.5">
+										<span className="text-[12.5px] text-sk-muted">{fmtDay(c.dueDate)}</span>
+										<Link to="/contracts" className={btnSmGhost}>Upload</Link>
+									</span>
 								</div>
 							))}
-						</Card>
+						</Card>}
 					</div>
 
 					<Card title="Recent activity" className="!gap-1">

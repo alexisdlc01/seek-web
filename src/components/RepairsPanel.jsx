@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Chip, ErrorState, btnSmGhost, btnSmPrimary } from "./sk.jsx";
 import { RepairPhotoThumbs } from "./RepairPhotos.jsx";
 import { api, errMessage, fmtDateTime, londonToIso } from "../lib/landlord.js";
 import DateField from "./DateField.jsx";
+import ContactSpecialist from "./ContactSpecialist.jsx";
+import UserContext from "../context/UserContext.jsx";
 
 export const useLandlordRepairs = () =>
 	useQuery({
@@ -24,6 +26,9 @@ export default function RepairsPanel({ tenancyId }) {
 	const repairs = useLandlordRepairs();
 	const [when, setWhen] = useState({});
 	const [error, setError] = useState("");
+	const [needDate, setNeedDate] = useState("");
+	const [contact, setContact] = useState(null);
+	const { user } = useContext(UserContext);
 
 	const update = useMutation({
 		mutationFn: async ({ id, status, scheduledFor }) =>
@@ -115,14 +120,15 @@ export default function RepairsPanel({ tenancyId }) {
 									id={`rep-${r._id}`}
 									time
 									value={value}
-									onChange={(v) => setWhen((w) => ({ ...w, [r._id]: v }))}
+									onChange={(v) => { setNeedDate(""); setWhen((w) => ({ ...w, [r._id]: v })); }}
 									className="h-9 w-52 text-[12.5px]"
 								/>
 								<button
 									type="button"
 									className={btnSmGhost}
-									disabled={!value || update.isPending}
-									onClick={() => update.mutate({ id: r._id, status: "SCHEDULED", scheduledFor: londonToIso(value) })}
+									disabled={update.isPending}
+									aria-describedby={needDate === r._id ? `rep-${r._id}-hint` : undefined}
+									onClick={() => (value ? update.mutate({ id: r._id, status: "SCHEDULED", scheduledFor: londonToIso(value) }) : setNeedDate(r._id))}
 								>
 									Book in
 								</button>
@@ -134,6 +140,8 @@ export default function RepairsPanel({ tenancyId }) {
 								>
 									Mark fixed
 								</button>
+								{!user?.teamOf && <button type="button" className={btnSmGhost} onClick={() => setContact(r)}>Contact specialist</button>}
+								{needDate === r._id && <span id={`rep-${r._id}-hint`} role="alert" className="basis-full text-[12.5px] text-sk-warn">Pick a visit date first, then press Book in.</span>}
 							</>
 						)}
 						{r.status === "FIXED" && (
@@ -144,6 +152,7 @@ export default function RepairsPanel({ tenancyId }) {
 					</div>
 				);
 			})}
+			{contact && <ContactSpecialist repair={contact} onClose={() => setContact(null)} />}
 		</div>
 	);
 }

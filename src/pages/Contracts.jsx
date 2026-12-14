@@ -111,6 +111,13 @@ function BankTransferForm({ tenancy }) {
 		...tenanciesControllerBankTransferInstructionsMutation(),
 		onSuccess: () => qc.invalidateQueries({ queryKey: ["landlord-tenancies"] })
 	});
+	const [byCard, setByCard] = useState(tenancy.depositByCard !== false);
+	const cardSetting = useMutation({
+		mutationFn: (on) => api.patch(`/tenancies/${tenancy._id}/bank-transfer-instructions`, { depositByCard: on }),
+		onMutate: (on) => setByCard(on),
+		onError: (_e, on) => setByCard(!on),
+		onSuccess: () => qc.invalidateQueries({ queryKey: ["landlord-tenancies"] })
+	});
 	const { user } = useContext(UserContext);
 	const setField = (k, v) => setAccount((a) => ({ ...a, [k]: v }));
 	// Owner-only on the backend: team members never receive the details.
@@ -135,6 +142,14 @@ function BankTransferForm({ tenancy }) {
 			if (problem) return;
 			save.mutate({ path: { id: tenancy._id }, body: { bankTransferInstructions: instructions.trim(), bankTransfer: empty ? null : { accountName, sortCode, accountNumber } } });
 		}}>
+			<label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl bg-sk-card2 p-3 text-[13px]">
+				<input type="checkbox" checked={byCard} disabled={cardSetting.isPending} onChange={(e) => cardSetting.mutate(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[var(--sk-accent)]" />
+				<span className="flex flex-col gap-0.5">
+					<span className="font-semibold">Tenants can pay the deposit by card or Apple Pay</span>
+					<span className="text-[12.5px] text-sk-text2">{byCard ? "Stripe's card fee comes out of your payout. Bank transfer stays available." : "Bank transfer only. Use Mark received on the Rent page once the money arrives."}</span>
+				</span>
+			</label>
+			{cardSetting.isError && <span role="alert" className="text-[12.5px] text-sk-warn">{errMessage(cardSetting.error, "We couldn't save this setting.")}</span>}
 			<span className="text-[13px] font-semibold">Bank transfer</span>
 			<span className="text-[12.5px] text-sk-text2">Only your tenants see these details. Leave all three empty to remove them.</span>
 			<div className="flex flex-wrap gap-2">

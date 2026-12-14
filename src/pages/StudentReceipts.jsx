@@ -6,7 +6,7 @@ import { Modal } from "../components/StudentBits.jsx";
 import { api, fmtDate, gbp } from "../lib/landlord.js";
 import { useTenancyQs } from "../lib/student.js";
 
-const KIND = { RENT: "Rent", HOLDING_DEPOSIT: "Holding deposit" };
+const KIND = { RENT: "Rent", HOLDING_DEPOSIT: "Holding deposit", DEPOSIT: "Deposit" };
 
 export default function StudentReceipts() {
 	const [receipt, setReceipt] = useState(null);

@@ -296,7 +296,6 @@ function ApplicationCard({
 }: ApplicationCardProps) {
 	const { user } = useContext(UserContext);
 	const canAct = !user?.teamOf || !!user.teamOf.scopes?.includes("APPLICATIONS");
-	const r2r = !nation || nation === "ENGLAND";
 	const [visible, setVisible] = useState(false);
 	const [reportMsg, setReportMsg] = useState("");
 	const [viewingInput, setViewingInput] = useState("");
@@ -389,7 +388,7 @@ function ApplicationCard({
 			<Card title="Household checks">
 				<Table
 					minWidth={840}
-					head={["Student", "Course", ...(r2r ? ["Right to Rent"] : []), "Student status", "Funds", "Guarantor", "References", "Ready"]}
+					head={["Student", "Course", "Student status", "Guarantor", "References", "Ready"]}
 				>
 					{data.members.map(m => (
 						<Tr key={m.user}>
@@ -415,9 +414,7 @@ function ApplicationCard({
 										m.universityDetails.text
 									: <span className="text-sk-muted">Not given</span>}
 							</td>
-							{r2r && <td className="px-2 py-3"><Cell item={itemOf(m, "RIGHT_TO_RENT")} /></td>}
 							<td className="px-2 py-3"><Cell item={itemOf(m, "STUDENT_STATUS")} /></td>
-							<td className="px-2 py-3"><Cell item={itemOf(m, "PROOF_OF_FUNDS")} /></td>
 							<td className="px-2 py-3"><Cell item={itemOf(m, "GUARANTOR_AGREEMENT")} /></td>
 							<td className="px-2 py-3">
 								<Cell item={refItem(m)} />

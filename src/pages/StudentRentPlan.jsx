@@ -259,7 +259,7 @@ export default function StudentRentPlan() {
 							<div key={p._id} className="flex flex-col gap-1.5 border-b border-sk-hair pb-3 last:border-none last:pb-0">
 								<div className="flex items-center justify-between gap-2 text-sm">
 									<span className="flex flex-col">
-										<span className="font-semibold">{gbp(p.amount)}</span>
+										<span className="font-semibold">{gbp(p.amount)}{p.kind === "DEPOSIT" && " · Deposit"}</span>
 										<span className="text-[12.5px] text-sk-muted">
 											Due {fmtDate(p.dueDate)}
 											{p.coversMonths > 1 ? ` · covers ${p.coversMonths} months` : ""}
@@ -275,8 +275,12 @@ export default function StudentRentPlan() {
 								{p.dispute?.status === "OPEN" && <div role="status" className="rounded-lg bg-sk-card2 p-2.5 text-[13px] text-sk-text2">You sent proof. Your landlord and Seek are checking it.</div>}
 								{p.dispute?.status === "REJECTED" && p.status !== "PAID" && <div role="status" className="rounded-lg bg-sk-warn-bg p-2.5 text-[13px] text-sk-warn">Your landlord hasn't found the transfer.</div>}
 								<div className="flex flex-wrap gap-2">
-									<PayNowButton payment={p} className="h-9 self-start rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text" />
-									{(isOverdue(p) || (p.lateFlaggedAt && !p.lateResolvedAt)) && p.status !== "PENDING" && p.dispute?.status !== "OPEN" && (
+									{p.kind === "DEPOSIT" && data?.depositByCard === false ? (
+										p.status !== "PAID" && <span className="text-[12.5px] text-sk-text2">Pay this by bank transfer. Your landlord confirms it when it arrives.</span>
+									) : (
+										<PayNowButton payment={p} className="h-9 self-start rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text" />
+									)}
+									{p.kind !== "DEPOSIT" && (isOverdue(p) || (p.lateFlaggedAt && !p.lateResolvedAt)) && p.status !== "PENDING" && p.dispute?.status !== "OPEN" && (
 										<button type="button" onClick={() => setDisputing(p)} className="h-9 cursor-pointer rounded-[10px] border border-sk-border2 bg-transparent px-3 text-[13px] font-semibold text-sk-text">I've paid — send proof</button>
 									)}
 								</div>
@@ -291,7 +295,7 @@ export default function StudentRentPlan() {
 								<div key={p._id} className="flex items-center justify-between gap-2 border-b border-sk-hair pb-3 text-sm last:border-none last:pb-0">
 									<span className="flex flex-col">
 										<span className="font-semibold">{gbp(p.amount)}</span>
-										<span className="text-[12.5px] text-sk-muted">{p.kind === "HOLDING_DEPOSIT" ? "Holding deposit" : "Rent"} · paid {fmtDate(p.paidAt)}</span>
+										<span className="text-[12.5px] text-sk-muted">{p.kind === "HOLDING_DEPOSIT" ? "Holding deposit" : p.kind === "DEPOSIT" ? "Deposit" : "Rent"} · paid {fmtDate(p.paidAt)}</span>
 										{p.holdingDepositCredit > 0 && <span className="text-[12.5px] text-sk-ok">Holding deposit {gbp(p.holdingDepositCredit)} applied to first rent</span>}
 									</span>
 									<span className="flex items-center gap-2">
@@ -322,7 +326,7 @@ export default function StudentRentPlan() {
 					<dl id="receipt" className="flex flex-col gap-2 text-sm">
 						<div className="flex justify-between gap-3"><dt className="text-sk-muted">Amount paid</dt><dd className="font-semibold">{gbp(receipt.amount)}</dd></div>
 						<div className="flex justify-between gap-3"><dt className="text-sk-muted">Paid on</dt><dd>{fmtDate(receipt.paidAt)}</dd></div>
-						<div className="flex justify-between gap-3"><dt className="text-sk-muted">For</dt><dd>{receipt.kind === "HOLDING_DEPOSIT" ? "Holding deposit" : "Rent"} · due {fmtDate(receipt.dueDate)}</dd></div>
+						<div className="flex justify-between gap-3"><dt className="text-sk-muted">For</dt><dd>{receipt.kind === "HOLDING_DEPOSIT" ? "Holding deposit" : receipt.kind === "DEPOSIT" ? "Deposit" : "Rent"} · due {fmtDate(receipt.dueDate)}</dd></div>
 						<div className="flex justify-between gap-3"><dt className="text-sk-muted">Reference</dt><dd className="break-all font-mono text-[12.5px]">{receipt._id}</dd></div>
 					</dl>
 					<button type="button" onClick={() => window.print()} className={`${btnGhost} self-start`}>Print</button>

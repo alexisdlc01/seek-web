@@ -49,11 +49,11 @@ type Application = {
 	listingPeople?: number;
 };
 
-type ColumnKey = "SUBMITTED" | "QUALIFIED" | "VIEWED" | "OFFER" | "SIGNED";
+type ColumnKey = "SUBMITTED" | "VIEWED" | "OFFER" | "SIGNED";
 
 const COLUMNS: { key: ColumnKey; label: string; empty: string }[] = [
-	{ key: "SUBMITTED", label: "Submitted", empty: "New applications land here." },
-	{ key: "QUALIFIED", label: "Qualified", empty: "Households whose passports are all complete appear here. You choose who gets the offer." },
+	// One column: the Seek Passport carries the documents you require, so a sent application is already complete.
+	{ key: "SUBMITTED", label: "Submitted", empty: "New applications land here with the documents you require. You choose who gets the offer." },
 	{ key: "VIEWED", label: "Viewed", empty: "Households move here after their viewing. Make the offer in one click." },
 	{ key: "OFFER", label: "Offer and hold", empty: "Holding deposit collected (max one week). The household accepts before the offer expires." },
 	{ key: "SIGNED", label: "Accepted", empty: "Households who accepted the offer. Their tenancy is set up; contracts and deposit registration follow." }
@@ -69,7 +69,7 @@ function columnOf(a: Application): ColumnKey | null {
 	if (a.stage === "VIEWED" && (!a.viewingAt || new Date(a.viewingAt).getTime() <= Date.now())) return "VIEWED";
 	if (a.stage !== "SENT" && a.stage !== "VIEWED") return null;
 	if (a.viewingAt && new Date(a.viewingAt).getTime() <= Date.now()) return "VIEWED";
-	return a.qualified ? "QUALIFIED" : "SUBMITTED";
+	return "SUBMITTED";
 }
 
 export default function Applicants() {

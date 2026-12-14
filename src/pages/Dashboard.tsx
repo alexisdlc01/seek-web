@@ -175,7 +175,7 @@ export default function Dashboard() {
 	const firstName = (user?.name ?? "").split(" ")[0];
 
 	const offers = (ov?.todo ?? []).filter((t: any) => t.kind === "MAKE_OFFER" && t.applicationId) as any[];
-	type Item = { id: string; dot: string; title: string; sub: string; cta: string; to: string; primary: boolean; onClick?: () => void; href?: string; description?: string; photoUrls?: string[] };
+	type Item = { id: string; dot: string; title: string; sub: string; cta: string; to: string; primary: boolean; onClick?: () => void; href?: string; thread?: string; description?: string; photoUrls?: string[] };
 	const needsYou: Item[] = ov
 		? [
 				...(offers.length > 0
@@ -219,11 +219,13 @@ export default function Dashboard() {
 						r.status === "SCHEDULED" && r.scheduledFor
 							? `Booked ${new Date(r.scheduledFor).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`
 							: `Reported by ${r.reportedBy?.name ?? "a tenant"}, not booked yet`,
-					cta: "Thread",
+					// Fix opens Repairs (Book in, Contact specialist); the thread stays one tap away.
+					cta: "Fix",
 					photoUrls: r.photoUrls,
 					description: r.description,
-					to: `/inbox?tenancy=${r.tenancy?._id ?? ""}`,
-					primary: false
+					to: "/repairs",
+					thread: r.tenancy?._id ? `/inbox?tenancy=${r.tenancy._id}` : undefined,
+					primary: true
 				})),
 				...[...ov.compliance]
 					.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
@@ -339,6 +341,11 @@ export default function Dashboard() {
 										{item.description && <span className="whitespace-pre-line text-[12.5px] text-sk-text2">{item.description}</span>}
 										{item.photoUrls?.length > 0 && <RepairPhotoThumbs urls={item.photoUrls} />}
 									</div>
+									{item.thread && (
+										<Link to={item.thread} className={btnSmGhost}>
+											Thread
+										</Link>
+									)}
 									{item.onClick ? (
 										<button type="button" className={btnSmGhost} onClick={item.onClick}>
 											{item.cta}

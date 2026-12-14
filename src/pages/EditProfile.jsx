@@ -134,7 +134,7 @@ export default function EditProfile() {
 	return (
 		<Page className="max-w-[1100px]">
 			<h1 className="font-display text-2xl font-semibold md:text-[30px]">
-				{isLandlord ? "Account" : "Edit Profile"}
+				{isLandlord ? "Account" : "Settings"}
 			</h1>
 
 			<div className="flex flex-wrap items-start gap-6">

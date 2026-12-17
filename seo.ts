@@ -113,7 +113,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const json = (o: object) => JSON.stringify(o).replace(/</g, "\\u003c");
 
 function render(template: string, p: Page) {
-	const url = `${ORIGIN}${p.path === "/" ? "/" : p.path}`;
+	// Render rewrites /* to the SPA shell, so only /route/ reaches the generated file.
+	const url = `${ORIGIN}${p.path === "/" ? "/" : `${p.path}/`}`;
 	const head = [
 		`<meta name="description" content="${esc(p.description)}" />`,
 		`<link rel="canonical" href="${url}" />`,

@@ -5,12 +5,12 @@
 ## Pages
 
 - [Home](https://www.seekapp.uk/): what Seek is and who it is for
-- [About](https://www.seekapp.uk/about): mission, founders and how Seek helps students and landlords
-- [For landlords and agencies](https://www.seekapp.uk/landlords): how listing, applications, tenancy signing and rent collection work, fees and FAQ
-- [Download](https://www.seekapp.uk/download): get the Seek app
-- [Contact](https://www.seekapp.uk/contact): contact form
-- [Terms](https://www.seekapp.uk/terms)
-- [Privacy](https://www.seekapp.uk/privacy)
+- [About](https://www.seekapp.uk/about/): mission, founders and how Seek helps students and landlords
+- [For landlords and agencies](https://www.seekapp.uk/landlords/): how listing, applications, tenancy signing and rent collection work, fees and FAQ
+- [Download](https://www.seekapp.uk/download/): get the Seek app
+- [Contact](https://www.seekapp.uk/contact/): contact form
+- [Terms](https://www.seekapp.uk/terms/)
+- [Privacy](https://www.seekapp.uk/privacy/)
 
 ## Facts
 

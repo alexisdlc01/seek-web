@@ -82,7 +82,7 @@ export default function SignInStudent() {
 			>
 				<h1
 					className="text-center text-2xl font-bold mb-8"
-					style={{ color: "var(--primary-color)" }}
+					style={{ color: "#0b2a5b" }}
 				>
 					Welcome Back, Student
 				</h1>
